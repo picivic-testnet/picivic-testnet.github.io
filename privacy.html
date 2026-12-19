@@ -68,7 +68,7 @@
   <p>In the current version, your portfolio view, votes, check-ins and Heritage Vault entries are stored <strong>in your own browser (localStorage)</strong> on the device you use. They are not uploaded to our server by the application. Clearing your browser data, or using another device, will remove or hide them. In Web Demo Mode all such data is simulated.</p>
 
   <h2>5A. Network modes</h2>
-  <p>The application runs in two modes. <strong>Pi Mainnet</strong> uses the real Pi SDK, real Pi and server-verified payments. <strong>Web Demo Mode</strong> is a simulation that contacts no Pi service and moves no value. The former Testnet application is disabled. The payment server accepts only the official application origins and never trusts a network flag supplied by the browser alone.</p>
+  <p>The application runs in three modes. <strong>Pi Mainnet</strong> uses the real Pi SDK, real Pi and server-verified payments. <strong>Pi Testnet</strong> is a separate test application (its own app, payment server and app wallet) that uses test-Pi, which has no real value, so that payments and outgoing payouts can be demonstrated safely. <strong>Web Demo Mode</strong> is a simulation that contacts no Pi service and moves no value. Each payment server accepts only its own official application origins and never trusts a network flag supplied by the browser alone.</p>
 
   <h2>5B. Daily check-in feature</h2>
   <p>The 5-second daily check-in is an in-app engagement feature. It is not the Pi Ad Network. We record that you completed a check-in for a project on a given day (in your browser in the current version). Check-in amounts shown on Mainnet are estimates and are not paid automatically.</p>
@@ -114,7 +114,8 @@
   <h2>2. Mainnet versus Demo</h2>
   <ul>
     <li><strong>Pi Mainnet (Live)</strong> is available on the PiNet application, GitHub Pages frontend and Render host. In Pi Browser, authentication and payments use the Mainnet Pi SDK and real Pi.</li>
-    <li><strong>Web Demo Mode</strong> is a simulation for demonstration. Demo contributions, rewards, dividends, withdrawals and ledger entries are <strong>not real Pi</strong>, move no money and have no value. Testnet is not supported.</li>
+    <li><strong>Web Demo Mode</strong> is a simulation for demonstration. Demo contributions, rewards, dividends, withdrawals and ledger entries are <strong>not real Pi</strong>, move no money and have no value.</li>
+    <li><strong>Pi Testnet</strong> is a separate test application that uses test-Pi, which has no real value. Nothing done there creates any right or claim on Pi Mainnet.</li>
   </ul>
 
   <h2>3. Contribution amounts and funding caps</h2>
