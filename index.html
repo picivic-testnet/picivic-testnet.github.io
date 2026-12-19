@@ -2555,7 +2555,11 @@ async function confirmStake() {
           return completionJobs.get(paymentId).then(restoreBtn);
         },
         onCancel: () => { notify("Payment cancelled. Nothing was charged or recorded.", "t-info"); restoreBtn(); },
-        onError: (e) => { notify("Payment error: " + ((e && e.message) || e), "t-err"); restoreBtn(); }
+        onError: (e) => {
+          const m = String((e && e.message) || e);
+          notify("Payment error: " + m + (/pending payment/i.test(m) ? " — tap Logout, then Connect to Pi Wallet again to clear the earlier unfinished payment, then retry." : ""), "t-err");
+          restoreBtn();
+        }
       }
     );
   } catch (e) {
