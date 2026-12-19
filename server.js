@@ -655,12 +655,23 @@ async function fetchPayment(paymentId) {
   return response.data;
 }
 
+/*
+  An unfinished payment that has NO blockchain transaction yet (it expired, or the
+  Pioneer closed the wallet) moved no funds. Pi blocks every new payment for that
+  Pioneer until it is cancelled, so the recovery route cancels it - but only after
+  it is at least STALE_PAYMENT_MS old, so a payment that is being signed right now
+  is never cancelled.
+*/
+const STALE_PAYMENT_MS = 2 * 60 * 1000;
+
 async function finishPayment(
   paymentId,
   callbackTxid,
   user,
-  requestedProjectId
+  requestedProjectId,
+  options
 ) {
+  const allowCancel = Boolean(options && options.allowCancel);
   const existing =
     paymentRecords.get(paymentId);
 
@@ -690,6 +701,64 @@ async function finishPayment(
 
   const payment = await fetchPayment(paymentId);
   const details = paymentDetails(payment);
+
+  if (allowCancel) {
+    if (details.uid !== user.uid) {
+      const error = new Error(
+        'Payment does not belong to the authenticated Pioneer.'
+      );
+      error.status = 403;
+      throw error;
+    }
+
+    const alreadyCancelled =
+      paymentStatus(payment, 'cancelled') ||
+      paymentStatus(payment, 'user_cancelled');
+
+    if (
+      alreadyCancelled ||
+      (
+        !details.txid &&
+        !callbackTxid &&
+        !paymentStatus(payment, 'developer_completed')
+      )
+    ) {
+      const createdAt = Date.parse(
+        (payment && payment.created_at) || ''
+      );
+
+      if (
+        !alreadyCancelled &&
+        Number.isFinite(createdAt) &&
+        Date.now() - createdAt < STALE_PAYMENT_MS
+      ) {
+        return {
+          pending: true,
+          message:
+            'The payment is still in progress. It will be checked again later.'
+        };
+      }
+
+      if (!alreadyCancelled) {
+        await callPiApi(
+          'POST',
+          `/payments/${encodeURIComponent(paymentId)}/cancel`,
+          {}
+        );
+      }
+
+      const held = paymentRecords.get(paymentId);
+      if (held && held.status !== 'completed') {
+        paymentRecords.delete(paymentId);
+      }
+
+      return {
+        cancelled: true,
+        message:
+          'The unfinished payment moved no funds and was cancelled.'
+      };
+    }
+  }
 
   const { project } = validatePayment(
     payment,
@@ -1147,9 +1216,20 @@ app.post('/api/payments/incomplete', async (req, res) => {
           finishPayment(
             paymentId,
             '',
-            user
+            user,
+            '',
+            { allowCancel: true }
           )
       );
+
+    if (result.cancelled) {
+      return res.status(200).json({
+        completed: false,
+        cancelled: true,
+        message:
+          result.message
+      });
+    }
 
     if (result.pending) {
       return res.status(200).json({
