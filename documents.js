@@ -38,7 +38,9 @@ window.PICIVIC_DOCS = [
     text: String.raw`
 | Founder & Architect | Ismaël Dusengimana (Pi Pioneer: @duseismael) |
 | Live Production URL | https://apppiciviclegacy0989.pinet.com (Developer Portal Mainnet app) • https://apppiciviclegacy0618.pinet.com (App Studio app) |
-| Backend | https://dusengimana-github-io.onrender.com (Node.js / Express on Render) |
+| Testnet application | https://apppicivicherita1588.pinet.com (Pi Browser) • https://picivic-testnet.github.io (test-Pi, no real value) |
+| Mainnet listing status | Under review by the Pi team (stage 3 of 4 in the Developer Portal) |
+| Backends | https://dusengimana-github-io.onrender.com (Mainnet) • https://picivic-testnet-backend.onrender.com (Testnet) — Node.js / Express on Render |
 | Target Ecosystem | Pi Network Mainnet & PiNet Web Ecosystem |
 | Submission Milestone | Midpoint & Final Award Evaluation (Dec 2026 – Jan 2027) |
 
@@ -49,7 +51,7 @@ Across developing economies and emerging municipalities worldwide, a silent econ
 At the same time, tens of millions of Pioneers on Pi Network hold digital currency with few productive uses beyond spending. PiCivic Legacy (Citizen Inclusion to Finance) bridges these two realities with an intended economic model: instead of spending Pi once on consumable goods or land speculation, Pioneers contribute Pi to revenue-generating public infrastructure projects that are designed to produce recurring income from real project revenue and that can be passed on to registered heirs as a family Legacy. Yields are projections, not promises.
 
 > **Core Economic Thesis: Turning Pi Coin into Productive Capital**
-> When a Pioneer spends Pi on a one-time purchase, the asset is consumed and the Pi leaves their wallet. When a Pioneer stakes Pi through PiCivic Legacy into a solar mini-grid, mineral processing facility, or railway corridor, their Pi becomes productive civic capital. The intended model is that the infrastructure generates real-world revenue—electricity tariffs, freight fees, processing fees—and that a share of the net revenue is paid to contributors as recurring income, which could help households with education, healthcare and daily living. Principal is permanently committed to the project (it is not withdrawable), and returns are not guaranteed: they depend on real revenue, a legal structure reviewed per country, and a funded payout process (App-to-User payments are planned, not yet live).
+> When a Pioneer spends Pi on a one-time purchase, the asset is consumed and the Pi leaves their wallet. When a Pioneer stakes Pi through PiCivic Legacy into a solar mini-grid, mineral processing facility, or railway corridor, their Pi becomes productive civic capital. The intended model is that the infrastructure generates real-world revenue—electricity tariffs, freight fees, processing fees—and that a share of the net revenue is paid to contributors as recurring income, which could help households with education, healthcare and daily living. Principal is permanently committed to the project (it is not withdrawable), and returns are not guaranteed: they depend on real revenue, a legal structure reviewed per country, and a funded payout process (the App-to-User payout module is implemented and is being tested on the Testnet application).
 
 # 2. How PiCivic Legacy Strengthens Pi Network Utility & Pi Coin Value
 
@@ -99,7 +101,7 @@ Pioneers monitor their available Pi balance, staked civic equity, daily ad bonus
 # 5. Honesty, Integrity & Engineering Roadmap to Mainnet Production
 
 > **Transparent Statement of Current Build Status & Production Readiness**
-> In keeping with the ethical standards of the Pi Next Hackathon 2026, this is what is true today. VERIFIED on a live network: Pi sign-in with server identity check, and one real Mainnet payment of 5 Pi approved and completed through the server. IMPLEMENTED on the server: payment approve / complete / incomplete-recovery with per-payment locking, a static project catalog, per-citizen minimum and maximum caps and the 100% lock; an outgoing App-to-User (A2U) wallet module (operator-triggered payouts with safety limits, and an optional pilot-phase automatic return of each contribution that is not counted as real funding), which still needs a funded app wallet and a first verified live Mainnet payout. IMPLEMENTED AS SIMULATION (stored only in the user's own browser, so not yet enforceable across users): budget votes, daily check-ins and ad pools, heirs, the recruitment shortlist and the country registry. Registry entries, ministry names, vote tallies, investor counts, APY figures and ad pools are illustrative demonstration data, not verified governments, offers or promises. PLANNED: a persistent PostgreSQL database with server-side votes, check-ins and heirs; an operator-managed list of verified authorities (KYB); revenue-based monthly dividend settlement; automated tests; a legally reviewed pilot with a real partner. Final submission deadline: 5 January 2027, 11:59 PM PT.
+> In keeping with the ethical standards of the Pi Next Hackathon 2026, this is what is true today. VERIFIED on a live network: Pi sign-in with server identity check, and one real Mainnet payment of 5 Pi approved and completed through the server. IMPLEMENTED on the server: payment approve / complete / incomplete-recovery with per-payment locking, a static project catalog, per-citizen minimum and maximum caps and the 100% lock; an outgoing App-to-User (A2U) wallet module (operator-triggered payouts with safety limits, and an optional pilot-phase automatic return of each contribution that is not counted as real funding), which is being tested on the Testnet application with test-Pi and still needs a funded app wallet and a first verified live payout on each network. IMPLEMENTED AS SIMULATION (stored only in the user's own browser, so not yet enforceable across users): budget votes, daily check-ins and ad pools, heirs, the recruitment shortlist and the country registry. Registry entries, ministry names, vote tallies, investor counts, APY figures and ad pools are illustrative demonstration data, not verified governments, offers or promises. PLANNED: a persistent PostgreSQL database with server-side votes, check-ins and heirs; an operator-managed list of verified authorities (KYB); revenue-based monthly dividend settlement; automated tests; a legally reviewed pilot with a real partner. Final submission deadline: 5 January 2027, 11:59 PM PT.
 
 ---
 
@@ -256,12 +258,12 @@ Contributed principal is committed to the physical asset and is not withdrawn; t
 | Layer | Technology | Responsibility |
 |---|---|---|
 | Frontend | index.html, documents.js, privacy.html (GitHub Pages and PiNet host) | UI, Pi SDK calls, environment detection, local state, document reader |
-| Backend | Node.js / Express on Render | Verify the access token via the Pi Platform identity endpoint; approve, complete and recover payments; validate against the server catalog; per-payment locking |
+| Backend | Node.js / Express on Render, two separate services (Mainnet and Testnet, each with its own key) | Verify the access token via the Pi Platform identity endpoint; approve, complete and recover payments; validate against the server catalog; per-payment locking; operator-only outgoing payouts |
 | Pi Platform | Pi SDK v2.0, Platform API v2 | Authentication (username, payments), payment lifecycle, blockchain settlement |
 | Data today | Browser localStorage; server in-memory maps | Prototype only, not sufficient for production |
 | Data target | PostgreSQL | Votes, check-ins, payments ledger, heirs (encrypted fields), rosters, audit log |
 
-**Environments.** Pi Mainnet (real Pi, on the pinet.com hosts and the official origins) and Web Demo (clearly badged simulation for evaluators outside Pi Browser). A former Testnet build is disabled in the current code; a Testnet or Sandbox path would need its own app ID and API key, and the server must never trust a client-supplied network flag alone.
+**Environments.** Pi Mainnet (real Pi, on the pinet.com hosts and the official origins), Pi Testnet (a separate Developer Portal app with its own Pi Browser link, its own backend service, its own API key and app wallet; it uses test-Pi, which has no real value) and Web Demo (clearly badged simulation for evaluators outside Pi Browser). The network is chosen by the page host, and each backend accepts only its own origins and never trusts a client-supplied network flag.
 
 ## Payment flow (user to app)
 
@@ -300,13 +302,15 @@ Contributed principal is committed to the physical asset and is not withdrawn; t
 
 | Capability | Status | Notes |
 |---|---|---|
-| Pi sign-in (username scope) with server verification | VERIFIED | Successful Mainnet authentication reported |
-| Mainnet payment approve and complete | VERIFIED (1 payment) | One real 5 Pi stake; keep the full txid and screenshots as evidence |
+| Pi sign-in (username scope) with server verification | VERIFIED | Successful Mainnet authentication confirmed by the server (@duseismael) |
+| Testnet application (separate app, backend and app wallet) | IMPLEMENTED (testing) | Developer Portal Testnet app with verified public URL; payment and payout tests in progress |
+| Mainnet listing | UNDER REVIEW | Submitted in the Developer Portal; awaiting the Pi team |
+| Mainnet payment approve and complete | FOUNDER-REPORTED (1 payment) | One real 5 Pi stake reported; keep the full txid and screenshots as evidence and repeat it on the final Mainnet app before submission |
 | Per-citizen minimum and maximum caps, 100% lock | IMPLEMENTED | Server catalog and client; the catalog is static and must stay in sync with approved projects |
 | Budget votes, check-ins, heirs, roster | IMPLEMENTED (SIMULATION) | Stored in the user's browser, so one-person-one-vote and ad pools are not yet enforceable |
 | Country registry and verification | IMPLEMENTED (SIMULATION) | Must move server-side with an operator-managed allow-list |
 | Ad rewards and escrow | IMPLEMENTED (SIMULATION) | No real pool or payout |
-| Outgoing wallet (App-to-User): operator payouts and optional pilot-phase return | IMPLEMENTED (needs live test) | Server module with serial queue, limits and audit log; needs a funded app wallet, the Stellar package and a first verified Mainnet payout |
+| Outgoing wallet (App-to-User): operator payouts and optional pilot-phase return | IMPLEMENTED (Testnet test in progress) | Server module with serial queue, limits and audit log; operator console with a confirmation dialog; needs the app wallet secret on the server, a funded app wallet and a first verified payout with its TxID |
 | Revenue-based monthly dividends | PLANNED | Needs a real project revenue source and a legal structure |
 | Direct settlement to ministry wallets | NOT SUPPORTED | See the treasury correction above |
 | Persistent database, tests, monitoring | PLANNED | Highest-priority engineering item |
@@ -345,7 +349,7 @@ The application now has both wallet directions. **Incoming:** a Pioneer pays the
 - **Safety controls:** only operators verified by the Pi Platform can send; a maximum per payout and a daily limit; one payout at a time in a serial queue; unfinished Pi payments are settled before a new one; a rejected transaction is cancelled and can be retried; a transaction with an unknown outcome is held for manual review so it is never sent twice; every step is written to an audit log.
 - **Pilot phase (optional, off by default):** while the project is waiting for the hackathon results, each verified contribution can be returned in full and automatically to the contributor. The contributor is told before paying, the return is shown in their ledger with its transaction ID, and the contribution is recorded as a pilot participation that is **not** counted as real project funding and carries no yield right. New contributions pause if the return wallet is not ready.
 - **After the pilot:** contributions become real commitments; principal cannot be withdrawn, and only yield may be paid out, funded from real project revenue.
-- **Limits and open items:** payout and audit records are in server memory until the database exists; the app wallet must hold enough Pi (each transaction also pays a small network fee); the first live Mainnet payout must be tested and recorded as evidence. Check the official Pi Next rules for how pilot-phase returns are treated before relying on them.
+- **Limits and open items:** payout and audit records are in server memory until the database exists; the app wallet must hold enough Pi (each transaction also pays a small network fee); the first live payout on each network must be tested and recorded as evidence (Testnet first, with test-Pi). Check the official Pi Next rules for how pilot-phase returns are treated before relying on them.
 `
   }
 
