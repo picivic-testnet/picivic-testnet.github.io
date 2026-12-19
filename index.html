@@ -1619,7 +1619,7 @@ function updateDashboardNumbers() {
   $("txBody").innerHTML = portfolio.txs.length ? portfolio.txs.map(x => `
     <tr>
       <td>${escHtml(x.time)}</td>
-      <td><span class="tag tag-gold">${escHtml(x.env)}</span></td>
+      <td><span class="tag tag-gold">${escHtml(ledgerNet(x.env))}</span></td>
       <td><strong>${escHtml(x.act)}</strong></td>
       <td class="c-gold"><strong>${escHtml(x.amt)}</strong></td>
       <td style="font-size:11px; color:#6ee7b7;">${escHtml(x.st)}</td>
@@ -1629,10 +1629,13 @@ function updateDashboardNumbers() {
   saveState();
 }
 
+// The ledger shows which network a row belongs to: on the Testnet application "live Pi" is TESTNET (test-Pi).
+function ledgerNet(label) { return (label === "MAINNET" && IS_TESTNET_APP) ? "TESTNET" : label; }
+
 function recordTx(act, amt, st, envLabel) {
   portfolio.txs.unshift({
     time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    env: envLabel || effectiveEnv(), act, amt, st
+    env: ledgerNet(envLabel || effectiveEnv()), act, amt, st
   });
   updateDashboardNumbers();
 }
@@ -2052,7 +2055,7 @@ function recoverIncompletePayment(paymentId) {
   // Only the payment identifier is sent; the backend re-reads the real payment from the Pi Platform API.
   return wakeBackend().catch(() => null).then(() => fetch(PAYMENT_BACKEND_URL + "/api/payments/incomplete", {
     method: "POST", headers: authHeaders(),
-    body: JSON.stringify({ paymentId, network: "MAINNET" })
+    body: JSON.stringify({ paymentId, network: NET_UPPER })
   })).then(async response => {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error ? JSON.stringify(data.error) : "Incomplete-payment recovery failed (HTTP " + response.status + ")");
@@ -2139,7 +2142,7 @@ async function verifyWithServer(token) {
       const res = await fetch(PAYMENT_BACKEND_URL + "/api/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-        body: JSON.stringify({ network: "MAINNET" }),
+        body: JSON.stringify({ network: NET_UPPER }),
         signal: ctl.signal
       });
       if ([502, 503, 504].indexOf(res.status) >= 0 && attempt < 3) {   // Render is still cold-starting
@@ -2166,7 +2169,7 @@ async function verifyOnce(token, timeoutMs) {
     const res = await fetch(PAYMENT_BACKEND_URL + "/api/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-      body: JSON.stringify({ network: "MAINNET" }),
+      body: JSON.stringify({ network: NET_UPPER }),
       signal: ctl.signal
     });
     const data = await res.json().catch(() => ({}));
@@ -2537,7 +2540,7 @@ async function confirmStake() {
             if (!paymentId) throw new Error("Missing Pi payment ID.");
             const r = await fetch(PAYMENT_BACKEND_URL + "/api/payments/approve", {
               method: "POST", headers: authHeaders(),
-              body: JSON.stringify({ paymentId, projectId: asset.id, network: "MAINNET" })
+              body: JSON.stringify({ paymentId, projectId: asset.id, network: NET_UPPER })
             });
             const data = await r.json().catch(() => ({}));
             if (!r.ok || data.approved !== true) throw new Error("Pi server approval was not confirmed: " + (data.error ? JSON.stringify(data.error) : "HTTP " + r.status));
@@ -2574,7 +2577,7 @@ async function completePayment(paymentId, txid, asset, amount) {
     if (!paymentId || !txid) throw new Error("Missing payment ID or blockchain transaction ID.");
     const r = await fetch(PAYMENT_BACKEND_URL + "/api/payments/complete", {
       method: "POST", headers: authHeaders(),
-      body: JSON.stringify({ paymentId, txid, projectId: asset.id, network: "MAINNET" })
+      body: JSON.stringify({ paymentId, txid, projectId: asset.id, network: NET_UPPER })
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok || data.completed !== true) throw new Error("Pi server completion was not confirmed: " + (data.error ? JSON.stringify(data.error) : "HTTP " + r.status));
