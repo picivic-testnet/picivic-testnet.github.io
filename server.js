@@ -67,6 +67,16 @@ const ADMIN_USERNAMES = String(process.env.ADMIN_PI_USERNAMES || 'duseismael')
   .split(',')
   .map(name => name.trim().replace(/^@/, '').toLowerCase())
   .filter(Boolean);
+/*
+  STAFF_PI_USERNAMES: comma-separated Pi usernames that may VIEW the operator console
+  (members, contributions, payouts) but can NOT send Pi. ADMIN_PI_USERNAMES can send.
+*/
+const STAFF_USERNAMES = String(process.env.STAFF_PI_USERNAMES || '')
+  .split(',')
+  .map(name => name.trim().replace(/^@/, '').toLowerCase())
+  .filter(Boolean);
+/* The Developer Portal asks for A2U payments to this many different Pioneers on the Testnet app. */
+const A2U_UNIQUE_TARGET = 5;
 const PILOT_AUTO_REFUND =
   String(process.env.PILOT_AUTO_REFUND || '').toLowerCase() === 'true';
 const MAX_PAYOUT_PI = Number(process.env.MAX_PAYOUT_PI) > 0
@@ -870,6 +880,7 @@ async function finishPayment(
     }
 
     record.status = 'completed';
+    record.completedAt = Date.now();
 
     if (record.pilot && !record.refundQueued) {
       record.refundQueued = true;
@@ -911,6 +922,7 @@ app.get('/api/health', (req, res) => {
     storageMode: 'in-memory',
     network: NETWORK,
     payoutsEnabled: payoutsEnabled(),
+    a2u: a2uDiagnostics(),
     pilotAutoRefund: PILOT_AUTO_REFUND,
     settlement:
       'User-to-app payments settle to the app wallet registered in the Pi Developer Portal; ' +
@@ -1329,6 +1341,26 @@ function payoutsEnabled() {
   return Boolean(PI_API_KEY && PI_WALLET_SEED && walletPublicKey());
 }
 
+function isStaffUser(user) {
+  return Boolean(
+    user &&
+    STAFF_USERNAMES.includes(
+      String(user.username || '').toLowerCase()
+    )
+  );
+}
+
+/* Safe diagnostics (public information only): tells the operator WHY payouts are not ready. */
+function a2uDiagnostics() {
+  return {
+    apiKeyConfigured: Boolean(PI_API_KEY),
+    seedConfigured: Boolean(PI_WALLET_SEED),
+    stellarPackageInstalled: Boolean(stellarLibrary()),
+    seedValid: Boolean(walletPublicKey()),
+    walletPublicKey: walletPublicKey()
+  };
+}
+
 function isAdminUser(user) {
   return Boolean(
     user &&
@@ -1742,18 +1774,78 @@ app.get('/api/payouts/mine', async (req, res) => {
   res.status(200).json({ payouts: mine });
 });
 
-/* Operator console status. Non-operators simply get { admin: false }. */
+/*
+  Operator / staff console status.
+  - ADMIN_PI_USERNAMES  -> { admin: true,  canSend: true }
+  - STAFF_PI_USERNAMES  -> { admin: false, staff: true, canSend: false }  (read-only)
+  - everybody else      -> { admin: false }
+*/
+function buildMembers() {
+  const byUid = new Map();
+
+  function row(uid) {
+    if (!byUid.has(uid)) {
+      byUid.set(uid, {
+        uid,
+        username: null,
+        lastSeen: null,
+        type: NETWORK === 'testnet' ? 'Testnet' : 'Mainnet',
+        contributedPi: 0,
+        pilotPi: 0,
+        payments: 0,
+        projects: {},
+        lastTxid: null,
+        lastPaymentAt: null
+      });
+    }
+    return byUid.get(uid);
+  }
+
+  for (const known of knownUsers.values()) {
+    const r = row(known.uid);
+    r.username = known.username;
+    r.lastSeen = known.lastSeen;
+  }
+
+  for (const record of paymentRecords.values()) {
+    if (record.status !== 'completed') continue;
+    const r = row(record.uid);
+    r.payments += 1;
+    if (record.pilot) r.pilotPi = r7(r.pilotPi + record.amount);
+    else r.contributedPi = r7(r.contributedPi + record.amount);
+    r.projects[record.projectId] = r7(
+      (r.projects[record.projectId] || 0) + record.amount
+    );
+    if (!r.lastPaymentAt || (record.completedAt || 0) >= r.lastPaymentAt) {
+      r.lastPaymentAt = record.completedAt || r.lastPaymentAt;
+      r.lastTxid = record.txid || r.lastTxid;
+    }
+  }
+
+  return Array.from(byUid.values())
+    .sort((a, b) =>
+      (b.contributedPi - a.contributedPi) ||
+      ((b.lastSeen || 0) - (a.lastSeen || 0)))
+    .slice(0, 500);
+}
+
 app.post('/api/admin/status', async (req, res) => {
   res.set('Cache-Control', 'no-store');
 
   const user = await requirePiUser(req, res);
   if (!user) return;
 
-  if (!isAdminUser(user)) {
+  const admin = isAdminUser(user);
+  const staff = !admin && isStaffUser(user);
+
+  if (!admin && !staff) {
     return res.status(200).json({ admin: false });
   }
 
-  const recent = Array.from(payoutRecords.values())
+  const allPayouts = Array.from(payoutRecords.values());
+
+  const recent = allPayouts
+    .slice()
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 30)
     .map(adminPayout);
@@ -1763,16 +1855,30 @@ app.post('/api/admin/status', async (req, res) => {
     .slice(0, 200)
     .map(item => ({ uid: item.uid, username: item.username }));
 
+  const paidUids = new Set(
+    allPayouts
+      .filter(item => item.status === 'completed')
+      .map(item => item.uid)
+  );
+
   res.status(200).json({
-    admin: true,
+    admin,
+    staff,
+    canSend: admin,
     network: NETWORK,
     payoutsEnabled: payoutsEnabled(),
+    a2u: a2uDiagnostics(),
+    a2uProgress: {
+      uniqueRecipients: paidUids.size,
+      target: A2U_UNIQUE_TARGET
+    },
     pilotAutoRefund: PILOT_AUTO_REFUND,
     maxPayoutPi: MAX_PAYOUT_PI,
     dailyCapPi: DAILY_PAYOUT_CAP_PI,
     walletPublicKey: walletPublicKey(),
     walletBalance: await walletBalance(),
     users,
+    members: buildMembers(),
     payouts: recent
   });
 });
@@ -1795,7 +1901,7 @@ app.post('/api/admin/payout', async (req, res) => {
     return res.status(503).json({
       sent: false,
       error:
-        'Outgoing wallet is not ready: the server needs PI_API_KEY and PI_WALLET_SEED, and the Stellar package must be installed.'
+        'Outgoing wallet is not ready: set PI_API_KEY and PI_WALLET_SEED on the server and install the Stellar package.'
     });
   }
 
