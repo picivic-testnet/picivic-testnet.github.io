@@ -465,6 +465,7 @@
       <div id="adminBox" class="box" style="border-color: var(--rose); display:none;">
         <span class="eye" style="color:#fda4af;">Operator only &bull; Outgoing Wallet</span>
         <h3 style="font-size:16px;">Send Pi from the app wallet to a Pioneer</h3>
+        <p class="m-note" style="margin-top:-4px;">Testnet payouts are signed on the server with the app wallet &mdash; you do not sign them in Pi Wallet. Only operators verified by the server can see this box.</p>
         <p id="adminStatus" class="m-note"></p>
         <div class="f-grid">
           <div class="field">
@@ -701,6 +702,19 @@
       </div>
       <div id="routeActions" class="route-actions"></div>
       <div id="routeNotice" class="route-notice"></div>
+    </div>
+  </div>
+
+  <!-- Professional confirmation dialog (replaces the browser's "The page at ... says" box) -->
+  <div id="confirmModal" class="modal-bg" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfBody" style="z-index:80;">
+    <div class="modal-box">
+      <span id="cfTag" class="eye">Please confirm</span>
+      <h3 id="cfTitle" style="font-size:18px;">Confirm action</h3>
+      <div id="cfBody" style="font-size:13.5px; color:#e2e8f0; line-height:1.6;"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" id="cfCancel" class="btn-sec">Cancel</button>
+        <button type="button" id="cfOk" class="btn-gold">Confirm</button>
+      </div>
     </div>
   </div>
 
@@ -1406,7 +1420,8 @@ function renderAdmin() {
   box.style.display = "flex";
   const bal = adminInfo.walletBalance == null ? "unknown" : fmtPi(adminInfo.walletBalance) + " Pi";
   $("adminStatus").textContent =
-    (adminInfo.payoutsEnabled ? "Outgoing wallet READY" : "Outgoing wallet NOT READY (set PI_WALLET_SEED and install the Stellar package on the server)") +
+    "Network: " + (IS_TESTNET_APP ? "Pi Testnet (Test-Pi)" : "Pi Mainnet") + " • " +
+    (adminInfo.payoutsEnabled ? "Outgoing wallet READY" : "Outgoing wallet NOT READY (the server still needs PI_WALLET_SEED and the Stellar package)") +
     " • App wallet: " + (adminInfo.walletPublicKey || "n/a") + " • Balance: " + bal +
     " • Max per payout: " + adminInfo.maxPayoutPi + " Pi • Daily limit: " + adminInfo.dailyCapPi + " Pi • Pilot auto-return: " + (adminInfo.pilotAutoRefund ? "ON" : "OFF");
   const sel = $("adminUser"), keep = sel.value;
@@ -1434,6 +1449,32 @@ async function refreshAdmin() {
   renderAdmin();
 }
 
+/* In-app confirmation dialog. Resolves true (Confirm) or false (Cancel / Esc / tap outside). */
+function askConfirm(opts) {
+  return new Promise(resolve => {
+    const modal = $("confirmModal");
+    $("cfTag").textContent = opts.tag || "Please confirm";
+    $("cfTitle").textContent = opts.title || "Confirm action";
+    $("cfBody").innerHTML = opts.html || "";
+    const ok = $("cfOk"), cancel = $("cfCancel");
+    ok.textContent = opts.okLabel || "Confirm";
+    cancel.textContent = opts.cancelLabel || "Cancel";
+    function done(value) {
+      modal.style.display = "none";
+      ok.onclick = cancel.onclick = modal.onclick = null;
+      document.removeEventListener("keydown", onKey, true);
+      resolve(value);
+    }
+    function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); done(false); } }
+    ok.onclick = () => done(true);
+    cancel.onclick = () => done(false);
+    modal.onclick = (e) => { if (e.target === modal) done(false); };
+    document.addEventListener("keydown", onKey, true);
+    modal.style.display = "flex";
+    ok.focus();
+  });
+}
+
 async function adminSendPayout() {
   if (!adminInfo) return;
   const uid = $("adminUid").value.trim() || $("adminUser").value;
@@ -1441,7 +1482,22 @@ async function adminSendPayout() {
   const memo = $("adminMemo").value.trim();
   if (!uid) { notify("Choose a Pioneer or paste a Pi user ID.", "t-err"); return; }
   if (!isFinite(amount) || amount < 0.01) { notify("Amount must be at least 0.01 Pi.", "t-err"); return; }
-  if (!window.confirm("Send " + fmtPi(amount) + " Pi from the app wallet to this Pioneer?\n\nReal Pi will leave the app wallet and cannot be recalled.")) return;
+  const pick = (adminInfo.users || []).find(u => u.uid === uid);
+  const who = pick ? "@" + pick.username : "Pi user ID " + uid.slice(0, 8) + "…";
+  const unit = IS_TESTNET_APP ? "Test-Pi" : "Pi";
+  const sure = await askConfirm({
+    tag: "Operator • Outgoing wallet • " + (IS_TESTNET_APP ? "Pi Testnet" : "Pi Mainnet"),
+    title: "Send " + fmtPi(amount) + " " + unit + " to " + who + "?",
+    html:
+      "<p>PiCivic Legacy will send this payment from the <strong>app wallet</strong> to the Pioneer above.</p>" +
+      (memo ? "<p>Memo shown to the Pioneer: <em>" + escHtml(memo) + "</em></p>" : "") +
+      "<p>" + (IS_TESTNET_APP
+        ? "This is the <strong>Pi Testnet</strong>: test-Pi has no real value."
+        : "This is the <strong>Pi Mainnet</strong>: real Pi will leave the app wallet and the transfer cannot be reversed.") + "</p>",
+    okLabel: "Send " + unit,
+    cancelLabel: "Cancel"
+  });
+  if (!sure) return;
   const btn = $("adminPayBtn"); btn.disabled = true; btn.textContent = "Sending…";
   try {
     const r = await fetch(PAYMENT_BACKEND_URL + "/api/admin/payout", { method: "POST", headers: authHeaders(), body: JSON.stringify({ uid, amount, memo }) });
@@ -1462,7 +1518,13 @@ async function adminSendPayout() {
 
 async function adminRetryPayout(id) {
   if (!adminInfo || !id) return;
-  if (!window.confirm("Retry this payout?")) return;
+  const again = await askConfirm({
+    tag: "Operator • Outgoing wallet",
+    title: "Retry this payout?",
+    html: "<p>Only retry a payout marked <strong>failed</strong> or <strong>needs_completion</strong>. The system checks the payment again before anything is sent, so the Pioneer is never paid twice.</p>",
+    okLabel: "Retry payout"
+  });
+  if (!again) return;
   try {
     const r = await fetch(PAYMENT_BACKEND_URL + "/api/admin/payout/retry", { method: "POST", headers: authHeaders(), body: JSON.stringify({ id }) });
     const d = await r.json().catch(() => ({}));
