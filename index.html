@@ -463,10 +463,11 @@
 
       <!-- Operator console (visible only to operators verified by the server) -->
       <div id="adminBox" class="box" style="border-color: var(--rose); display:none;">
-        <span class="eye" style="color:#fda4af;">Operator only &bull; Outgoing Wallet</span>
+        <span id="adminRole" class="eye" style="color:#fda4af;">Operator only &bull; Outgoing Wallet</span>
         <h3 style="font-size:16px;">Send Pi from the app wallet to a Pioneer</h3>
-        <p class="m-note" style="margin-top:-4px;">Testnet payouts are signed on the server with the app wallet &mdash; you do not sign them in Pi Wallet. Only operators verified by the server can see this box.</p>
         <p id="adminStatus" class="m-note"></p>
+        <p id="adminProgress" class="m-note" style="color:#7dd3fc;"></p>
+        <div id="adminSendForm">
         <div class="f-grid">
           <div class="field">
             <label for="adminUser">Pioneer (signed in to the app)</label>
@@ -486,10 +487,19 @@
           </div>
         </div>
         <div><button id="adminPayBtn" class="btn-gold" data-action="adminPay">Send Pi now</button></div>
+        </div>
         <div class="tbl-wrap">
           <table>
             <thead><tr><th>Time</th><th>Type</th><th>Pioneer</th><th class="num">Amount (Pi)</th><th>Status</th><th></th></tr></thead>
             <tbody id="adminPayoutsBody"></tbody>
+          </table>
+        </div>
+        <span class="eye" style="color:#fda4af; margin-top:10px;">Registered Pioneers &amp; contributions (server records)</span>
+        <p class="m-note">Pioneers are registered automatically when the server verifies their sign-in. “Type” shows the network of this application (Testnet or Mainnet). Records live in server memory until a database is added.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Pioneer</th><th>Type</th><th class="num">Contributed</th><th>Projects</th><th>Last activity</th></tr></thead>
+            <tbody id="adminMembersBody"></tbody>
           </table>
         </div>
       </div>
@@ -664,6 +674,21 @@
     </section>
   </main>
 
+  <!-- Confirmation dialog (used instead of the browser's own pop-up) -->
+  <div id="confirmModal" class="modal-bg" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfBody">
+    <div class="modal-box">
+      <div>
+        <span id="cfTag" class="eye">Confirmation required</span>
+        <h3 id="cfTitle" style="font-size:18px;">Confirm</h3>
+      </div>
+      <div id="cfBody" style="font-size:13.5px; line-height:1.6;"></div>
+      <div class="route-actions">
+        <button id="cfNo" type="button" class="btn-sec" style="width:38%;">Cancel</button>
+        <button id="cfOk" type="button" class="btn-gold" style="width:58%;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Investment Modal -->
   <div id="payModal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <div class="modal-box">
@@ -702,19 +727,6 @@
       </div>
       <div id="routeActions" class="route-actions"></div>
       <div id="routeNotice" class="route-notice"></div>
-    </div>
-  </div>
-
-  <!-- Professional confirmation dialog (replaces the browser's "The page at ... says" box) -->
-  <div id="confirmModal" class="modal-bg" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfBody" style="z-index:80;">
-    <div class="modal-box">
-      <span id="cfTag" class="eye">Please confirm</span>
-      <h3 id="cfTitle" style="font-size:18px;">Confirm action</h3>
-      <div id="cfBody" style="font-size:13.5px; color:#e2e8f0; line-height:1.6;"></div>
-      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
-        <button type="button" id="cfCancel" class="btn-sec">Cancel</button>
-        <button type="button" id="cfOk" class="btn-gold">Confirm</button>
-      </div>
     </div>
   </div>
 
@@ -781,6 +793,7 @@ const IS_TESTNET_APP = (function () {
 })();
 const NET_NAME = IS_TESTNET_APP ? "Pi Testnet" : "Pi Mainnet";
 const NET_UPPER = IS_TESTNET_APP ? "TESTNET" : "MAINNET";
+const PI_UNIT = IS_TESTNET_APP ? "Test-Pi" : "Pi";   // what the Pioneer sees in Pi Wallet on this network
 const PAYMENT_BACKEND_URL = IS_TESTNET_APP ? TESTNET_BACKEND_URL : MAINNET_BACKEND_URL;
 const MAINNET_APP_URL = "https://apppiciviclegacy0618.pinet.com";
 const MAINNET_DEVPORTAL_URL = "https://apppiciviclegacy0989.pinet.com";
@@ -1414,16 +1427,59 @@ async function refreshMyPayouts() {
   } catch (e) { console.warn("[PAYOUTS]", e); }
 }
 
+/* Professional in-app confirmation (replaces the browser's own "The page at … says" pop-up). */
+function uiConfirm(o) {
+  return new Promise(resolve => {
+    const m = $("confirmModal");
+    if (!m) { resolve(false); return; }
+    $("cfTag").textContent = o.tag || "Confirmation required";
+    $("cfTitle").textContent = o.title || "Confirm";
+    $("cfBody").innerHTML = o.html || "";
+    $("cfOk").textContent = o.okText || "Confirm";
+    $("cfNo").textContent = o.cancelText || "Cancel";
+    const prevFocus = document.activeElement;
+    const finish = (value) => {
+      m.style.display = "none";
+      $("cfOk").onclick = null; $("cfNo").onclick = null; m.onclick = null;
+      document.removeEventListener("keydown", onKey, true);
+      if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} }
+      resolve(value);
+    };
+    const onKey = (ev) => { if (ev.key === "Escape") { ev.stopPropagation(); finish(false); } };
+    document.addEventListener("keydown", onKey, true);
+    $("cfOk").onclick = () => finish(true);
+    $("cfNo").onclick = () => finish(false);
+    m.onclick = (ev) => { if (ev.target === m) finish(false); };
+    m.style.display = "flex";
+    $("cfNo").focus();
+  });
+}
+
 function renderAdmin() {
   const box = $("adminBox"); if (!box) return;
   if (!adminInfo) { box.style.display = "none"; return; }
   box.style.display = "flex";
-  const bal = adminInfo.walletBalance == null ? "unknown" : fmtPi(adminInfo.walletBalance) + " Pi";
+  const canSend = adminInfo.canSend !== false && adminInfo.admin === true;
+  $("adminRole").textContent = canSend ? "Operator only • Outgoing Wallet" : "Staff • Read-only view";
+  $("adminSendForm").style.display = canSend ? "block" : "none";
+  const bal = adminInfo.walletBalance == null ? "unknown" : fmtPi(adminInfo.walletBalance) + " " + PI_UNIT;
+  const d = adminInfo.a2u || {};
+  let readiness;
+  if (adminInfo.payoutsEnabled) readiness = "Outgoing wallet READY";
+  else {
+    const missing = [];
+    if (d.apiKeyConfigured === false) missing.push("PI_API_KEY is not set");
+    if (d.seedConfigured === false) missing.push("PI_WALLET_SEED is not set");
+    else if (d.seedConfigured && d.stellarPackageInstalled && d.seedValid === false) missing.push("PI_WALLET_SEED is not a valid secret seed (it must start with S)");
+    if (d.stellarPackageInstalled === false) missing.push("the “stellar-sdk” package is not installed on the server");
+    readiness = "Outgoing wallet NOT READY" + (missing.length ? " — " + missing.join("; ") : "");
+  }
   $("adminStatus").textContent =
-    "Network: " + (IS_TESTNET_APP ? "Pi Testnet (Test-Pi)" : "Pi Mainnet") + " • " +
-    (adminInfo.payoutsEnabled ? "Outgoing wallet READY" : "Outgoing wallet NOT READY (the server still needs PI_WALLET_SEED and the Stellar package)") +
+    readiness + " • Network: " + (adminInfo.network === "testnet" ? "Pi Testnet" : "Pi Mainnet") +
     " • App wallet: " + (adminInfo.walletPublicKey || "n/a") + " • Balance: " + bal +
-    " • Max per payout: " + adminInfo.maxPayoutPi + " Pi • Daily limit: " + adminInfo.dailyCapPi + " Pi • Pilot auto-return: " + (adminInfo.pilotAutoRefund ? "ON" : "OFF");
+    " • Max per payout: " + adminInfo.maxPayoutPi + " " + PI_UNIT + " • Daily limit: " + adminInfo.dailyCapPi + " " + PI_UNIT + " • Pilot auto-return: " + (adminInfo.pilotAutoRefund ? "ON" : "OFF");
+  const pr = adminInfo.a2uProgress;
+  $("adminProgress").textContent = pr ? ("Outgoing payments completed to different Pioneers: " + pr.uniqueRecipients + " of " + pr.target + " (target for the Testnet → Mainnet wallet step).") : "";
   const sel = $("adminUser"), keep = sel.value;
   sel.innerHTML = '<option value="">— choose a Pioneer —</option>' + (adminInfo.users || []).map(u => `<option value="${escHtml(u.uid)}">@${escHtml(u.username)}</option>`).join("");
   sel.value = keep;
@@ -1434,9 +1490,21 @@ function renderAdmin() {
       <td>${escHtml(x.username ? "@" + x.username : x.uid)}</td>
       <td class="num">${escHtml(fmtPi(x.amount))}</td>
       <td style="font-size:11px;">${escHtml(x.status)}${x.txid ? " • " + escHtml(String(x.txid).slice(0, 10)) + "..." : ""}${x.error ? '<br><span style="color:#fda4af;">' + escHtml(x.error) + "</span>" : ""}</td>
-      <td>${(x.status === "failed" || x.status === "needs_completion") ? `<button class="btn-sec" data-action="adminRetry" data-id="${escHtml(x.id)}">Retry</button>` : ""}</td>
+      <td>${canSend && (x.status === "failed" || x.status === "needs_completion") ? `<button class="btn-sec" data-action="adminRetry" data-id="${escHtml(x.id)}">Retry</button>` : ""}</td>
     </tr>`).join("");
   $("adminPayoutsBody").innerHTML = rows || '<tr><td colspan="6" style="text-align:center;color:#94a3b8;">No payouts yet.</td></tr>';
+  const mrows = (adminInfo.members || []).map(m => {
+    const projects = Object.keys(m.projects || {}).map(id => escHtml(id) + ": " + escHtml(fmtPi(m.projects[id]))).join("<br>");
+    const last = m.lastPaymentAt || m.lastSeen;
+    return `<tr>
+      <td>${escHtml(m.username ? "@" + m.username : m.uid)}</td>
+      <td><span class="tag ${m.type === "Testnet" ? "tag-blue" : "tag-green"}">${escHtml(m.type)}</span></td>
+      <td class="num">${escHtml(fmtPi(m.contributedPi))}${m.pilotPi ? '<br><span style="font-size:10px;color:#94a3b8;">pilot ' + escHtml(fmtPi(m.pilotPi)) + "</span>" : ""}</td>
+      <td style="font-size:11px;">${projects || "—"}</td>
+      <td style="font-size:11px;">${last ? escHtml(fmtTime(last)) : "—"}</td>
+    </tr>`;
+  }).join("");
+  $("adminMembersBody").innerHTML = mrows || '<tr><td colspan="5" style="text-align:center;color:#94a3b8;">No Pioneers have signed in since the server started.</td></tr>';
 }
 
 async function refreshAdmin() {
@@ -1444,35 +1512,9 @@ async function refreshAdmin() {
   try {
     const r = await fetch(PAYMENT_BACKEND_URL + "/api/admin/status", { method: "POST", headers: authHeaders(), body: "{}", cache: "no-store" });
     const d = await r.json().catch(() => ({}));
-    adminInfo = (r.ok && d.admin === true) ? d : null;
+    adminInfo = (r.ok && (d.admin === true || d.staff === true)) ? d : null;
   } catch (e) { adminInfo = null; }
   renderAdmin();
-}
-
-/* In-app confirmation dialog. Resolves true (Confirm) or false (Cancel / Esc / tap outside). */
-function askConfirm(opts) {
-  return new Promise(resolve => {
-    const modal = $("confirmModal");
-    $("cfTag").textContent = opts.tag || "Please confirm";
-    $("cfTitle").textContent = opts.title || "Confirm action";
-    $("cfBody").innerHTML = opts.html || "";
-    const ok = $("cfOk"), cancel = $("cfCancel");
-    ok.textContent = opts.okLabel || "Confirm";
-    cancel.textContent = opts.cancelLabel || "Cancel";
-    function done(value) {
-      modal.style.display = "none";
-      ok.onclick = cancel.onclick = modal.onclick = null;
-      document.removeEventListener("keydown", onKey, true);
-      resolve(value);
-    }
-    function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); done(false); } }
-    ok.onclick = () => done(true);
-    cancel.onclick = () => done(false);
-    modal.onclick = (e) => { if (e.target === modal) done(false); };
-    document.addEventListener("keydown", onKey, true);
-    modal.style.display = "flex";
-    ok.focus();
-  });
 }
 
 async function adminSendPayout() {
@@ -1482,28 +1524,30 @@ async function adminSendPayout() {
   const memo = $("adminMemo").value.trim();
   if (!uid) { notify("Choose a Pioneer or paste a Pi user ID.", "t-err"); return; }
   if (!isFinite(amount) || amount < 0.01) { notify("Amount must be at least 0.01 Pi.", "t-err"); return; }
-  const pick = (adminInfo.users || []).find(u => u.uid === uid);
-  const who = pick ? "@" + pick.username : "Pi user ID " + uid.slice(0, 8) + "…";
-  const unit = IS_TESTNET_APP ? "Test-Pi" : "Pi";
-  const sure = await askConfirm({
-    tag: "Operator • Outgoing wallet • " + (IS_TESTNET_APP ? "Pi Testnet" : "Pi Mainnet"),
-    title: "Send " + fmtPi(amount) + " " + unit + " to " + who + "?",
+  const selOpt = $("adminUser").selectedOptions && $("adminUser").selectedOptions[0];
+  const who = $("adminUid").value.trim() ? $("adminUid").value.trim() : (selOpt ? selOpt.textContent : uid);
+  const okSend = await uiConfirm({
+    tag: IS_TESTNET_APP ? "Pi Testnet • outgoing payment" : "Pi Mainnet • outgoing payment",
+    title: "Confirm outgoing payment",
     html:
-      "<p>PiCivic Legacy will send this payment from the <strong>app wallet</strong> to the Pioneer above.</p>" +
-      (memo ? "<p>Memo shown to the Pioneer: <em>" + escHtml(memo) + "</em></p>" : "") +
-      "<p>" + (IS_TESTNET_APP
-        ? "This is the <strong>Pi Testnet</strong>: test-Pi has no real value."
-        : "This is the <strong>Pi Mainnet</strong>: real Pi will leave the app wallet and the transfer cannot be reversed.") + "</p>",
-    okLabel: "Send " + unit,
-    cancelLabel: "Cancel"
+      '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-bottom:10px;">' +
+      '<span style="color:#a78bfa;">Recipient</span><strong>' + escHtml(who) + "</strong>" +
+      '<span style="color:#a78bfa;">Amount</span><strong>' + escHtml(fmtPi(amount)) + " " + PI_UNIT + "</strong>" +
+      '<span style="color:#a78bfa;">Memo</span><span>' + escHtml(memo || "PiCivic Legacy bonus") + "</span>" +
+      '<span style="color:#a78bfa;">Network</span><span>' + (IS_TESTNET_APP ? "Pi Testnet (test-Pi)" : "Pi Mainnet (live)") + "</span></div>" +
+      (IS_TESTNET_APP
+        ? "<div>This payment is sent from the application wallet on Pi Testnet. Test-Pi has no real value.</div>"
+        : "<div><strong>This payment sends real Pi from the application wallet.</strong> The transaction is final and cannot be recalled.</div>"),
+    okText: "Confirm and send",
+    cancelText: "Cancel"
   });
-  if (!sure) return;
+  if (!okSend) return;
   const btn = $("adminPayBtn"); btn.disabled = true; btn.textContent = "Sending…";
   try {
     const r = await fetch(PAYMENT_BACKEND_URL + "/api/admin/payout", { method: "POST", headers: authHeaders(), body: JSON.stringify({ uid, amount, memo }) });
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.sent === true) {
-      notify("Sent " + fmtPi(amount) + " Pi. TxID: " + String(d.payout && d.payout.txid || "").slice(0, 12) + "...", "t-ok");
+      notify("Sent " + fmtPi(amount) + " " + PI_UNIT + ". TxID: " + String(d.payout && d.payout.txid || "").slice(0, 12) + "...", "t-ok");
       $("adminUid").value = "";
     } else {
       notify("Payout not completed: " + (d.error || ("HTTP " + r.status)) + ". Check the payout list before sending again.", "t-err");
@@ -1518,13 +1562,13 @@ async function adminSendPayout() {
 
 async function adminRetryPayout(id) {
   if (!adminInfo || !id) return;
-  const again = await askConfirm({
-    tag: "Operator • Outgoing wallet",
+  const okRetry = await uiConfirm({
+    tag: "Outgoing payment",
     title: "Retry this payout?",
-    html: "<p>Only retry a payout marked <strong>failed</strong> or <strong>needs_completion</strong>. The system checks the payment again before anything is sent, so the Pioneer is never paid twice.</p>",
-    okLabel: "Retry payout"
+    html: "<div>The server will try to finish this payout. A payout whose outcome is unknown is never retried automatically; confirm only after checking the payout list.</div>",
+    okText: "Retry payout", cancelText: "Cancel"
   });
-  if (!again) return;
+  if (!okRetry) return;
   try {
     const r = await fetch(PAYMENT_BACKEND_URL + "/api/admin/payout/retry", { method: "POST", headers: authHeaders(), body: JSON.stringify({ id }) });
     const d = await r.json().catch(() => ({}));
