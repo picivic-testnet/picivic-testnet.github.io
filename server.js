@@ -1765,6 +1765,7 @@ app.post('/api/admin/status', async (req, res) => {
 
   res.status(200).json({
     admin: true,
+    network: NETWORK,
     payoutsEnabled: payoutsEnabled(),
     pilotAutoRefund: PILOT_AUTO_REFUND,
     maxPayoutPi: MAX_PAYOUT_PI,
@@ -1794,7 +1795,7 @@ app.post('/api/admin/payout', async (req, res) => {
     return res.status(503).json({
       sent: false,
       error:
-        'Outgoing wallet is not ready: set PI_API_KEY and PI_WALLET_SEED on the server and install the Stellar package.'
+        'Outgoing wallet is not ready: the server needs PI_API_KEY and PI_WALLET_SEED, and the Stellar package must be installed.'
     });
   }
 
