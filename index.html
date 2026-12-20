@@ -495,11 +495,18 @@
           </table>
         </div>
         <span class="eye" style="color:#fda4af; margin-top:10px;">Registered Pioneers &amp; contributions (server records)</span>
-        <p class="m-note">Pioneers are registered automatically when the server verifies their sign-in. “Type” shows the network of this application (Testnet or Mainnet). Records live in server memory until a database is added.</p>
+        <p class="m-note">Pioneers are registered automatically when the server verifies their sign-in. “Type” shows the network of this application (Testnet or Mainnet). <span id="adminDbLine"></span></p>
         <div class="tbl-wrap">
           <table>
             <thead><tr><th>Pioneer</th><th>Type</th><th class="num">Contributed</th><th>Projects</th><th>Last activity</th></tr></thead>
             <tbody id="adminMembersBody"></tbody>
+          </table>
+        </div>
+        <span class="eye" style="color:#fda4af; margin-top:10px;">Recent activity (sign-ins, contributions, payouts)</span>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Event</th><th>Pioneer</th><th>Details</th></tr></thead>
+            <tbody id="adminActivityBody"></tbody>
           </table>
         </div>
       </div>
@@ -1504,6 +1511,18 @@ function renderAdmin() {
       <td style="font-size:11px;">${last ? escHtml(fmtTime(last)) : "—"}</td>
     </tr>`;
   }).join("");
+  const db = adminInfo.database || {};
+  const dbEl = $("adminDbLine");
+  if (dbEl) dbEl.textContent = db.loaded ? "Database: connected — records are saved and survive server restarts." + (db.lastSavedAt ? " Last saved " + fmtTime(db.lastSavedAt) + "." : "") : (db.configured ? "Database: configured but NOT connected" + (db.error ? " (" + db.error + ")" : "") + " — records are lost when the server restarts." : "Database: not configured — records are lost when the server restarts.");
+  const EVENT_LABEL = { first_signin: "First sign-in", signin: "Sign-in", contribution: "Contribution completed", payout_completed: "Payout completed", payout_failed: "Payout failed", payout_needs_review: "Payout needs review", payout_needs_completion: "Payout needs completion" };
+  const arows = (adminInfo.activity || []).map(a => `<tr>
+      <td style="font-size:11px;">${escHtml(fmtTime(a.at))}</td>
+      <td style="font-size:11px;">${escHtml(EVENT_LABEL[a.event] || a.event)}</td>
+      <td>${escHtml(a.username ? "@" + a.username : (a.uid || "—"))}</td>
+      <td style="font-size:11px;">${escHtml(a.detail || "")}</td>
+    </tr>`).join("");
+  const abody = $("adminActivityBody");
+  if (abody) abody.innerHTML = arows || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">No activity recorded yet.</td></tr>';
   $("adminMembersBody").innerHTML = mrows || '<tr><td colspan="5" style="text-align:center;color:#94a3b8;">No Pioneers have signed in since the server started.</td></tr>';
 }
 
