@@ -660,9 +660,10 @@
         <ul>
           <li><strong>Settlement:</strong> a Pi payment settles to the app wallet registered in the Pi Developer Portal. It is not sent directly to a ministry or treasury. Funds are intended to be released to a project recipient through a documented, auditable disbursement with milestone approvals.</li>
           <li><strong>Principal is committed:</strong> contributed Pi cannot be withdrawn. Any income depends on real project revenue and a legal structure reviewed for each country. A non-redeemable, income-bearing contribution may be treated as an investment contract in some places.</li>
-          <li><strong>Live and verified:</strong> Pi sign-in with server identity check; server-verified payments (approve, complete, incomplete-payment recovery) with per-citizen caps and the 100% lock.</li>
+          <li><strong>Live and verified:</strong> Pi sign-in with server identity check; server-verified payments (approve, complete, incomplete-payment recovery) with per-citizen caps and the 100% lock; on the Pi Testnet application, outgoing App-to-User payments from the app wallet to a Pioneer (operator-confirmed, with limits and an audit log).</li>
           <li><strong>Simulated (stored in your browser, not yet enforceable across users):</strong> budget votes, daily check-ins and ad pools, heirs, the recruitment shortlist and the country registry. Figures such as APY, vote tallies and investor counts are illustrative.</li>
-          <li><strong>Planned:</strong> a persistent database with server-side votes, check-ins and heirs; operator-managed verification of authorities; a verified public payroll roster; App-to-User dividend payouts; automated tests; and a legally reviewed pilot with a real partner.</li>
+          <li><strong>Implemented on the server:</strong> optional PostgreSQL storage for Pioneer records, payments, payouts and a sign-in / contribution / payout activity log, so records can survive server restarts.</li>
+          <li><strong>Planned:</strong> server-side votes, check-ins and heirs; operator-managed verification of authorities; a verified public payroll roster; revenue-based dividend payouts on Mainnet; automated tests; and a legally reviewed pilot with a real partner.</li>
           <li><strong>Sybil risk:</strong> a person with several Pi accounts could try to bypass votes and caps. Pi sign-in alone does not prove legal KYC status.</li>
         </ul>
 
@@ -1333,6 +1334,14 @@ function reloadApp() {
   window.location.reload();
 }
 
+/* True when an error is just "no / weak internet" — shown to the Pioneer in plain words. */
+function isNetworkProblem(e) {
+  const m = String((e && e.message) || e || "");
+  return /network error|failed to (check|fetch)|networkerror|load failed|did not respond|timed out|timeout|abort|offline|unreachable|could not reach|waking up/i.test(m) ||
+    (typeof navigator !== "undefined" && navigator.onLine === false);
+}
+const NETWORK_MSG = "No internet connection, or the connection is too weak. Pi could not be reached. Please check your mobile data or Wi-Fi, then tap one of the three buttons below: Retry sign-in, Reload App, or Connect Pi Wallet Now.";
+
 function hideEnvHelp() { const el = $("envHelp"); if (el) { el.style.display = "none"; el.innerHTML = ""; } }
 function showEnvHelp(kind) {
   const el = $("envHelp"); if (!el) return;
@@ -1341,7 +1350,8 @@ function showEnvHelp(kind) {
     ? `<button class="btn-green" data-action="helpConnect">Connect Pi Wallet Now</button>`
     : `<a class="btn-green" style="text-decoration:none;" href="${MAINNET_APP_URL}">Open official Mainnet app</a>`;
   let msg;
-  if (kind === "sdk") msg = "Pi SDK is still initializing. Tap Retry Pi SDK or Reload App below.";
+  if (kind === "network") msg = NETWORK_MSG;
+  else if (kind === "sdk") msg = "Pi SDK is still initializing. Tap Retry Pi SDK or Reload App below.";
   else if (kind === "verify") msg = "Pi accepted your sign-in, but the payment server could not confirm it. It may still be waking up: tap Retry sign-in in a few seconds.";
   else msg = "Pi Browser refused to issue a sign-in token (this happens before our server is contacted). Tap Retry sign-in and press Allow. If it keeps failing, open the app from its own Pi Browser link (not Run in Sandbox) and check in the Pi Developer Portal that the App URL matches this page exactly and the Mainnet checklist is complete. Then send a screenshot of the diagnostics below.";
   el.innerHTML = `<div style="margin-bottom:10px;">${escHtml(msg)}</div>
@@ -1349,7 +1359,7 @@ function showEnvHelp(kind) {
       ${kind === "sdk" ? `<button class="btn-gold" data-action="retrySdk">Retry Pi SDK</button>` : `<button class="btn-gold" data-action="helpConnect">Retry sign-in</button>`}
       <button class="btn-sec" data-action="reloadApp">Reload App</button>
       ${openBtn}
-    </div>${lastDiag ? `<details open style="margin-top:10px;"><summary style="cursor:pointer;font-weight:700;">Connection diagnostics</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;margin-top:6px;color:#fde68a;">${escHtml(lastDiag)}</pre></details>` : ""}`;
+    </div>${lastDiag ? `<details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:700;">Technical details (only if support asks)</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;margin-top:6px;color:#fde68a;">${escHtml(lastDiag)}</pre></details>` : ""}`;
   el.style.display = "block";
 }
 
@@ -2374,8 +2384,10 @@ function startBackgroundVerification(token, piUser) {
     }
     lastVerifyError = lastErr ? String(lastErr.message || lastErr) : "unknown";
     lastDiag = buildDiagnostics(lastErr);
-    showEnvHelp("verify");
-    notify("Signed in, but the secure server could not confirm your identity yet. Payments stay locked; they will retry automatically when you invest.", "t-info");
+    showEnvHelp(isNetworkProblem(lastErr) ? "network" : "verify");
+    notify(isNetworkProblem(lastErr)
+      ? "The connection is weak or the server is waking up. Payments stay locked until it is confirmed; tap Retry sign-in."
+      : "Signed in, but the secure server could not confirm your identity yet. Payments stay locked; they will retry automatically when you invest.", "t-info");
     return false;
   })();
   verifyPromise = p;
@@ -2456,8 +2468,13 @@ async function doSignIn() {
 
   if (!result) {
     lastDiag = buildDiagnostics(authErr);
-    showEnvHelp("auth");
-    notify("Pi sign-in was not completed: " + ((authErr && authErr.message) || String(authErr)), "t-err");
+    if (isNetworkProblem(authErr)) {
+      showEnvHelp("network");
+      notify("No internet connection. Check your data or Wi-Fi, then tap Retry sign-in.", "t-err");
+    } else {
+      showEnvHelp("auth");
+      notify("Pi sign-in was not completed: " + ((authErr && authErr.message) || String(authErr)), "t-err");
+    }
     return false;
   }
 
@@ -2856,6 +2873,9 @@ window.addEventListener("DOMContentLoaded", async () => {
     const t = sessionStorage.getItem("picivic_tab");
     if (t && $(t)) openTab(t);
   } catch (e) {}
+
+  window.addEventListener("offline", () => { showEnvHelp("network"); notify("You are offline. Check your mobile data or Wi-Fi.", "t-err"); });
+  window.addEventListener("online", () => { hideEnvHelp(); notify("Back online. You can continue.", "t-ok"); });
 
   if (runtimeEnv === "MAINNET") {
     const ok = await ensurePiSdk();
