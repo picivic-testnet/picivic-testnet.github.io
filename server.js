@@ -2074,7 +2074,14 @@ app.get('*', (req, res) => {
     path.join(
       __dirname,
       'index.html'
-    )
+    ),
+    error => {
+      if (error && !res.headersSent) {
+        res.status(404).json({
+          error: 'Not found. This server only provides the PiCivic Legacy API.'
+        });
+      }
+    }
   );
 });
 
