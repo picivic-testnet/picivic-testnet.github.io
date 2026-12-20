@@ -1340,7 +1340,7 @@ function isNetworkProblem(e) {
   return /network error|failed to (check|fetch)|networkerror|load failed|did not respond|timed out|timeout|abort|offline|unreachable|could not reach|waking up/i.test(m) ||
     (typeof navigator !== "undefined" && navigator.onLine === false);
 }
-const NETWORK_MSG = "No internet connection, or the connection is too weak. Pi could not be reached. Please check your mobile data or Wi-Fi, then tap one of the three buttons below: Retry sign-in, Reload App, or Connect Pi Wallet Now.";
+const NETWORK_MSG = "No internet connection: you are offline or the network was lost. Tap one of the buttons below to try again.";
 
 function hideEnvHelp() { const el = $("envHelp"); if (el) { el.style.display = "none"; el.innerHTML = ""; } }
 function showEnvHelp(kind) {
@@ -1353,13 +1353,13 @@ function showEnvHelp(kind) {
   if (kind === "network") msg = NETWORK_MSG;
   else if (kind === "sdk") msg = "Pi SDK is still initializing. Tap Retry Pi SDK or Reload App below.";
   else if (kind === "verify") msg = "Pi accepted your sign-in, but the payment server could not confirm it. It may still be waking up: tap Retry sign-in in a few seconds.";
-  else msg = "Pi Browser refused to issue a sign-in token (this happens before our server is contacted). Tap Retry sign-in and press Allow. If it keeps failing, open the app from its own Pi Browser link (not Run in Sandbox) and check in the Pi Developer Portal that the App URL matches this page exactly and the Mainnet checklist is complete. Then send a screenshot of the diagnostics below.";
+  else msg = "Pi Browser refused to issue a sign-in token (this happens before our server is contacted). Tap Retry sign-in and press Allow. If it keeps failing, open the app from its own Pi Browser link (not Run in Sandbox) and check in the Pi Developer Portal that the App URL matches this page exactly and the Mainnet checklist is complete.";
   el.innerHTML = `<div style="margin-bottom:10px;">${escHtml(msg)}</div>
     <div class="route-actions">
       ${kind === "sdk" ? `<button class="btn-gold" data-action="retrySdk">Retry Pi SDK</button>` : `<button class="btn-gold" data-action="helpConnect">Retry sign-in</button>`}
       <button class="btn-sec" data-action="reloadApp">Reload App</button>
       ${openBtn}
-    </div>${lastDiag ? `<details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:700;">Technical details (only if support asks)</summary><pre style="white-space:pre-wrap;word-break:break-all;font-size:11px;margin-top:6px;color:#fde68a;">${escHtml(lastDiag)}</pre></details>` : ""}`;
+    </div>`;
   el.style.display = "block";
 }
 
@@ -2386,7 +2386,7 @@ function startBackgroundVerification(token, piUser) {
     lastDiag = buildDiagnostics(lastErr);
     showEnvHelp(isNetworkProblem(lastErr) ? "network" : "verify");
     notify(isNetworkProblem(lastErr)
-      ? "The connection is weak or the server is waking up. Payments stay locked until it is confirmed; tap Retry sign-in."
+      ? "No internet connection. Tap one of the buttons to try again."
       : "Signed in, but the secure server could not confirm your identity yet. Payments stay locked; they will retry automatically when you invest.", "t-info");
     return false;
   })();
@@ -2470,7 +2470,7 @@ async function doSignIn() {
     lastDiag = buildDiagnostics(authErr);
     if (isNetworkProblem(authErr)) {
       showEnvHelp("network");
-      notify("No internet connection. Check your data or Wi-Fi, then tap Retry sign-in.", "t-err");
+      notify("No internet connection. Tap one of the buttons to try again.", "t-err");
     } else {
       showEnvHelp("auth");
       notify("Pi sign-in was not completed: " + ((authErr && authErr.message) || String(authErr)), "t-err");
@@ -2874,8 +2874,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     if (t && $(t)) openTab(t);
   } catch (e) {}
 
-  window.addEventListener("offline", () => { showEnvHelp("network"); notify("You are offline. Check your mobile data or Wi-Fi.", "t-err"); });
-  window.addEventListener("online", () => { hideEnvHelp(); notify("Back online. You can continue.", "t-ok"); });
+  window.addEventListener("offline", () => { showEnvHelp("network"); notify("You are offline: network lost. Tap one of the buttons when you are back.", "t-err"); });
+  window.addEventListener("online", () => { hideEnvHelp(); notify("You are back online. Tap Connect to Pi Wallet or Retry to continue.", "t-ok"); });
 
   if (runtimeEnv === "MAINNET") {
     const ok = await ensurePiSdk();
