@@ -453,6 +453,12 @@
           </div>
           <button class="btn-sec" data-action="refreshPayouts">Refresh</button>
         </div>
+        <div class="limits" style="border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.07);">
+          <strong style="color:#7dd3fc;">Receive payouts in your Pi wallet</strong>
+          <div>To receive Pi from this app, Pi Browser asks you once to allow the app to see your wallet address. This does not give the app access to your funds or your keys.</div>
+          <div><button id="enablePayoutsBtn" class="btn-gold" data-action="enablePayouts">Allow payouts to my wallet</button></div>
+          <div id="payoutsAllowNote" class="hint" aria-live="polite"></div>
+        </div>
         <div class="tbl-wrap">
           <table>
             <thead><tr><th>Time</th><th>Type</th><th>Description</th><th class="num">Amount (Pi)</th><th>Status / TxID</th></tr></thead>
@@ -1421,6 +1427,35 @@ function renderPayouts() {
       <td class="c-green"><strong>+${escHtml(fmtPi(x.amount))}</strong></td>
       <td style="font-size:11px; color:#6ee7b7;">${escHtml(payoutStatusText(x))}</td>
     </tr>`).join("") : empty("No payouts have been sent to you yet.");
+}
+
+/* The Pi Platform only creates a payout for a Pioneer who has allowed the "wallet_address" permission. */
+async function enablePayouts() {
+  const btn = $("enablePayoutsBtn"), note = $("payoutsAllowNote");
+  const say = (msg, cls) => { if (note) note.textContent = msg; notify(msg, cls || "t-info"); };
+  if (!verifiedUser || verifiedUser.demo || !window.Pi) { say("Connect your Pi Wallet in Pi Browser first.", "t-err"); return; }
+  if (btn) { btn.disabled = true; btn.textContent = "Waiting for Pi…"; }
+  try {
+    say("Pi Browser will ask for permission — tap Allow.", "t-info");
+    const pa = await withTimeout(
+      window.Pi.authenticate(["username", "payments", "wallet_address"], onIncompletePaymentFound),
+      120000, "Pi did not respond to the permission request."
+    );
+    if (!pa || !pa.accessToken) throw new Error("The permission was not granted.");
+    const check = await verifyWithServer(pa.accessToken);
+    if (!check.res.ok || check.data.verified !== true || check.data.uid !== verifiedUser.uid) {
+      throw new Error("Could not verify the permission with the secure server.");
+    }
+    piAccessToken = pa.accessToken;
+    paymentsScope = true;
+    say("Done. Payouts to your Pi wallet are now allowed for @" + verifiedUser.username + ".", "t-ok");
+    if (btn) btn.textContent = "Payouts allowed ✓";
+  } catch (e) {
+    say("Permission not completed: " + ((e && e.message) || e) + " You can try again.", "t-err");
+    if (btn) btn.textContent = "Allow payouts to my wallet";
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function refreshMyPayouts() {
@@ -2772,6 +2807,7 @@ const ACTIONS = {
   goHome: () => goHome(),
   closeVote: (el) => demoCloseVote(el.dataset.id),
   refreshPayouts: () => { refreshMyPayouts(); refreshAdmin(); },
+  enablePayouts: () => enablePayouts(),
   adminPay: () => adminSendPayout(),
   adminRetry: (el) => adminRetryPayout(el.dataset.id)
 };
