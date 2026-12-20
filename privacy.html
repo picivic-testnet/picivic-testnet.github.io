@@ -33,7 +33,7 @@
 
 <article id="privacy">
   <h1>Privacy Policy</h1>
-  <p class="meta">PiCivic Legacy — Citizen Inclusion to Finance &amp; Generational Wealth • Operator: Ismaël Dusengimana (@duseismael on Pi Network) • Last updated: 17 December 2026</p>
+  <p class="meta">PiCivic Legacy — Citizen Inclusion to Finance &amp; Generational Wealth • Operator: Ismaël Dusengimana (@duseismael on Pi Network) • Last updated: 20 December 2026</p>
   <nav class="toc"><p><a href="#privacy">Privacy Policy</a> • <a href="#terms">Terms of Service</a></p></nav>
 
   <h2>1. Who we are and what this covers</h2>
@@ -41,7 +41,7 @@
 
   <h2>2. Pi authentication and identity information</h2>
   <ul>
-    <li>When you tap <strong>Connect to Pi Wallet</strong> on the official Mainnet application, Pi Browser asks you to approve the scopes <em>username</em> and <em>payments</em>.</li>
+    <li>When you tap <strong>Connect to Pi Wallet</strong>, Pi Browser first asks you to approve the scope <em>username</em>. The scope <em>payments</em> is requested only when you contribute, and the scope <em>wallet_address</em> only if you tap <strong>Allow payouts to my wallet</strong> to receive a payment from the app. This applies to the official Mainnet application and to the separate Pi Testnet test application.</li>
     <li>Pi gives the application an access token. The application sends this token to our payment server over HTTPS, and the server asks the Pi Platform to confirm who you are. The server uses your Pi <strong>user ID (uid)</strong> and <strong>username</strong> to link your actions to your account.</li>
     <li>The access token is kept in the page's memory only. It is not saved in localStorage, sessionStorage or cookies, and it is discarded when you log out or close the page.</li>
     <li>We do not receive your Pi password, wallet passphrase or private keys. Pi authentication on its own does not prove that you are legally KYC-verified, and we do not claim it does.</li>
@@ -50,7 +50,7 @@
   <h2>3. Information collected by the application</h2>
   <ul>
     <li><strong>Pioneer identity:</strong> uid and username, as above.</li>
-    <li><strong>Activity records:</strong> your votes on budget lines, daily check-ins, projects you contribute to and the amounts, and entries shown in your ledger.</li>
+    <li><strong>Activity records:</strong> your votes on budget lines, daily check-ins, projects you contribute to and the amounts, and entries shown in your ledger. The payment server also keeps an <strong>activity log</strong> of the time of your first and later sign-ins, completed contributions and payouts sent to you, so the operator can confirm that the system is working.</li>
     <li><strong>Beneficiary information:</strong> names, relationship (spouse, daughter, son, next of kin), declared skills/qualifications and inheritance share percentages you type into the Heritage Vault.</li>
     <li><strong>Approximate country:</strong> used only to pick which country's projects are shown first. It is derived from the account data available, the device time zone and the device language.</li>
     <li><strong>Technical data:</strong> standard request information (such as IP address and timestamps) is processed by our hosting providers when the app and payment server are used.</li>
@@ -65,7 +65,8 @@
   <h2>6. Data storage and retention</h2>
   <ul>
     <li><strong>On your device:</strong> kept until you clear your browser storage.</li>
-    <li><strong>Payment server:</strong> payment confirmations are held in the server's memory while it runs and are cleared when the server restarts. Server logs may contain payment IDs, project IDs, amounts and transaction IDs and are kept according to the hosting provider's log retention.</li>
+    <li><strong>Payment server:</strong> your Pi user ID and username, payment records (payment ID, project, amount, transaction ID), payouts sent to you and the activity log are held by the server. When the operator has connected a <strong>PostgreSQL database</strong> to the server, these records are saved there so they survive restarts; without a database they are held in the server's memory and are cleared when the server restarts. Records are kept separately for Mainnet and Testnet. Server logs may contain payment IDs, project IDs, amounts and transaction IDs and are kept according to the hosting provider's log retention.</li>
+    <li><strong>Database provider:</strong> a managed PostgreSQL service chosen by the operator may store these records on its servers.</li>
     <li><strong>Pi blockchain:</strong> transaction records cannot be deleted by us.</li>
   </ul>
 
@@ -94,15 +95,16 @@
 
 <article id="terms">
   <h1>Terms of Service</h1>
-  <p class="meta">Last updated: 17 December 2026</p>
+  <p class="meta">Last updated: 20 December 2026</p>
 
   <h2>1. Acceptance</h2>
   <p>By using PiCivic Legacy you agree to these Terms. If you do not agree, please do not use the application.</p>
 
-  <h2>2. Mainnet versus Demo</h2>
+  <h2>2. Mainnet, Testnet and Demo</h2>
   <ul>
     <li><strong>Pi Mainnet (Live)</strong> is available only on the official application. Authentication and payments there use real Pi.</li>
-    <li><strong>Web Demo Mode</strong> is a simulation for demonstration. Demo contributions, rewards, dividends, withdrawals and ledger entries are <strong>not real Pi</strong>, move no money and have no value. Testnet is not supported.</li>
+    <li><strong>Pi Testnet</strong> is a separate test application with its own server. It uses <strong>test-Pi, which has no real value</strong>, and is used to test contributions and outgoing App-to-User payouts. Test-Pi payouts are sent only by the operator.</li>
+    <li><strong>Web Demo Mode</strong> is a simulation for demonstration. Demo contributions, rewards, dividends, withdrawals and ledger entries are <strong>not real Pi</strong>, move no money and have no value.</li>
   </ul>
 
   <h2>3. Fixed contribution amounts and funding caps</h2>
@@ -122,7 +124,7 @@
   <p>Infrastructure projects can be delayed, partly funded, changed or cancelled. Yields, dividends and "APY" figures shown in the application are <strong>intended or estimated figures, not promises</strong>. Pi Network does not guarantee dividends or investment returns. Only contribute what you can afford to lose.</p>
 
   <h2>7. Daily check-in rewards and withdrawals</h2>
-  <p>Daily check-in amounts on Mainnet are estimates and are not paid automatically. Real outgoing Pi payouts are not enabled in the current version. Demo rewards are simulated.</p>
+  <p>Daily check-in amounts on Mainnet are estimates and are not paid automatically. Outgoing App-to-User payments are sent only by the operator from the app wallet, with a per-payment and a daily limit; to receive one you must first tap <strong>Allow payouts to my wallet</strong>. On the Testnet application these payments are test-Pi with no real value. Automatic yield or dividend withdrawals are not available. Demo rewards are simulated.</p>
 
   <h2>8. No guaranteed employment</h2>
   <p>The Recruitment Noticeboard and skill matching are tools for shortlisting. Appearing on the board does not guarantee a job, role or contract.</p>
