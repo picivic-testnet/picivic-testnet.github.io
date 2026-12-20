@@ -352,6 +352,11 @@ function platformError(error) {
     }));
   } catch (logError) { /* logging must never break a payment */ }
   const result = new Error('Pi Platform request failed.');
+  try {
+    const d = error && error.response && error.response.data;
+    const m = d && (d.error_message || d.message || d.error);
+    if (m) result.piMessage = String(m).slice(0, 300);
+  } catch (e) { /* ignore */ }
   result.status =
     error.code === 'PI_API_KEY_MISSING'
       ? 503
@@ -891,6 +896,12 @@ async function finishPayment(
 
     record.status = 'completed';
     record.completedAt = Date.now();
+    logActivity(
+      'contribution',
+      record.uid,
+      usernameOf(record.uid),
+      `${record.amount} ${NETWORK === 'testnet' ? 'Test-Pi' : 'Pi'} to ${record.projectId}`
+    );
 
     if (record.pilot && !record.refundQueued) {
       record.refundQueued = true;
@@ -929,7 +940,8 @@ app.get('/api/health', (req, res) => {
       Boolean(PI_API_KEY),
     paymentApiKeyConfigured:
       Boolean(PI_API_KEY),
-    storageMode: 'in-memory',
+    storageMode: dbState.loaded ? 'postgres' : 'in-memory',
+    database: databaseStatus(),
     network: NETWORK,
     payoutsEnabled: payoutsEnabled(),
     a2u: a2uDiagnostics(),
@@ -1310,6 +1322,9 @@ app.post('/api/payments/incomplete', async (req, res) => {
    ====================================================================== */
 const payoutRecords = new Map();
 const knownUsers = new Map();
+const activityLog = [];          /* newest first, in memory (last 300) */
+const activityPending = [];      /* waiting to be written to the database */
+const SIGNIN_LOG_GAP_MS = 10 * 60 * 1000;
 let payoutQueue = Promise.resolve();
 let stellarChecked = false;
 let stellarLib = null;
@@ -1383,16 +1398,46 @@ function isAdminUser(user) {
 function rememberUser(user) {
   if (!user || !user.uid) return;
 
+  const previous = knownUsers.get(user.uid);
+  const now = Date.now();
+
   knownUsers.set(user.uid, {
     uid: user.uid,
     username: user.username,
-    lastSeen: Date.now()
+    firstSeen: (previous && previous.firstSeen) || now,
+    lastSeen: now,
+    signIns: ((previous && previous.signIns) || 0) + 1
   });
+
+  if (!previous || now - (previous.lastSeen || 0) > SIGNIN_LOG_GAP_MS) {
+    logActivity(previous ? 'signin' : 'first_signin', user.uid, user.username, '');
+  }
 
   if (knownUsers.size > 5000) {
     const oldest = knownUsers.keys().next().value;
     knownUsers.delete(oldest);
   }
+}
+
+function logActivity(event, uid, username, detail) {
+  try {
+    const entry = {
+      at: Date.now(),
+      event: String(event).slice(0, 40),
+      uid: uid ? String(uid).slice(0, 100) : null,
+      username: username ? String(username).slice(0, 100) : null,
+      detail: detail ? String(detail).slice(0, 200) : ''
+    };
+    activityLog.unshift(entry);
+    if (activityLog.length > 300) activityLog.length = 300;
+    activityPending.push(entry);
+    if (activityPending.length > 2000) activityPending.shift();
+  } catch (error) { /* activity logging must never break a request */ }
+}
+
+function usernameOf(uid) {
+  const known = knownUsers.get(uid);
+  return known ? known.username : null;
 }
 
 function utcDay(ts) {
@@ -1411,9 +1456,24 @@ function auditPayout(event, record) {
     by: record.requestedBy,
     at: new Date().toISOString()
   }));
+
+  if (event === 'completed' || event === 'failed' || event === 'needs_review' || event === 'needs_completion') {
+    logActivity(
+      'payout_' + event,
+      record.uid,
+      usernameOf(record.uid),
+      `${record.amount} ${NETWORK === 'testnet' ? 'Test-Pi' : 'Pi'} (${record.kind})`
+    );
+  }
 }
 
 function shortError(error) {
+  if (error && error.piMessage && /wallet_address/i.test(error.piMessage)) {
+    return 'This Pioneer has not allowed payouts yet. Ask them to open Tab 5 in the app and tap "Allow payouts to my wallet", then press Retry.';
+  }
+  if (error && error.piMessage) {
+    return ('Pi Platform: ' + error.piMessage).slice(0, 240);
+  }
   const codes =
     error &&
     error.response &&
@@ -1815,6 +1875,8 @@ function buildMembers() {
     const r = row(known.uid);
     r.username = known.username;
     r.lastSeen = known.lastSeen;
+    r.firstSeen = known.firstSeen || known.lastSeen;
+    r.signIns = known.signIns || 0;
   }
 
   for (const record of paymentRecords.values()) {
@@ -1889,7 +1951,9 @@ app.post('/api/admin/status', async (req, res) => {
     walletBalance: await walletBalance(),
     users,
     members: buildMembers(),
-    payouts: recent
+    payouts: recent,
+    database: databaseStatus(),
+    activity: activityLog.slice(0, 60)
   });
 });
 
@@ -2021,21 +2085,262 @@ process.on('unhandledRejection', reason => {
   );
 });
 
+/* ------------------------------------------------------------------
+   Optional PostgreSQL persistence.
+   Set DATABASE_URL on the service to keep Pioneers, contributions,
+   payouts and the activity log across restarts. Without it the server
+   keeps working in memory exactly as before. Rows are separated by
+   NETWORK, so Testnet and Mainnet can never read each other's data.
+------------------------------------------------------------------- */
+const DATABASE_URL = process.env.DATABASE_URL || '';
+const DB_FLUSH_MS = 2000;
+const dbState = {
+  configured: Boolean(DATABASE_URL),
+  connected: false,
+  loaded: false,
+  error: null,
+  lastSavedAt: null
+};
+let dbPool = null;
+let dbFlushing = false;
+let dbStarting = false;
+const dbSaved = { payment: new Map(), payout: new Map(), user: new Map() };
+
+function databaseStatus() {
+  return {
+    configured: dbState.configured,
+    connected: dbState.connected,
+    loaded: dbState.loaded,
+    lastSavedAt: dbState.lastSavedAt,
+    error: dbState.error
+  };
+}
+
+function dbShortError(error) {
+  return String((error && error.message) || error || 'unknown error')
+    .replace(/postgres(ql)?:\/\/[^\s]+/gi, 'postgres://…')
+    .slice(0, 160);
+}
+
+function dbSslOption() {
+  if (process.env.DATABASE_SSL === 'false') return false;
+  if (/@(localhost|127\.0\.0\.1)[:/]/.test(DATABASE_URL)) return false;
+  return { rejectUnauthorized: false };
+}
+
+async function dbInit() {
+  if (!DATABASE_URL) return false;
+
+  try {
+    if (!dbPool) {
+      const { Pool } = require('pg');
+      dbPool = new Pool({
+        connectionString: DATABASE_URL,
+        ssl: dbSslOption(),
+        max: 4,
+        connectionTimeoutMillis: 10000
+      });
+      dbPool.on('error', error => {
+        console.error('[DB] pool error:', dbShortError(error));
+      });
+    }
+
+    await dbPool.query(
+      'CREATE TABLE IF NOT EXISTS picivic_records (' +
+      'network text NOT NULL, kind text NOT NULL, id text NOT NULL, ' +
+      'data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), ' +
+      'PRIMARY KEY (network, kind, id))'
+    );
+    await dbPool.query(
+      'CREATE TABLE IF NOT EXISTS picivic_activity (' +
+      'id bigserial PRIMARY KEY, network text NOT NULL, at bigint NOT NULL, ' +
+      'event text NOT NULL, uid text, username text, detail text)'
+    );
+    await dbPool.query(
+      'CREATE INDEX IF NOT EXISTS picivic_activity_idx ON picivic_activity (network, at DESC)'
+    );
+
+    dbState.connected = true;
+    dbState.error = null;
+    return true;
+  } catch (error) {
+    dbState.connected = false;
+    dbState.error = dbShortError(error);
+    console.error('[DB] could not connect:', dbState.error);
+    return false;
+  }
+}
+
+function parseJsonb(value) {
+  return typeof value === 'string' ? JSON.parse(value) : value;
+}
+
+async function dbLoad() {
+  const records = await dbPool.query(
+    'SELECT kind, id, data FROM picivic_records WHERE network = $1',
+    [NETWORK]
+  );
+
+  for (const row of records.rows) {
+    const data = parseJsonb(row.data);
+    if (!data || typeof data !== 'object') continue;
+
+    if (row.kind === 'payment') paymentRecords.set(row.id, data);
+    else if (row.kind === 'payout') {
+      if (data.status === 'sending' || data.status === 'queued') {
+        data.status = 'needs_review';
+        data.error =
+          'The server restarted while this payout was in progress. ' +
+          'Check the app wallet before retrying.';
+      }
+      payoutRecords.set(row.id, data);
+    } else if (row.kind === 'user') knownUsers.set(row.id, data);
+    else continue;
+
+    if (dbSaved[row.kind]) {
+      dbSaved[row.kind].set(row.id, JSON.stringify(data));
+    }
+  }
+
+  const activity = await dbPool.query(
+    'SELECT at, event, uid, username, detail FROM picivic_activity ' +
+    'WHERE network = $1 ORDER BY at DESC LIMIT 200',
+    [NETWORK]
+  );
+
+  for (const row of activity.rows) {
+    activityLog.push({
+      at: Number(row.at),
+      event: row.event,
+      uid: row.uid,
+      username: row.username,
+      detail: row.detail || ''
+    });
+  }
+
+  console.log(
+    `[DB] loaded ${paymentRecords.size} payments, ${payoutRecords.size} payouts, ` +
+    `${knownUsers.size} Pioneers, ${activityLog.length} activity entries`
+  );
+}
+
+async function dbFlush() {
+  if (!dbPool || !dbState.connected || !dbState.loaded || dbFlushing) return;
+  dbFlushing = true;
+
+  try {
+    const groups = [
+      ['payment', paymentRecords],
+      ['payout', payoutRecords],
+      ['user', knownUsers]
+    ];
+
+    for (const [kind, map] of groups) {
+      const saved = dbSaved[kind];
+
+      for (const [id, record] of map) {
+        const signature = JSON.stringify(record);
+        if (saved.get(id) === signature) continue;
+
+        await dbPool.query(
+          'INSERT INTO picivic_records (network, kind, id, data, updated_at) ' +
+          'VALUES ($1, $2, $3, $4::jsonb, now()) ' +
+          'ON CONFLICT (network, kind, id) DO UPDATE ' +
+          'SET data = EXCLUDED.data, updated_at = now()',
+          [NETWORK, kind, String(id), signature]
+        );
+        saved.set(id, signature);
+      }
+
+      for (const id of Array.from(saved.keys())) {
+        if (map.has(id)) continue;
+        await dbPool.query(
+          'DELETE FROM picivic_records WHERE network = $1 AND kind = $2 AND id = $3',
+          [NETWORK, kind, String(id)]
+        );
+        saved.delete(id);
+      }
+    }
+
+    while (activityPending.length) {
+      const entry = activityPending[0];
+      await dbPool.query(
+        'INSERT INTO picivic_activity (network, at, event, uid, username, detail) ' +
+        'VALUES ($1, $2, $3, $4, $5, $6)',
+        [NETWORK, entry.at, entry.event, entry.uid, entry.username, entry.detail]
+      );
+      activityPending.shift();
+    }
+
+    dbState.lastSavedAt = Date.now();
+    dbState.error = null;
+  } catch (error) {
+    dbState.error = dbShortError(error);
+    console.error('[DB] save failed:', dbState.error);
+  } finally {
+    dbFlushing = false;
+  }
+}
+
+async function startPersistence() {
+  if (!DATABASE_URL || dbStarting || dbState.loaded) return dbState.loaded;
+  dbStarting = true;
+
+  try {
+    if (await dbInit()) {
+      try {
+        await dbLoad();
+        dbState.loaded = true;
+      } catch (error) {
+        dbState.error = dbShortError(error);
+        console.error('[DB] could not load saved data:', dbState.error);
+      }
+    }
+  } finally {
+    dbStarting = false;
+  }
+
+  return dbState.loaded;
+}
+
 const PORT =
   process.env.PORT ||
   3000;
 
 if (require.main === module) {
-  app.listen(
-    PORT,
-    '0.0.0.0',
-    () => {
-      console.log(
-        `PiCivic Legacy Server listening on port ${PORT} ` +
-        `(network: ${NETWORK}; Pi API: ${PI_API_BASE}; storage: in-memory)`
-      );
+  (async () => {
+    await startPersistence();
+
+    app.listen(
+      PORT,
+      '0.0.0.0',
+      () => {
+        console.log(
+          `PiCivic Legacy Server listening on port ${PORT} ` +
+          `(network: ${NETWORK}; Pi API: ${PI_API_BASE}; ` +
+          `storage: ${dbState.loaded ? 'postgres' : 'in-memory'})`
+        );
+      }
+    );
+
+    if (DATABASE_URL) {
+      setInterval(() => {
+        if (dbState.loaded) dbFlush();
+        else startPersistence();
+      }, DB_FLUSH_MS);
     }
-  );
+
+    process.on('SIGTERM', async () => {
+      try {
+        await Promise.race([
+          dbFlush(),
+          new Promise(resolve => setTimeout(resolve, 4000))
+        ]);
+      } finally {
+        process.exit(0);
+      }
+    });
+  })();
 }
 
 module.exports = {
@@ -2046,5 +2351,10 @@ module.exports = {
   projectCatalog,
   paymentRecords,
   payoutRecords,
-  requestPayout
+  knownUsers,
+  activityLog,
+  requestPayout,
+  startPersistence,
+  dbFlush,
+  dbState
 };
