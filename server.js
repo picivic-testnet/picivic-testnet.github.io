@@ -341,6 +341,16 @@ async function requirePiUser(req, res) {
 }
 
 function platformError(error) {
+  try {
+    const data = error && error.response && error.response.data;
+    console.warn('[PI API ERROR]', JSON.stringify({
+      status: error && error.response ? error.response.status : null,
+      code: error && error.code ? error.code : null,
+      message: data && (data.error_message || data.message || data.error)
+        ? String(data.error_message || data.message || data.error).slice(0, 300)
+        : (error && error.message ? String(error.message).slice(0, 200) : null)
+    }));
+  } catch (logError) { /* logging must never break a payment */ }
   const result = new Error('Pi Platform request failed.');
   result.status =
     error.code === 'PI_API_KEY_MISSING'
