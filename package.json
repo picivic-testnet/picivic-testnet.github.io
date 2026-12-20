@@ -1,7 +1,7 @@
 {
   "name": "picivic-backend",
   "version": "2.0.0",
-  "description": "PiCivic Legacy backend: Pi Mainnet-only payment verification API (Express).",
+  "description": "PiCivic Legacy backend: Pi payment verification and App-to-User payout API (Express). One code base for the separate Mainnet and Testnet services, selected by the NETWORK variable.",
   "private": true,
   "main": "server.js",
   "license": "UNLICENSED",
