@@ -209,6 +209,9 @@
     @media (max-width: 640px) { main { padding: 14px 12px 40px; } .grid { grid-template-columns: 1fr; } .brand h1 { font-size: 17px; } th, td { padding: 9px 10px; } }
     /* Account statement */
     .stmt-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
+    input[type="date"] { color-scheme: dark; cursor: pointer; min-height: 40px; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) brightness(1.6); opacity: .95; cursor: pointer; width: 20px; height: 20px; }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
     #stmtModal .modal-box { max-width: 940px; }
     #stmtFrame { width: 100%; height: 62vh; border: 1px solid var(--bdr); border-radius: 10px; background: #fff; }
     footer { border-top: 1px solid var(--bdr); padding: 22px 18px; text-align: center; font-size: 12px; color: #c4b5fd; background: #06040e; }
@@ -515,12 +518,21 @@
           </table>
         </div>
         <span class="eye" style="color:#fda4af; margin-top:10px;">Recent activity (sign-ins, contributions, payouts)</span>
+        <div class="stmt-bar">
+          <div class="field"><label for="actFrom">From</label><input id="actFrom" type="date" /></div>
+          <div class="field"><label for="actTo">To</label><input id="actTo" type="date" /></div>
+          <div class="field"><label for="actEvent">Event</label>
+            <select id="actEvent"><option value="">All events</option><option value="signin">Sign-ins</option><option value="contribution">Contributions</option><option value="payout">Payouts</option></select></div>
+          <div><button type="button" class="btn-sec" data-action="actReset">Show latest</button></div>
+        </div>
+        <p id="actInfo" class="m-note"></p>
         <div class="tbl-wrap">
           <table>
             <thead><tr><th>Time</th><th>Event</th><th>Pioneer</th><th>Details</th></tr></thead>
             <tbody id="adminActivityBody"></tbody>
           </table>
         </div>
+        <div><button id="actMoreBtn" type="button" class="btn-sec" data-action="actMore" style="display:none;">Show more</button></div>
       </div>
 
       <!-- Heritage breakdown (mirror) -->
@@ -537,10 +549,16 @@
         <div class="stmt-bar">
           <div class="field"><label for="stmtFrom">From</label><input id="stmtFrom" type="date" /></div>
           <div class="field"><label for="stmtTo">To</label><input id="stmtTo" type="date" /></div>
-          <div class="field"><label for="stmtRole">Requested by</label>
-            <select id="stmtRole"><option value="Owner">Owner (the Pioneer)</option><option value="Heir">Heir / beneficiary</option></select></div>
-          <div class="field"><label for="stmtName">Full name (shown on the statement)</label><input id="stmtName" maxlength="80" placeholder="e.g., Ismaël Dusengimana" autocomplete="off" /></div>
-          <div class="field"><label for="stmtOwner">Owner's name (only if you are an heir)</label><input id="stmtOwner" maxlength="80" placeholder="optional" autocomplete="off" /></div>
+          <div class="field"><label for="stmtName">Account owner's full name (you)</label><input id="stmtName" maxlength="80" placeholder="e.g., Ismaël Dusengimana" autocomplete="off" /></div>
+          <div class="field"><label for="stmtRole">Statement for</label>
+            <select id="stmtRole"><option value="Owner">Owner (my own account)</option><option value="Heir">One of my registered heirs</option></select></div>
+          <div class="field" id="stmtHeirField" style="display:none;"><label for="stmtHeir">Heir</label><select id="stmtHeir"></select></div>
+        </div>
+        <div class="quick-row">
+          <button type="button" class="btn-sec" data-action="stmtRange" data-days="7">Last 7 days</button>
+          <button type="button" class="btn-sec" data-action="stmtRange" data-days="30">Last 30 days</button>
+          <button type="button" class="btn-sec" data-action="stmtRange" data-days="month">This month</button>
+          <button type="button" class="btn-sec" data-action="stmtRange" data-days="year">This year</button>
         </div>
         <div><button class="btn-gold" data-action="stmtPreview">Preview statement</button></div>
         <div id="stmtHint" class="hint" aria-live="polite"></div>
@@ -1604,16 +1622,36 @@ function renderAdmin() {
   const db = adminInfo.database || {};
   const dbEl = $("adminDbLine");
   if (dbEl) dbEl.textContent = db.loaded ? "Database: connected — records are saved and survive server restarts." + (db.lastSavedAt ? " Last saved " + fmtTime(db.lastSavedAt) + "." : "") : (db.configured ? "Database: configured but NOT connected" + (db.error ? " (" + db.error + ")" : "") + " — records are lost when the server restarts." : "Database: not configured — records are lost when the server restarts.");
-  const EVENT_LABEL = { first_signin: "First sign-in", signin: "Sign-in", contribution: "Contribution completed", payout_completed: "Payout completed", payout_failed: "Payout failed", payout_needs_review: "Payout needs review", payout_needs_completion: "Payout needs completion" };
-  const arows = (adminInfo.activity || []).map(a => `<tr>
+  renderAdminActivity();
+  $("adminMembersBody").innerHTML = mrows || '<tr><td colspan="5" style="text-align:center;color:#94a3b8;">No Pioneers have signed in since the server started.</td></tr>';
+}
+
+const EVENT_LABEL = { first_signin: "First sign-in", signin: "Sign-in", contribution: "Contribution completed", payout_completed: "Payout completed", payout_failed: "Payout failed", payout_needs_review: "Payout needs review", payout_needs_completion: "Payout needs completion" };
+let actLimit = 10;
+function actMatches(a, f, t, ev) {
+  if (f && a.at < new Date(f + "T00:00:00").getTime()) return false;
+  if (t && a.at > new Date(t + "T23:59:59.999").getTime()) return false;
+  const e = String(a.event || "");
+  if (ev === "signin") return e === "signin" || e === "first_signin";
+  if (ev === "contribution") return e === "contribution";
+  if (ev === "payout") return e.indexOf("payout_") === 0;
+  return true;
+}
+function renderAdminActivity() {
+  const body = $("adminActivityBody"); if (!body) return;
+  const all = (adminInfo && adminInfo.activity) || [];
+  const f = $("actFrom").value, t = $("actTo").value, ev = $("actEvent").value;
+  const list = all.filter(a => actMatches(a, f, t, ev));
+  const shown = list.slice(0, actLimit);
+  body.innerHTML = shown.map(a => `<tr>
       <td style="font-size:11px;">${escHtml(fmtTime(a.at))}</td>
       <td style="font-size:11px;">${escHtml(EVENT_LABEL[a.event] || a.event)}</td>
       <td>${escHtml(a.username ? "@" + a.username : (a.uid || "—"))}</td>
       <td style="font-size:11px;">${escHtml(a.detail || "")}</td>
-    </tr>`).join("");
-  const abody = $("adminActivityBody");
-  if (abody) abody.innerHTML = arows || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">No activity recorded yet.</td></tr>';
-  $("adminMembersBody").innerHTML = mrows || '<tr><td colspan="5" style="text-align:center;color:#94a3b8;">No Pioneers have signed in since the server started.</td></tr>';
+    </tr>`).join("") || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">No activity found for this selection.</td></tr>';
+  const info = $("actInfo");
+  if (info) info.textContent = "Showing " + shown.length + " of " + list.length + (f || t || ev ? " matching" : "") + " entries (the server sends its latest " + all.length + ").";
+  const more = $("actMoreBtn"); if (more) more.style.display = list.length > shown.length ? "" : "none";
 }
 
 async function refreshAdmin() {
@@ -2035,6 +2073,7 @@ function renderAll() {
     </tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">No shortlisted candidates for ${escHtml(cur)} yet.</td></tr>`;
 
   renderHeirs();
+  stmtRefreshHeirs();
   renderPayouts();
   renderAdmin();
   updateDashboardNumbers();
@@ -2854,9 +2893,29 @@ function stmtPrefill() {
   const u = ud();
   if (u && u.stmt) {
     if ($("stmtName") && !$("stmtName").value) $("stmtName").value = u.stmt.name || "";
-    if ($("stmtOwner") && !$("stmtOwner").value) $("stmtOwner").value = u.stmt.owner || "";
     if ($("stmtRole") && u.stmt.role) $("stmtRole").value = u.stmt.role;
   }
+  stmtRefreshHeirs();
+}
+/* Heir statements: the Pioneer chooses one of the heirs registered in Tab 6 (no typing of names). */
+function stmtRefreshHeirs() {
+  const sel = $("stmtHeir"), wrap = $("stmtHeirField"), role = $("stmtRole");
+  if (!sel || !wrap || !role) return;
+  const u = ud();
+  const heirs = (u && u.heirs) || [];
+  const keep = sel.value || (u && u.stmt && u.stmt.heirId) || "";
+  sel.innerHTML = heirs.length
+    ? heirs.map(h => `<option value="${escHtml(h.id)}">${escHtml(h.name)} (${escHtml(h.rel)} • ${escHtml(String(h.share))}%)</option>`).join("")
+    : '<option value="">No heirs registered yet — add them in Tab 6</option>';
+  if (keep && heirs.some(h => h.id === keep)) sel.value = keep;
+  wrap.style.display = role.value === "Heir" ? "" : "none";
+}
+function stmtSetRange(arg) {
+  const now = new Date(); let from;
+  if (arg === "month") from = new Date(now.getFullYear(), now.getMonth(), 1);
+  else if (arg === "year") from = new Date(now.getFullYear(), 0, 1);
+  else from = new Date(Date.now() - Number(arg) * DAY_MS);
+  $("stmtFrom").value = stmtDateStr(from); $("stmtTo").value = stmtDateStr(now);
 }
 function stmtCollect(fromTs, toTs) {
   const rows = []; let undated = 0;
@@ -2882,12 +2941,15 @@ function stmtBuildHtml(o) {
   const fmtD = (ts) => new Date(ts).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   const fmtDay = (ts) => new Date(ts).toLocaleDateString([], { dateStyle: "long" });
   const net = IS_TESTNET_APP ? "Pi Testnet — test-Pi, no real value" : (effectiveEnv() === "DEMO" ? "Web Demo — simulated" : "Pi Mainnet");
+  const H = o.heir;
+  const shareOf = (r) => (H && (r.kind === "contribution" || r.kind === "payout")) ? fmtPi(r.num * H.share / 100) + " " + PI_UNIT : "—";
+  const cols = H ? 7 : 6;
   const rowsHtml = o.rows.length ? o.rows.map((r, i) => `
-      <tr><td class="c">${i + 1}</td><td>${e(fmtD(r.ts))}</td><td>${e(r.desc)}</td><td>${e(r.net)}</td><td class="n">${e(r.amt)}</td><td class="s">${e(r.st)}</td></tr>`).join("")
-    : '<tr><td colspan="6" class="c" style="padding:18px;">No recorded activity in this period.</td></tr>';
+      <tr><td class="c">${i + 1}</td><td>${e(fmtD(r.ts))}</td><td>${e(r.desc)}</td><td>${e(r.net)}</td><td class="n">${e(r.amt)}</td>${H ? `<td class="n">${e(shareOf(r))}</td>` : ""}<td class="s">${e(r.st)}</td></tr>`).join("")
+    : '<tr><td colspan="' + cols + '" class="c" style="padding:18px;">No recorded activity in this period.</td></tr>';
   const sumContrib = o.rows.filter(r => r.kind === "contribution").reduce((s, r) => s + r.num, 0);
   const sumPayout = o.rows.filter(r => r.kind === "payout").reduce((s, r) => s + r.num, 0);
-  const roleLabel = o.role === "Heir" ? "Heir / beneficiary" : "Owner";
+  const roleLabel = H ? "Heir / beneficiary (" + H.rel + ", " + fmtPi(H.share) + "%)" : "Owner";
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Civic Legacy — Account Statement ${e(o.stmtId)}</title>
 <style>
@@ -2936,12 +2998,12 @@ function stmtBuildHtml(o) {
     <div class="idbox">
       <h3>Account holder</h3>
       <table>
-        <tr><td>Name</td><td>${e(o.name || "—")}</td></tr>
-        <tr><td>Username</td><td>${e(o.username ? "@" + o.username : "—")}</td></tr>
-        <tr><td>User ID (uid)</td><td>${e(o.uid || "—")}</td></tr>
+        <tr><td>Name</td><td>${e(H ? H.name : (o.name || "—"))}</td></tr>
+        <tr><td>${H ? "Owner's name" : "Username"}</td><td>${e(H ? o.ownerName : (o.username ? "@" + o.username : "—"))}</td></tr>
+        <tr><td>${H ? "Owner's username" : "User ID (uid)"}</td><td>${e(H ? (o.username ? "@" + o.username : "—") : (o.uid || "—"))}</td></tr>
+        ${H ? `<tr><td>Owner's uid</td><td>${e(o.uid || "—")}</td></tr>` : ""}
         <tr><td>Country</td><td>${e(o.country)}</td></tr>
-        <tr><td>Requested as</td><td>${e(roleLabel)}</td></tr>
-        ${o.role === "Heir" && o.ownerName ? `<tr><td>On behalf of</td><td>${e(o.ownerName)}</td></tr>` : ""}
+        <tr><td>Statement for</td><td>${e(roleLabel)}</td></tr>
         <tr><td>Network</td><td>${e(net)}</td></tr>
       </table>
     </div>
@@ -2950,18 +3012,19 @@ function stmtBuildHtml(o) {
   <div class="period">Period: ${e(fmtDay(o.fromTs))} &ndash; ${e(fmtDay(o.toTs))} &nbsp;•&nbsp; Statement no. ${e(o.stmtId)}</div>
   <div class="sum">
     <div>Entries in period<b>${o.rows.length}</b></div>
-    <div>Contributions recorded<b>${e(fmtPi(sumContrib))} ${e(PI_UNIT)}</b></div>
-    <div>Payouts received<b>${e(fmtPi(sumPayout))} ${e(PI_UNIT)}</b></div>
+    <div>${H ? "Owner's contributions" : "Contributions recorded"}<b>${e(fmtPi(sumContrib))} ${e(PI_UNIT)}</b></div>
+    <div>${H ? "Owner's payouts received" : "Payouts received"}<b>${e(fmtPi(sumPayout))} ${e(PI_UNIT)}</b></div>
+    ${H ? `<div>Heir share (${e(fmtPi(H.share))}%)<b>${e(fmtPi((sumContrib + sumPayout) * H.share / 100))} ${e(PI_UNIT)}</b></div>` : ""}
   </div>
   <table class="tx">
-    <thead><tr><th>#</th><th>Date &amp; time</th><th>Description</th><th>Network</th><th style="text-align:right;">Amount</th><th>Status / TxID</th></tr></thead>
+    <thead><tr><th>#</th><th>Date &amp; time</th><th>Description</th><th>Network</th><th style="text-align:right;">Amount</th>${H ? `<th style="text-align:right;">Heir share</th>` : ""}<th>Status / TxID</th></tr></thead>
     <tbody>${rowsHtml}</tbody>
   </table>
   <div class="approve">
     <div class="sig"><div class="line">Approved by: ${e(STMT_COFOUNDER.name)}</div><div>${e(STMT_COFOUNDER.title)}</div></div>
     <div class="sig"><div class="line">Date: ${e(fmtDay(o.printedAt))}</div><div>Civic Legacy</div></div>
   </div>
-  <div class="note">This statement is generated from the activity recorded by the Civic Legacy application${o.undated ? " (" + o.undated + " older entr" + (o.undated === 1 ? "y" : "ies") + " without a date " + (o.undated === 1 ? "is" : "are") + " not included)" : ""}. ${IS_TESTNET_APP ? "Test-Pi has no real value. " : ""}Demo and simulated entries have no value. It is not a bank statement and is not legal proof of ownership; yields shown in the app are estimates and are not guaranteed. Pi transactions are recorded on the public Pi blockchain.</div>
+  <div class="note">This statement is generated from the activity recorded by the Civic Legacy application${o.undated ? " (" + o.undated + " older entr" + (o.undated === 1 ? "y" : "ies") + " without a date " + (o.undated === 1 ? "is" : "are") + " not included)" : ""}. ${IS_TESTNET_APP ? "Test-Pi has no real value. " : ""}${H ? "The heir share is the share the account owner registered in the Heritage Vault, applied to the owner's recorded amounts; it is informational and its legal effect depends on the laws of each country. " : ""}Demo and simulated entries have no value. It is not a bank statement and is not legal proof of ownership; yields shown in the app are estimates and are not guaranteed. Pi transactions are recorded on the public Pi blockchain.</div>
 </body></html>`;
 }
 function stmtPreview() {
@@ -2972,14 +3035,21 @@ function stmtPreview() {
   const fromTs = new Date(f + "T00:00:00").getTime(), toTs = new Date(t + "T23:59:59.999").getTime();
   if (!isFinite(fromTs) || !isFinite(toTs) || fromTs > toTs) { say("The “From” date must be before or equal to the “To” date."); return; }
   const role = $("stmtRole").value === "Heir" ? "Heir" : "Owner";
-  const name = $("stmtName").value.trim(), owner = $("stmtOwner").value.trim();
-  const u = ud(); if (u) u.stmt = { name, owner, role };
+  const name = $("stmtName").value.trim();
+  const u = ud();
+  let heir = null;
+  if (role === "Heir") {
+    const h = ((u && u.heirs) || []).find(x => x.id === $("stmtHeir").value);
+    if (!h) { say("Choose one of your registered heirs. Add heirs first in Tab 6 (Heritage)."); return; }
+    heir = { name: h.name, rel: h.rel, share: Number(h.share) };
+  }
+  if (u) u.stmt = { name, role, heirId: heir ? $("stmtHeir").value : "" };
   saveState();
   const c = stmtCollect(fromTs, toTs);
   const printedAt = Date.now();
   const stmtId = "CL-" + stmtDateStr(new Date(printedAt)).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
   stmtDoc = stmtBuildHtml({
-    rows: c.rows, undated: c.undated, fromTs, toTs, printedAt, stmtId, role, name, ownerName: owner,
+    rows: c.rows, undated: c.undated, fromTs, toTs, printedAt, stmtId, role, name, heir, ownerName: name || ("@" + verifiedUser.username),
     username: verifiedUser.username, uid: verifiedUser.demo ? "demo" : verifiedUser.uid, country: homeCountry || activeCountry || "—"
   });
   stmtFile = "Civic-Legacy-Statement-" + String(verifiedUser.username || "pioneer").replace(/[^A-Za-z0-9_-]/g, "") + "-" + f + "_to_" + t + ".html";
@@ -3039,6 +3109,9 @@ const ACTIONS = {
   refreshPayouts: () => { refreshMyPayouts(); refreshAdmin(); },
   enablePayouts: () => enablePayouts(),
   stmtPreview: () => stmtPreview(),
+  stmtRange: (el) => stmtSetRange(el.dataset.days),
+  actMore: () => { actLimit += 15; renderAdminActivity(); },
+  actReset: () => { $("actFrom").value = ""; $("actTo").value = ""; $("actEvent").value = ""; actLimit = 10; renderAdminActivity(); },
   stmtClose: () => stmtClose(),
   stmtDownload: () => stmtDownload(),
   stmtPrint: () => stmtPrint(),
@@ -3083,7 +3156,13 @@ window.addEventListener("DOMContentLoaded", async () => {
     $("payModal").addEventListener("click", (e) => { if (e.target === $("payModal")) closePayModal(); });
     $("adModal").addEventListener("click", (e) => { if (e.target === $("adModal")) cancelBroadcast(); });
     $("stmtModal").addEventListener("click", (e) => { if (e.target === $("stmtModal")) stmtClose(); });
-    $("stmtRole").addEventListener("change", () => { const w = $("stmtOwner"); if (w) w.disabled = $("stmtRole").value !== "Heir"; });
+    $("stmtRole").addEventListener("change", () => stmtRefreshHeirs());
+    ["actFrom", "actTo", "actEvent"].forEach(id => $(id).addEventListener("change", () => { actLimit = 10; renderAdminActivity(); }));
+    // Tapping a date box opens the calendar straight away (also on phones).
+    document.addEventListener("click", (e) => {
+      const d = e.target && e.target.closest ? e.target.closest('input[type="date"]') : null;
+      if (d && typeof d.showPicker === "function") { try { d.showPicker(); } catch (err) {} }
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") { if ($("payModal").style.display === "flex") closePayModal(); if ($("adModal").style.display === "flex") cancelBroadcast(); if ($("stmtModal").style.display === "flex") stmtClose(); }
     });
