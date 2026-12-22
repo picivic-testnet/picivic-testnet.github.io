@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const axios = require('axios');
 const cors = require('cors');
@@ -183,6 +184,45 @@ const projectCatalog = new Map(
 
 const paymentRecords = new Map();
 const paymentLocks = new Map();
+
+/*
+  FIX 2 - authoritative "raised" totals.
+  The catalog value is only the BASELINE declared by the operator. The real total is
+  always baseline + every completed, non-pilot payment held in paymentRecords, so the
+  100% lock and the per-project capacity are identical before and after a restart.
+*/
+for (const project of projectCatalog.values()) {
+  project.baseRaised = project.raised;
+  project.baseStatus = project.status;
+}
+
+function verifiedTotals(projectId) {
+  let amount = 0;
+  let pilotCount = 0;
+  const contributors = new Set();
+
+  for (const record of paymentRecords.values()) {
+    if (record.projectId !== projectId || record.status !== 'completed') continue;
+    if (record.pilot) { pilotCount += 1; continue; }
+    amount += Number(record.amount) || 0;
+    contributors.add(record.uid);
+  }
+
+  return { amount: r7(amount), contributors: contributors.size, pilotCount };
+}
+
+function recomputeProjectTotals() {
+  for (const project of projectCatalog.values()) {
+    const verified = verifiedTotals(project.id).amount;
+
+    project.raised = r7(Math.min(project.target, project.baseRaised + verified));
+    project.status =
+      project.baseStatus === 'OPERATIONAL' ||
+      project.raised >= project.target - 1e-9
+        ? 'OPERATIONAL'
+        : 'FUNDING';
+  }
+}
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
@@ -632,7 +672,8 @@ function reservePayment(details, project) {
     projectId: project.id,
     amount: details.amount,
     txid: details.txid,
-    status: 'approving'
+    status: 'approving',
+    createdAt: Date.now()
   };
 
   paymentRecords.set(
@@ -786,12 +827,46 @@ async function finishPayment(
     }
   }
 
-  const { project } = validatePayment(
-    payment,
-    user,
-    requestedProjectId,
-    paymentId
-  );
+  /*
+    FIX 1 - read ONCE, before anything is changed, whether the Pi Platform already
+    holds this payment as completed. It decides below whether an automatic pilot
+    return may be queued.
+  */
+  const wasCompleted = paymentStatus(payment, 'developer_completed');
+
+  let project;
+
+  if (wasCompleted) {
+    /*
+      Already completed on the Pi Platform: only ownership and the catalog entry are
+      checked. The "is the project still FUNDING" rule must not block bookkeeping for
+      money that has already been received.
+    */
+    project = projectCatalog.get(details.projectId);
+
+    if (
+      !details.identifier ||
+      details.identifier !== paymentId ||
+      details.uid !== user.uid ||
+      (requestedProjectId && requestedProjectId !== details.projectId) ||
+      !project ||
+      !Number.isFinite(details.amount) ||
+      details.amount <= 0
+    ) {
+      const error = new Error(
+        'Payment does not belong to this Pioneer or project.'
+      );
+      error.status = 403;
+      throw error;
+    }
+  } else {
+    project = validatePayment(
+      payment,
+      user,
+      requestedProjectId,
+      paymentId
+    ).project;
+  }
 
   if (
     callbackTxid &&
@@ -852,22 +927,31 @@ async function finishPayment(
     };
   }
 
-  const record =
-    existing &&
-    existing.status === 'approved'
-      ? existing
-      : reservePayment(details, project);
+  let record;
+
+  if (existing && existing.status === 'approved') {
+    record = existing;
+  } else if (wasCompleted) {
+    /* The funds are already in the app wallet: record them, never reject them on a cap. */
+    record = existing || {
+      identifier: details.identifier,
+      uid: details.uid,
+      projectId: project.id,
+      amount: details.amount,
+      txid: details.txid,
+      status: 'approving',
+      createdAt: Date.now()
+    };
+    paymentRecords.set(details.identifier, record);
+  } else {
+    record = reservePayment(details, project);
+  }
 
   record.status = 'completing';
   record.txid = txid;
 
   try {
-    if (
-      !paymentStatus(
-        payment,
-        'developer_completed'
-      )
-    ) {
+    if (!wasCompleted) {
       await callPiApi(
         'POST',
         `/payments/${encodeURIComponent(paymentId)}/complete`,
@@ -905,9 +989,36 @@ async function finishPayment(
     );
 
     if (record.pilot && !record.refundQueued) {
-      record.refundQueued = true;
-      queuePilotRefund(record);
+      if (wasCompleted && !existing) {
+        /*
+          FIX 1: the Pi Platform says this payment was ALREADY completed, but this
+          server has no record of it (restart without a database, or lost state).
+          A return may already have been sent, so it is NEVER sent automatically:
+          it is held for the operator, who checks the app wallet first.
+        */
+        record.refundHeld = true;
+        record.refundHeldReason =
+          'Payment was already completed on the Pi Platform and the server had no record of it.';
+        console.warn('[A2U]', JSON.stringify({
+          event: 'pilot_refund_held',
+          paymentId: record.identifier,
+          uid: record.uid,
+          amount: record.amount
+        }));
+        logActivity(
+          'pilot_refund_held',
+          record.uid,
+          usernameOf(record.uid),
+          `${record.amount} ${NETWORK === 'testnet' ? 'Test-Pi' : 'Pi'} (${record.projectId}) - check the app wallet before returning`
+        );
+      } else {
+        record.refundQueued = true;
+        queuePilotRefund(record);
+      }
     }
+
+    /* Save the completed payment at once instead of waiting for the next timed save. */
+    await dbSaveNow('payment', record.identifier, record);
 
     return {
       record,
@@ -1458,7 +1569,7 @@ function auditPayout(event, record) {
     at: new Date().toISOString()
   }));
 
-  if (event === 'completed' || event === 'failed' || event === 'needs_review' || event === 'needs_completion') {
+  if (event === 'completed' || event === 'failed' || event === 'needs_review' || event === 'needs_completion' || event === 'blocked_duplicate') {
     logActivity(
       'payout_' + event,
       record.uid,
@@ -1583,6 +1694,25 @@ async function runPayout(record) {
     const keypair = sdk.Keypair.fromSecret(PI_WALLET_SEED);
 
     if (!record.txid) {
+      /*
+        FIX 1 - idempotency for pilot returns: one database row per contribution.
+        Whoever inserts it first owns the return; any other attempt for the same
+        contribution is blocked before a single Pi call is made.
+      */
+      if (record.kind === 'pilot-refund' && record.relatedPaymentId) {
+        const claim = await claimPilotRefund(record);
+
+        if (!claim.ok) {
+          const error = new Error(claim.reason);
+          error.notSent = true;
+          error.duplicate = claim.duplicate === true;
+          throw error;
+        }
+      }
+
+      /* Write the payout record before any Pi is sent, so a restart shows it as needs_review. */
+      await dbSaveNow('payout', record.id, record);
+
       await settleIncompleteServerPayments();
 
       const created = (await callPiApi(
@@ -1684,6 +1814,7 @@ async function runPayout(record) {
     record.error = shortError(error);
 
     if (record.txid) record.status = 'needs_completion';
+    else if (error && error.duplicate) record.status = 'blocked_duplicate';
     else if (error && error.uncertain) record.status = 'needs_review';
     else record.status = 'failed';
 
@@ -1825,7 +1956,13 @@ app.get('/api/config', (req, res) => {
     network: NETWORK,
     pilotAutoRefund: PILOT_AUTO_REFUND,
     payoutsEnabled: payoutsEnabled(),
-    maxPayoutPi: MAX_PAYOUT_PI
+    maxPayoutPi: MAX_PAYOUT_PI,
+    civic: {
+      votes: true,
+      checkins: true,
+      heirs: heirStorageEnabled(),
+      storage: civicStorageMode()
+    }
   });
 });
 
@@ -1954,6 +2091,18 @@ app.post('/api/admin/status', async (req, res) => {
     members: buildMembers(),
     payouts: recent,
     database: databaseStatus(),
+    heldRefunds: Array.from(paymentRecords.values())
+      .filter(item => item.refundHeld === true)
+      .map(item => ({
+        paymentId: item.identifier,
+        uid: item.uid,
+        username: usernameOf(item.uid),
+        projectId: item.projectId,
+        amount: item.amount,
+        txid: item.txid || null,
+        reason: item.refundHeldReason || null
+      })),
+    civic: civicAdminSummary(),
     activity: activityLog.slice(0, 300)
   });
 });
@@ -2059,6 +2208,583 @@ app.post('/api/admin/payout/retry', async (req, res) => {
     sent: record.status === 'completed',
     payout: adminPayout(record)
   });
+});
+
+/* ======================================================================
+   FIX 3 - CIVIC RECORDS ON THE SERVER (votes, daily check-ins, heirs)
+   ----------------------------------------------------------------------
+   Every route below needs a Pi access token that the Pi Platform confirms
+   (requirePiUser), so a record always belongs to a real, signed-in Pioneer.
+     - votes      one Pioneer = one vote per budget line
+     - check-ins  one per Pioneer, per project, per UTC day
+     - heirs      readable ONLY by the Pioneer who registered them; the name,
+                  skills and receiving-account text are encrypted at rest
+   With DATABASE_URL the records are saved in PostgreSQL; without it they are
+   kept in memory and the API says so ("storage": "memory").
+   ====================================================================== */
+const HEIR_ENCRYPTION_KEY = process.env.HEIR_ENCRYPTION_KEY || '';
+const MAX_HEIRS_PER_PIONEER = 10;
+const HEIR_ACCOUNT_TYPES = ['pi_wallet', 'bank', 'card', 'digital', 'other'];
+
+/*
+  Budget lines that accept votes. Override without editing code:
+    BALLOT_CATALOG_JSON=[{"id":"b1","closesAt":"2027-01-05T00:00:00Z"},{"id":"b3","open":false}]
+*/
+const DEFAULT_BALLOTS = [
+  { id: 'b1', open: true },
+  { id: 'b2', open: true },
+  { id: 'b3', open: false },
+  { id: 'b4', open: false },
+  { id: 'b5', open: false }
+];
+
+function loadBallotCatalog() {
+  const raw = process.env.BALLOT_CATALOG_JSON;
+  let source = DEFAULT_BALLOTS;
+
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) throw new Error('Expected a JSON array.');
+      source = parsed;
+    } catch (error) {
+      console.error('[BALLOT_CATALOG_JSON] Invalid catalog; using built-in fallback:', error.message);
+    }
+  }
+
+  const catalog = new Map();
+
+  for (const item of source) {
+    const id = String((item && item.id) || '').trim();
+    if (!/^[A-Za-z0-9_.-]{1,60}$/.test(id)) continue;
+
+    const closesAt = item.closesAt == null
+      ? null
+      : (Number.isFinite(Number(item.closesAt)) ? Number(item.closesAt) : Date.parse(item.closesAt));
+
+    catalog.set(id, {
+      id,
+      open: item.open !== false,
+      closesAt: Number.isFinite(closesAt) ? closesAt : null
+    });
+  }
+
+  return catalog;
+}
+
+const ballotCatalog = loadBallotCatalog();
+const civic = {
+  votes: new Map(),      /* ballotId -> Map(uid -> { choice, at }) */
+  checkins: new Map(),   /* projectId|day -> Set(uid) */
+  heirs: new Map(),      /* uid -> [ stored heir ] */
+  ballotCatalog
+};
+
+function civicStorageMode() {
+  return dbState.loaded ? 'postgres' : 'memory';
+}
+
+/* While a configured database is still starting, writes wait instead of going to memory only. */
+function civicWritable(res) {
+  if (DATABASE_URL && !dbState.loaded) {
+    res.status(503).json({
+      saved: false,
+      error: 'Storage is starting. Please try again in a moment.'
+    });
+    return false;
+  }
+  return true;
+}
+
+function heirStorageEnabled() {
+  return Boolean(HEIR_ENCRYPTION_KEY);
+}
+
+function heirKey() {
+  return crypto.createHash('sha256').update(HEIR_ENCRYPTION_KEY).digest();
+}
+
+function sealHeir(fields) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', heirKey(), iv);
+  const body = Buffer.concat([
+    cipher.update(JSON.stringify(fields), 'utf8'),
+    cipher.final()
+  ]);
+
+  return [iv, cipher.getAuthTag(), body]
+    .map(part => part.toString('base64'))
+    .join('.');
+}
+
+function openHeir(sealed) {
+  try {
+    const [iv, tag, body] = String(sealed).split('.').map(part => Buffer.from(part, 'base64'));
+    const decipher = crypto.createDecipheriv('aes-256-gcm', heirKey(), iv);
+    decipher.setAuthTag(tag);
+
+    return JSON.parse(
+      Buffer.concat([decipher.update(body), decipher.final()]).toString('utf8')
+    );
+  } catch (error) {
+    return null;
+  }
+}
+
+function publicHeir(stored) {
+  const fields = openHeir(stored.sealed) || {};
+
+  return {
+    id: stored.id,
+    rel: stored.rel,
+    share: stored.share,
+    accType: stored.accType,
+    name: fields.name || '',
+    qual: fields.qual || '',
+    accAddr: fields.accAddr || '',
+    at: stored.at
+  };
+}
+
+function ballotCounts(ballotId) {
+  let citizen = 0;
+  let state = 0;
+
+  for (const vote of (civic.votes.get(ballotId) || new Map()).values()) {
+    if (vote.choice === 'CITIZEN') citizen += 1;
+    else state += 1;
+  }
+
+  return { citizen, state };
+}
+
+function ballotOpen(ballot) {
+  return Boolean(
+    ballot &&
+    ballot.open &&
+    (ballot.closesAt == null || Date.now() < ballot.closesAt)
+  );
+}
+
+function checkinSet(projectId, day) {
+  const key = projectId + '|' + day;
+  if (!civic.checkins.has(key)) civic.checkins.set(key, new Set());
+  return civic.checkins.get(key);
+}
+
+function civicAdminSummary() {
+  let votes = 0;
+  let heirRecords = 0;
+  let checkinsToday = 0;
+  const today = utcDay();
+
+  for (const map of civic.votes.values()) votes += map.size;
+  for (const list of civic.heirs.values()) heirRecords += list.length;
+  for (const [key, set] of civic.checkins) {
+    if (key.endsWith('|' + today)) checkinsToday += set.size;
+  }
+
+  return {
+    storage: civicStorageMode(),
+    votes,
+    checkinsToday,
+    heirRecords,
+    heirStorageEnabled: heirStorageEnabled()
+  };
+}
+
+async function civicLoad() {
+  const votes = await dbPool.query(
+    'SELECT ballot_id, uid, choice, at FROM picivic_votes WHERE network = $1',
+    [NETWORK]
+  );
+  for (const row of votes.rows) {
+    if (!civic.votes.has(row.ballot_id)) civic.votes.set(row.ballot_id, new Map());
+    civic.votes.get(row.ballot_id).set(row.uid, { choice: row.choice, at: Number(row.at) });
+  }
+
+  /* Only recent days are needed in memory; older check-ins stay in the database. */
+  const since = utcDay(Date.now() - 2 * 24 * 60 * 60 * 1000);
+  const checkins = await dbPool.query(
+    'SELECT project_id, uid, day FROM picivic_checkins WHERE network = $1 AND day >= $2',
+    [NETWORK, since]
+  );
+  for (const row of checkins.rows) checkinSet(row.project_id, row.day).add(row.uid);
+
+  const heirs = await dbPool.query(
+    'SELECT uid, data FROM picivic_heirs WHERE network = $1 ORDER BY at ASC',
+    [NETWORK]
+  );
+  for (const row of heirs.rows) {
+    const data = parseJsonb(row.data);
+    if (!data || !data.id) continue;
+    if (!civic.heirs.has(row.uid)) civic.heirs.set(row.uid, []);
+    civic.heirs.get(row.uid).push(data);
+  }
+}
+
+/* Public, read-only: what the server can actually vouch for. No personal data. */
+app.get('/api/civic/state', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  const today = utcDay();
+
+  res.status(200).json({
+    network: NETWORK,
+    storage: civicStorageMode(),
+    pilotAutoRefund: PILOT_AUTO_REFUND,
+    projects: Array.from(projectCatalog.values()).map(project => {
+      const verified = verifiedTotals(project.id);
+
+      return {
+        id: project.id,
+        target: project.target,
+        minStake: project.minStake,
+        maxCap: project.maxCap,
+        status: project.status,
+        raised: project.raised,
+        baselineRaised: project.baseRaised,
+        verifiedRaised: verified.amount,
+        verifiedContributors: verified.contributors,
+        pilotParticipations: verified.pilotCount,
+        checkinsToday: checkinSet(project.id, today).size
+      };
+    }),
+    ballots: Array.from(ballotCatalog.values()).map(ballot =>
+      Object.assign(
+        { id: ballot.id, open: ballotOpen(ballot), closesAt: ballot.closesAt },
+        ballotCounts(ballot.id)
+      )
+    )
+  });
+});
+
+/* The signed-in Pioneer's own civic records. */
+app.get('/api/civic/me', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  const user = await requirePiUser(req, res);
+  if (!user) return;
+
+  const votes = {};
+  for (const [ballotId, map] of civic.votes) {
+    const vote = map.get(user.uid);
+    if (vote) votes[ballotId] = vote.choice;
+  }
+
+  const today = utcDay();
+  const checkins = {};
+  for (const project of projectCatalog.values()) {
+    if (checkinSet(project.id, today).has(user.uid)) checkins[project.id] = today;
+  }
+
+  res.status(200).json({
+    storage: civicStorageMode(),
+    votes,
+    checkins,
+    heirStorageEnabled: heirStorageEnabled(),
+    heirs: heirStorageEnabled()
+      ? (civic.heirs.get(user.uid) || []).map(publicHeir)
+      : []
+  });
+});
+
+app.post('/api/civic/vote', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  const user = await requirePiUser(req, res);
+  if (!user) return;
+
+  const ballotId =
+    typeof req.body?.ballotId === 'string' ? req.body.ballotId.trim() : '';
+  const choice = req.body?.choice;
+  const ballot = ballotCatalog.get(ballotId);
+
+  if (!ballot) {
+    return res.status(404).json({ saved: false, error: 'This budget line is not in the server ballot catalog.' });
+  }
+  if (choice !== 'CITIZEN' && choice !== 'STATE') {
+    return res.status(400).json({ saved: false, error: 'Choice must be CITIZEN or STATE.' });
+  }
+  if (!ballotOpen(ballot)) {
+    return res.status(409).json({ saved: false, closed: true, error: 'Voting on this budget line is closed.' });
+  }
+  if (!civicWritable(res)) return;
+
+  if (!civic.votes.has(ballotId)) civic.votes.set(ballotId, new Map());
+  const votes = civic.votes.get(ballotId);
+  const previous = votes.get(user.uid);
+
+  if (previous) {
+    return res.status(409).json({
+      saved: false,
+      alreadyVoted: true,
+      choice: previous.choice,
+      counts: ballotCounts(ballotId),
+      error: 'You have already voted on this budget line.'
+    });
+  }
+
+  const vote = { choice, at: Date.now() };
+  /* Reserved in memory first, so two simultaneous requests cannot both pass. */
+  votes.set(user.uid, vote);
+
+  if (dbState.loaded) {
+    try {
+      const inserted = await dbPool.query(
+        'INSERT INTO picivic_votes (network, ballot_id, uid, choice, at) VALUES ($1, $2, $3, $4, $5) ' +
+        'ON CONFLICT (network, ballot_id, uid) DO NOTHING RETURNING uid',
+        [NETWORK, ballotId, user.uid, choice, vote.at]
+      );
+
+      if (inserted.rows.length !== 1) {
+        return res.status(409).json({
+          saved: false,
+          alreadyVoted: true,
+          counts: ballotCounts(ballotId),
+          error: 'You have already voted on this budget line.'
+        });
+      }
+    } catch (error) {
+      votes.delete(user.uid);
+      console.error('[CIVIC] vote save failed:', dbShortError(error));
+      return res.status(503).json({ saved: false, error: 'The vote could not be saved. Please try again.' });
+    }
+  }
+
+  logActivity('vote', user.uid, user.username, `${ballotId}: ${choice}`);
+
+  return res.status(200).json({
+    saved: true,
+    storage: civicStorageMode(),
+    ballotId,
+    choice,
+    counts: ballotCounts(ballotId)
+  });
+});
+
+app.post('/api/civic/checkin', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  const user = await requirePiUser(req, res);
+  if (!user) return;
+
+  const projectId =
+    typeof req.body?.projectId === 'string' ? req.body.projectId.trim() : '';
+  const project = projectCatalog.get(projectId);
+
+  if (!project) {
+    return res.status(404).json({ saved: false, error: 'This project is not in the server catalog.' });
+  }
+  if (project.status !== 'FUNDING') {
+    return res.status(409).json({ saved: false, closed: true, error: 'This project is fully funded; its broadcast is no longer active.' });
+  }
+  if (!civicWritable(res)) return;
+
+  const day = utcDay();
+  const set = checkinSet(projectId, day);
+
+  if (set.has(user.uid)) {
+    return res.status(409).json({
+      saved: false,
+      alreadyCheckedIn: true,
+      day,
+      checkinsToday: set.size,
+      error: 'You already checked in on this project today.'
+    });
+  }
+
+  set.add(user.uid);
+
+  if (dbState.loaded) {
+    try {
+      const inserted = await dbPool.query(
+        'INSERT INTO picivic_checkins (network, project_id, uid, day, at) VALUES ($1, $2, $3, $4, $5) ' +
+        'ON CONFLICT (network, project_id, uid, day) DO NOTHING RETURNING uid',
+        [NETWORK, projectId, user.uid, day, Date.now()]
+      );
+
+      if (inserted.rows.length !== 1) {
+        return res.status(409).json({
+          saved: false,
+          alreadyCheckedIn: true,
+          day,
+          checkinsToday: set.size,
+          error: 'You already checked in on this project today.'
+        });
+      }
+    } catch (error) {
+      set.delete(user.uid);
+      console.error('[CIVIC] check-in save failed:', dbShortError(error));
+      return res.status(503).json({ saved: false, error: 'The check-in could not be saved. Please try again.' });
+    }
+  }
+
+  logActivity('checkin', user.uid, user.username, projectId);
+
+  /* A check-in is a participation record only: it never creates a payout or a balance. */
+  return res.status(200).json({
+    saved: true,
+    storage: civicStorageMode(),
+    projectId,
+    day,
+    checkinsToday: set.size,
+    rewardPaid: false
+  });
+});
+
+function heirInput(body) {
+  const text = (value, max) =>
+    typeof value === 'string' ? value.trim().slice(0, max + 1) : '';
+
+  const heir = {
+    id: text(body && body.id, 60),
+    name: text(body && body.name, 80),
+    rel: text(body && body.rel, 40),
+    qual: text(body && body.qual, 120),
+    share: Math.round(Number(body && body.share) * 100) / 100,
+    accType: HEIR_ACCOUNT_TYPES.includes(body && body.accType) ? body.accType : 'pi_wallet',
+    accAddr: text(body && body.accAddr, 120)
+  };
+
+  if (!/^h_[A-Za-z0-9_]{3,56}$/.test(heir.id)) return { error: 'A valid heir id is required.' };
+  if (!heir.name || heir.name.length > 80) return { error: 'Enter a beneficiary name (up to 80 characters).' };
+  if (!heir.qual || heir.qual.length > 120) return { error: 'Enter skills / qualification (up to 120 characters).' };
+  if (!heir.rel || heir.rel.length > 40) return { error: 'Enter the relationship.' };
+  if (!Number.isFinite(heir.share) || heir.share <= 0 || heir.share > 100) {
+    return { error: 'Inheritance share must be between 0 and 100%.' };
+  }
+  if (heir.accAddr.length > 120) return { error: 'The account text is too long.' };
+
+  const flat = heir.accAddr.replace(/[\s-]/g, '');
+  if (heir.accAddr) {
+    if (heir.accType === 'pi_wallet' && !/^G[A-Z2-7]{55}$/.test(flat)) {
+      return { error: 'A Pi wallet address starts with G and has 56 characters.' };
+    }
+    if (heir.accType === 'card' && !/^\d{4}$/.test(flat)) {
+      return { error: 'For a card enter only the last 4 digits. Never enter a full card number.' };
+    }
+    if (heir.accType !== 'pi_wallet' && /\d{13,19}/.test(flat)) {
+      return { error: 'This looks like a full card number and is not accepted.' };
+    }
+  }
+
+  return { heir };
+}
+
+app.post('/api/civic/heirs', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  const user = await requirePiUser(req, res);
+  if (!user) return;
+
+  if (!heirStorageEnabled()) {
+    return res.status(503).json({
+      saved: false,
+      heirStorageEnabled: false,
+      error: 'Protected heir storage is not switched on for this server (HEIR_ENCRYPTION_KEY). The record stays on your device only.'
+    });
+  }
+
+  const { heir, error } = heirInput(req.body);
+  if (error) return res.status(400).json({ saved: false, error });
+  if (!civicWritable(res)) return;
+
+  const list = civic.heirs.get(user.uid) || [];
+  const existing = list.find(item => item.id === heir.id);
+  const others = list.filter(item => item.id !== heir.id);
+
+  if (!existing && list.length >= MAX_HEIRS_PER_PIONEER) {
+    return res.status(409).json({ saved: false, error: `At most ${MAX_HEIRS_PER_PIONEER} beneficiaries can be registered.` });
+  }
+
+  const allocated = others.reduce((sum, item) => sum + item.share, 0);
+  if (r7(allocated + heir.share) > 100) {
+    return res.status(409).json({
+      saved: false,
+      error: `Total inheritance cannot exceed 100%. Already allocated ${r7(allocated)}%.`
+    });
+  }
+
+  const stored = {
+    id: heir.id,
+    rel: heir.rel,
+    share: heir.share,
+    accType: heir.accType,
+    sealed: sealHeir({ name: heir.name, qual: heir.qual, accAddr: heir.accAddr }),
+    at: (existing && existing.at) || Date.now()
+  };
+
+  if (dbState.loaded) {
+    try {
+      await dbPool.query(
+        'INSERT INTO picivic_heirs (network, uid, id, data, at) VALUES ($1, $2, $3, $4::jsonb, $5) ' +
+        'ON CONFLICT (network, uid, id) DO UPDATE SET data = EXCLUDED.data',
+        [NETWORK, user.uid, stored.id, JSON.stringify(stored), stored.at]
+      );
+    } catch (dbError) {
+      console.error('[CIVIC] heir save failed:', dbShortError(dbError));
+      return res.status(503).json({ saved: false, error: 'The beneficiary could not be saved. Please try again.' });
+    }
+  }
+
+  civic.heirs.set(user.uid, others.concat(stored));
+  /* The activity log records only THAT a record changed - never the heir's name or account. */
+  logActivity('heir_saved', user.uid, user.username, `${stored.share}% share`);
+
+  return res.status(200).json({
+    saved: true,
+    storage: civicStorageMode(),
+    heirs: civic.heirs.get(user.uid).map(publicHeir)
+  });
+});
+
+app.post('/api/civic/heirs/remove', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  const user = await requirePiUser(req, res);
+  if (!user) return;
+
+  const id = typeof req.body?.id === 'string' ? req.body.id.trim() : '';
+  const list = civic.heirs.get(user.uid) || [];
+
+  if (!id || !list.some(item => item.id === id)) {
+    return res.status(404).json({ removed: false, error: 'Beneficiary not found.' });
+  }
+  if (!civicWritable(res)) return;
+
+  if (dbState.loaded) {
+    try {
+      await dbPool.query(
+        'DELETE FROM picivic_heirs WHERE network = $1 AND uid = $2 AND id = $3',
+        [NETWORK, user.uid, id]
+      );
+    } catch (dbError) {
+      console.error('[CIVIC] heir delete failed:', dbShortError(dbError));
+      return res.status(503).json({ removed: false, error: 'The beneficiary could not be removed. Please try again.' });
+    }
+  }
+
+  civic.heirs.set(user.uid, list.filter(item => item.id !== id));
+  logActivity('heir_removed', user.uid, user.username, '');
+
+  return res.status(200).json({
+    removed: true,
+    heirs: civic.heirs.get(user.uid).map(publicHeir)
+  });
+});
+
+/*
+  The folder is served as the web app, so server-side files are never sent to a browser.
+*/
+const PRIVATE_FILE_PATTERN =
+  /^\/(server\.js|package(-lock)?\.json|dockerfile.*|.*\.md|node_modules(\/.*)?|test(\/.*)?|.*\.test\.js)$/i;
+
+app.use((req, res, next) => {
+  if (PRIVATE_FILE_PATTERN.test(req.path)) {
+    return res.status(404).json({ error: 'Not found.' });
+  }
+  return next();
 });
 
 app.use(express.static(__dirname));
@@ -2167,6 +2893,30 @@ async function dbInit() {
     await dbPool.query(
       'CREATE INDEX IF NOT EXISTS picivic_activity_idx ON picivic_activity (network, at DESC)'
     );
+    /* One row per contribution that has a pilot return: the primary key makes a second return impossible. */
+    await dbPool.query(
+      'CREATE TABLE IF NOT EXISTS picivic_refund_claims (' +
+      'network text NOT NULL, payment_id text NOT NULL, payout_id text NOT NULL, ' +
+      'at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (network, payment_id))'
+    );
+    /* One Pioneer = one vote per budget line (enforced by the primary key). */
+    await dbPool.query(
+      'CREATE TABLE IF NOT EXISTS picivic_votes (' +
+      'network text NOT NULL, ballot_id text NOT NULL, uid text NOT NULL, ' +
+      'choice text NOT NULL, at bigint NOT NULL, PRIMARY KEY (network, ballot_id, uid))'
+    );
+    /* One check-in per Pioneer, per project, per UTC day (enforced by the primary key). */
+    await dbPool.query(
+      'CREATE TABLE IF NOT EXISTS picivic_checkins (' +
+      'network text NOT NULL, project_id text NOT NULL, uid text NOT NULL, ' +
+      'day text NOT NULL, at bigint NOT NULL, PRIMARY KEY (network, project_id, uid, day))'
+    );
+    /* Heir records: personal fields are stored encrypted (see HEIR_ENCRYPTION_KEY). */
+    await dbPool.query(
+      'CREATE TABLE IF NOT EXISTS picivic_heirs (' +
+      'network text NOT NULL, uid text NOT NULL, id text NOT NULL, ' +
+      'data jsonb NOT NULL, at bigint NOT NULL, PRIMARY KEY (network, uid, id))'
+    );
 
     dbState.connected = true;
     dbState.error = null;
@@ -2193,8 +2943,11 @@ async function dbLoad() {
     const data = parseJsonb(row.data);
     if (!data || typeof data !== 'object') continue;
 
-    if (row.kind === 'payment') paymentRecords.set(row.id, data);
-    else if (row.kind === 'payout') {
+    if (row.kind === 'payment') {
+      /* A completion that was interrupted by the restart goes back to "approved" so it can be finished. */
+      if (data.status === 'completing') data.status = 'approved';
+      paymentRecords.set(row.id, data);
+    } else if (row.kind === 'payout') {
       if (data.status === 'sending' || data.status === 'queued') {
         data.status = 'needs_review';
         data.error =
@@ -2225,6 +2978,11 @@ async function dbLoad() {
       detail: row.detail || ''
     });
   }
+
+  /* FIX 2: rebuild every project's raised total and 100% lock from the saved payments. */
+  recomputeProjectTotals();
+
+  await civicLoad();
 
   console.log(
     `[DB] loaded ${paymentRecords.size} payments, ${payoutRecords.size} payouts, ` +
@@ -2287,6 +3045,76 @@ async function dbFlush() {
     console.error('[DB] save failed:', dbState.error);
   } finally {
     dbFlushing = false;
+  }
+}
+
+/*
+  Saves ONE record immediately (payments that just completed, payouts about to be sent)
+  instead of waiting for the timed save. Never throws: the timed save remains the fallback.
+*/
+async function dbSaveNow(kind, id, record) {
+  if (!dbPool || !dbState.connected || !dbState.loaded || !dbSaved[kind]) return false;
+
+  try {
+    const signature = JSON.stringify(record);
+
+    await dbPool.query(
+      'INSERT INTO picivic_records (network, kind, id, data, updated_at) ' +
+      'VALUES ($1, $2, $3, $4::jsonb, now()) ' +
+      'ON CONFLICT (network, kind, id) DO UPDATE ' +
+      'SET data = EXCLUDED.data, updated_at = now()',
+      [NETWORK, kind, String(id), signature]
+    );
+    dbSaved[kind].set(String(id), signature);
+    return true;
+  } catch (error) {
+    dbState.error = dbShortError(error);
+    console.error('[DB] immediate save failed:', dbState.error);
+    return false;
+  }
+}
+
+/*
+  Reserves the single allowed pilot return for a contribution.
+  - no database configured  -> the in-memory check in requestPayout is the only guard
+  - database not ready      -> NOT sent (the operator can retry once it is back)
+  - row already owned by another payout -> blocked as a duplicate
+*/
+async function claimPilotRefund(record) {
+  if (!DATABASE_URL) return { ok: true };
+
+  if (!dbPool || !dbState.connected || !dbState.loaded) {
+    return {
+      ok: false,
+      reason: 'The database is not ready, so the pilot return was not sent. Retry when storage is back.'
+    };
+  }
+
+  try {
+    await dbPool.query(
+      'INSERT INTO picivic_refund_claims (network, payment_id, payout_id) ' +
+      'VALUES ($1, $2, $3) ON CONFLICT (network, payment_id) DO NOTHING',
+      [NETWORK, String(record.relatedPaymentId), String(record.id)]
+    );
+
+    /* Read back who owns the row: only that payout may send the return. */
+    const owner = await dbPool.query(
+      'SELECT payout_id FROM picivic_refund_claims WHERE network = $1 AND payment_id = $2',
+      [NETWORK, String(record.relatedPaymentId)]
+    );
+
+    if (owner.rows[0] && owner.rows[0].payout_id === record.id) return { ok: true };
+
+    return {
+      ok: false,
+      duplicate: true,
+      reason: 'A pilot return for this contribution already exists. Duplicate blocked.'
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      reason: 'The pilot return could not be reserved in the database, so it was not sent.'
+    };
   }
 }
 
@@ -2362,6 +3190,11 @@ module.exports = {
   knownUsers,
   activityLog,
   requestPayout,
+  finishPayment,
+  recomputeProjectTotals,
+  verifiedTotals,
+  claimPilotRefund,
+  civic,
   startPersistence,
   dbFlush,
   dbState
