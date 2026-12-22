@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PiCivic Legacy | Citizen Inclusion to Finance &amp; Generational Wealth</title>
+  <title>Civic Legacy | Citizen Inclusion to Finance &amp; Generational Wealth</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
@@ -216,7 +216,7 @@
       <div class="brand">
         <div class="logo">π</div>
         <div>
-          <h1>PiCivic Legacy</h1>
+          <h1>Civic Legacy</h1>
           <p>Citizen Inclusion to Finance &amp; Generational Wealth</p>
         </div>
       </div>
@@ -281,7 +281,7 @@
       <div class="hero">
         <span class="eye">Stage 1 &bull; Sovereign &amp; Municipal Onboarding Registry</span>
         <h2>Registered Countries &amp; Public Infrastructure Pipelines</h2>
-        <p>View participating governments registered on PiCivic Legacy, inspect the public projects they have published, or submit a new infrastructure project together with its <strong>sponsored Daily Broadcast Ad</strong>. A registered project goes straight to the Budget Ballot in Tab 2. Registry entries are pending independent verification.</p>
+        <p>View participating governments registered on Civic Legacy, inspect the public projects they have published, or submit a new infrastructure project together with its <strong>sponsored Daily Broadcast Ad</strong>. A registered project goes straight to the Budget Ballot in Tab 2. Registry entries are pending independent verification.</p>
       </div>
 
       <div id="countriesGrid" class="grid"></div>
@@ -448,7 +448,7 @@
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div>
             <span class="eye" style="color:var(--blue);">Outgoing Wallet &bull; App-to-User</span>
-            <h3 style="font-size:16px;">Pi sent to you by PiCivic Legacy</h3>
+            <h3 style="font-size:16px;">Pi sent to you by Civic Legacy</h3>
             <p style="font-size:12px;color:#cbd5e1;">Bonuses and pilot-phase returns sent from the app wallet to your Pi wallet appear here with their blockchain TxID.</p>
           </div>
           <button class="btn-sec" data-action="refreshPayouts">Refresh</button>
@@ -489,7 +489,7 @@
           </div>
           <div class="field">
             <label for="adminMemo">Memo the Pioneer will see</label>
-            <input id="adminMemo" maxlength="100" placeholder="e.g., PiCivic Legacy daily bonus" />
+            <input id="adminMemo" maxlength="100" placeholder="e.g., Civic Legacy daily bonus" />
           </div>
         </div>
         <div><button id="adminPayBtn" class="btn-gold" data-action="adminPay">Send Pi now</button></div>
@@ -618,14 +618,14 @@
     <section id="t7" class="panel" role="tabpanel">
       <div class="hero" id="t7Hero">
         <span class="eye">Concept Note, Fiscal Architecture &amp; Legal Transparency</span>
-        <h2>PiCivic Legacy Whitepaper &amp; Governance Charter</h2>
-        <p>Understand the intended economic model, anti-monopoly rules, Mainnet vs Demo behavior and the limits that apply to every Pioneer on PiCivic Legacy.</p>
+        <h2>Civic Legacy Whitepaper &amp; Governance Charter</h2>
+        <p>Understand the intended economic model, anti-monopoly rules, Mainnet vs Demo behavior and the limits that apply to every Pioneer on Civic Legacy.</p>
       </div>
 
       <div class="wp-article" id="wpArticle">
         <h3>1. Concept Note &amp; Vision</h3>
         <p>
-          Many developing economies rely on foreign borrowing to build essential public infrastructure. <strong>PiCivic Legacy &mdash; Citizen Inclusion to Finance &amp; Generational Wealth</strong> explores a different model: suitable, revenue-generating public projects are published transparently, and citizens can take part in funding them with Pi. The intended outcome is less reliance on high-interest foreign borrowing for such projects and wider citizen participation. This is the project's <em>intended economic model</em>, not a legal guarantee.
+          Many developing economies rely on foreign borrowing to build essential public infrastructure. <strong>Civic Legacy &mdash; Citizen Inclusion to Finance &amp; Generational Wealth</strong> explores a different model: suitable, revenue-generating public projects are published transparently, and citizens can take part in funding them with Pi. The intended outcome is less reliance on high-interest foreign borrowing for such projects and wider citizen participation. This is the project's <em>intended economic model</em>, not a legal guarantee.
         </p>
         <ul>
           <li><strong>Project lifecycle:</strong> (1) a ministry registers a project together with its daily broadcast ad; (2) Pioneers vote whether it belongs to Citizen Pi Funding or the State Tax Budget; (3) approved projects open for capped citizen funding while their ad runs; (4) at 100% funded the project leaves the open pool, its ad stops, and it moves into investors' portfolios where estimated yield accrues.</li>
@@ -756,7 +756,7 @@
   </div>
 
   <footer>
-    <p>&copy; 2026 <strong>PiCivic Legacy</strong> &mdash; Citizen Inclusion to Finance &amp; Generational Wealth. Powered by Pi Network.</p>
+    <p>&copy; 2026 <strong>Civic Legacy</strong> &mdash; Citizen Inclusion to Finance &amp; Generational Wealth. Powered by Pi Network.</p>
     <p style="margin-top:6px;">
       <a href="privacy.html">Privacy Policy &amp; Terms of Service</a> &nbsp;&bull;&nbsp;
       <span>Founder: Ismaël Dusengimana (@duseismael)</span>
@@ -768,7 +768,7 @@
 "use strict";
 
 /* =====================================================================
-   PiCivic Legacy — Citizen Inclusion to Finance & Generational Wealth
+   Civic Legacy — Citizen Inclusion to Finance & Generational Wealth
    Environments: MAINNET (real Pi) and DEMO (simulated).
    The SAME file also runs the separate TESTNET test application: it is chosen ONLY by the
    page host (TESTNET_HOSTS below), uses Pi.init sandbox:true and its own backend. The former
@@ -791,7 +791,7 @@
 
 /* Official production hosts. Keep the FULL hostnames; a shortened host (for example "onrender.com")
    points to a different site and breaks sign-in and payments. */
-const HOST_DEV_PORTAL = "apppiciviclegacy0989.pinet.com";            // Pi Developer Portal Mainnet app
+const HOST_DEV_PORTAL = "appciviclegacy0989.pinet.com";            // Pi Developer Portal Mainnet app
 const HOST_APP_STUDIO = "apppiciviclegacy0618.pinet.com";            // Pi App Studio converted app
 const HOST_GITHUB = "dusengimana.github.io";                         // GitHub Pages frontend
 const HOST_RENDER = "dusengimana-github-io.onrender.com";            // Render backend + web host
@@ -810,11 +810,12 @@ const NET_UPPER = IS_TESTNET_APP ? "TESTNET" : "MAINNET";
 const PI_UNIT = IS_TESTNET_APP ? "Test-Pi" : "Pi";   // what the Pioneer sees in Pi Wallet on this network
 const PAYMENT_BACKEND_URL = IS_TESTNET_APP ? TESTNET_BACKEND_URL : MAINNET_BACKEND_URL;
 const MAINNET_APP_URL = "https://apppiciviclegacy0618.pinet.com";
-const MAINNET_DEVPORTAL_URL = "https://apppiciviclegacy0989.pinet.com";
+const MAINNET_DEVPORTAL_URL = "https://appciviclegacy0989.pinet.com";
 const MAINNET_FRONTEND_URL = "https://dusengimana.github.io/";
 const PI_SDK_URL = "https://sdk.minepi.com/pi-sdk.js";
 
 const MAINNET_HOSTS = [
+  "appciviclegacy0989.pinet.com",
   "apppiciviclegacy0989.pinet.com",
   "apppiciviclegacy0618.pinet.com",
   "dusengimana.github.io",
@@ -1187,12 +1188,12 @@ function openDoc(i) {
   ["t7Hero", "wpArticle", "docsLibrary"].forEach(id => { $(id).style.display = "none"; });
   const meta = [d.author, d.date].filter(Boolean).map(escHtml).join(" • ");
   $("docPaper").innerHTML =
-    `<div class="doc-brand">PiCivic Legacy • ${escHtml(d.category || "Document")}</div>
+    `<div class="doc-brand">Civic Legacy • ${escHtml(d.category || "Document")}</div>
      <h1>${escHtml(d.title)}</h1>
      ${d.subtitle ? `<div class="doc-sub">${escHtml(d.subtitle)}</div>` : ""}
      ${meta ? `<div class="doc-meta">${meta}</div>` : ""}
      <div class="doc-body">${renderDocText(d.text)}</div>
-     <div class="doc-foot">PiCivic Legacy • Citizen Inclusion to Finance &amp; Generational Wealth • Founder: Ismaël Dusengimana (@duseismael)</div>`;
+     <div class="doc-foot">Civic Legacy • Citizen Inclusion to Finance &amp; Generational Wealth • Founder: Ismaël Dusengimana (@duseismael)</div>`;
   $("docNavTop").innerHTML = docNavHtml(i);
   $("docNavBot").innerHTML = docNavHtml(i);
   $("docReader").style.display = "flex";
@@ -1251,7 +1252,7 @@ function detectEnvironment() {
     document.body.innerHTML = `
       <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#080512;color:#fff;font-family:Arial,sans-serif;text-align:center;">
         <div>
-          <h1>PiCivic Legacy</h1>
+          <h1>Civic Legacy</h1>
           <h2 style="margin:10px 0;">Testnet Disabled</h2>
           <p>This application is no longer available on Testnet.</p>
           <p style="margin-top:8px;">Please use the official Mainnet application:</p>
@@ -1597,7 +1598,7 @@ async function adminSendPayout() {
       '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-bottom:10px;">' +
       '<span style="color:#a78bfa;">Recipient</span><strong>' + escHtml(who) + "</strong>" +
       '<span style="color:#a78bfa;">Amount</span><strong>' + escHtml(fmtPi(amount)) + " " + PI_UNIT + "</strong>" +
-      '<span style="color:#a78bfa;">Memo</span><span>' + escHtml(memo || "PiCivic Legacy bonus") + "</span>" +
+      '<span style="color:#a78bfa;">Memo</span><span>' + escHtml(memo || "Civic Legacy bonus") + "</span>" +
       '<span style="color:#a78bfa;">Network</span><span>' + (IS_TESTNET_APP ? "Pi Testnet (test-Pi)" : "Pi Mainnet (live)") + "</span></div>" +
       (IS_TESTNET_APP
         ? "<div>This payment is sent from the application wallet on Pi Testnet. Test-Pi has no real value.</div>"
@@ -2166,7 +2167,7 @@ function releasePending() {
 function withdrawYieldToWallet() {
   if (portfolio.withdrawableYield <= 0) { notify("No available balance to withdraw right now.", "t-err"); return; }
   if (effectiveEnv() !== "DEMO") {
-    notify("Real Pi payouts are sent by the operator from the app wallet (App-to-User). Your balance has not been changed here; watch “Pi sent to you by PiCivic Legacy” for payouts.", "t-err");
+    notify("Real Pi payouts are sent by the operator from the app wallet (App-to-User). Your balance has not been changed here; watch “Pi sent to you by Civic Legacy” for payouts.", "t-err");
     return;
   }
   const amt = portfolio.withdrawableYield.toFixed(3);
@@ -2710,7 +2711,7 @@ async function confirmStake() {
     await wakeBackend();
     if (btn) btn.textContent = "Opening Pi Wallet…";
     await window.Pi.createPayment(
-      { amount, memo: "PiCivic Legacy: " + asset.title, metadata: { projectId: asset.id, country: asset.country, v: 2 } },
+      { amount, memo: "Civic Legacy: " + asset.title, metadata: { projectId: asset.id, country: asset.country, v: 2 } },
       {
         onReadyForServerApproval: async (paymentId) => {
           try {
@@ -2780,7 +2781,7 @@ async function completePayment(paymentId, txid, asset, amount) {
     openTab("t5");
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (p.pilot === true) {
-      notify(`Confirmed ${fmtPi(amount)} Pi on ${NET_NAME} (pilot phase). The system is now sending the same amount back to your Pi wallet; watch “Pi sent to you by PiCivic Legacy” below.`, "t-ok");
+      notify(`Confirmed ${fmtPi(amount)} Pi on ${NET_NAME} (pilot phase). The system is now sending the same amount back to your Pi wallet; watch “Pi sent to you by Civic Legacy” below.`, "t-ok");
       setTimeout(refreshMyPayouts, 6000); setTimeout(refreshMyPayouts, 20000); setTimeout(refreshMyPayouts, 60000);
     } else notify(funded
       ? `Confirmed ${fmtPi(amount)} Pi on ${NET_NAME}. "${asset.title}" is now 100% funded: it left the open pool, its ad was removed, and it moved into your operational portfolio.`
