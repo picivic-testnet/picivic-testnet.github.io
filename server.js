@@ -24,6 +24,7 @@ const NETWORK =
 const BASE_ALLOWED_ORIGINS = NETWORK === 'testnet'
   ? ['https://picivic-testnet.github.io']
   : [
+      'https://appciviclegacy0989.pinet.com',
       'https://apppiciviclegacy0989.pinet.com',
       'https://apppiciviclegacy0618.pinet.com',
       'https://dusengimana.github.io',
@@ -935,7 +936,7 @@ function respondPaymentError(res, error, action) {
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'online',
-    service: 'PiCivic Legacy Pi Payment API',
+    service: 'Civic Legacy Pi Payment API',
     financialOperationsEnabled:
       Boolean(PI_API_KEY),
     paymentApiKeyConfigured:
@@ -1760,7 +1761,7 @@ function requestPayout(options) {
     uid,
     username: options.username || null,
     amount,
-    memo: String(options.memo || 'PiCivic Legacy payout').slice(0, 100),
+    memo: String(options.memo || 'Civic Legacy payout').slice(0, 100),
     relatedPaymentId: options.relatedPaymentId || null,
     requestedBy: options.requestedBy || 'system',
     status: 'queued',
@@ -1790,7 +1791,7 @@ function queuePilotRefund(paymentRecord) {
       username: known && known.username,
       amount: paymentRecord.amount,
       kind: 'pilot-refund',
-      memo: `PiCivic Legacy pilot-phase return (${paymentRecord.projectId})`,
+      memo: `Civic Legacy pilot-phase return (${paymentRecord.projectId})`,
       relatedPaymentId: paymentRecord.identifier,
       requestedBy: 'system'
     });
@@ -1996,7 +1997,7 @@ app.post('/api/admin/payout', async (req, res) => {
       username: known && known.username,
       amount: req.body && req.body.amount,
       kind: 'bonus',
-      memo: memo || 'PiCivic Legacy bonus',
+      memo: memo || 'Civic Legacy bonus',
       requestedBy: admin.username
     });
 
@@ -2078,7 +2079,7 @@ app.get('*', (req, res) => {
     error => {
       if (error && !res.headersSent) {
         res.status(404).json({
-          error: 'Not found. This server only provides the PiCivic Legacy API.'
+          error: 'Not found. This server only provides the Civic Legacy API.'
         });
       }
     }
@@ -2323,7 +2324,7 @@ if (require.main === module) {
       '0.0.0.0',
       () => {
         console.log(
-          `PiCivic Legacy Server listening on port ${PORT} ` +
+          `Civic Legacy Server listening on port ${PORT} ` +
           `(network: ${NETWORK}; Pi API: ${PI_API_BASE}; ` +
           `storage: ${dbState.loaded ? 'postgres' : 'in-memory'})`
         );
