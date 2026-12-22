@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PiCivic Legacy — DOCUMENTS LIBRARY  (documents.js)
+   Civic Legacy — DOCUMENTS LIBRARY  (documents.js)
    --------------------------------------------------------------------------
    Documents written here appear automatically in:
    Tab 7 "Whitepaper & Rules"  ->  "Project Documents Library".
@@ -30,41 +30,41 @@ window.PICIVIC_DOCS = [
   {
     id: "executive-dossier",
     category: "Executive Dossier & Economic Whitepaper",
-    title: "PiCivic Legacy — Citizen Inclusion to Finance",
+    title: "Civic Legacy — Citizen Inclusion to Finance",
     subtitle: "Transforming Pi Coin from Transactional Currency into Sovereign, Income-Generating Civic Equity",
     author: "Ismaël Dusengimana (@duseismael)",
     date: "Pi Next Hackathon 2026",
     summary: "Vision, problem statement, economic thesis, how the platform strengthens Pi utility, the 6-stage civic lifecycle, stakeholder impact and the honest build status.",
     text: String.raw`
 | Founder & Architect | Ismaël Dusengimana (Pi Pioneer: @duseismael) |
-| Live Production URL | https://apppiciviclegacy0989.pinet.com (Developer Portal Mainnet app) • https://apppiciviclegacy0618.pinet.com (App Studio app) |
-| Testnet application | https://apppicivicherita1588.pinet.com (Pi Browser) • https://picivic-testnet.github.io (test-Pi, no real value) |
+| Live Production URL | https://appciviclegacy0989.pinet.com (Developer Portal Mainnet app) • https://apppiciviclegacy0618.pinet.com (App Studio app) |
+| Testnet application | https://appciviclegacy1588.pinet.com (Pi Browser) • https://picivic-testnet.github.io (test-Pi, no real value) |
 | Mainnet listing status | Under review by the Pi team (stage 3 of 4 in the Developer Portal) |
 | Backends | https://dusengimana-github-io.onrender.com (Mainnet) • https://picivic-testnet-backend.onrender.com (Testnet) — Node.js / Express on Render |
 | Target Ecosystem | Pi Network Mainnet & PiNet Web Ecosystem |
 | Submission Milestone | Midpoint & Final Award Evaluation (Dec 2026 – Jan 2027) |
 
-# 1. Executive Vision: Why PiCivic Legacy Exists
+# 1. Executive Vision: Why Civic Legacy Exists
 
 Across developing economies and emerging municipalities worldwide, a silent economic trap holds back millions of hardworking families. When governments need to build vital public infrastructure—such as hydropower dams, clean water networks, mineral refining plants, agro-processing hubs, or cross-border railways—they routinely turn to high-interest foreign loans and external aid. While roads and power plants are built, the crushing burden of repaying that external debt falls directly onto ordinary citizens through decades of rising taxes, inflation, and lost economic sovereignty.
 
-At the same time, tens of millions of Pioneers on Pi Network hold digital currency with few productive uses beyond spending. PiCivic Legacy (Citizen Inclusion to Finance) bridges these two realities with an intended economic model: instead of spending Pi once on consumable goods or land speculation, Pioneers contribute Pi to revenue-generating public infrastructure projects that are designed to produce recurring income from real project revenue and that can be passed on to registered heirs as a family Legacy. Yields are projections, not promises.
+At the same time, tens of millions of Pioneers on Pi Network hold digital currency with few productive uses beyond spending. Civic Legacy (Citizen Inclusion to Finance) bridges these two realities with an intended economic model: instead of spending Pi once on consumable goods or land speculation, Pioneers contribute Pi to revenue-generating public infrastructure projects that are designed to produce recurring income from real project revenue and that can be passed on to registered heirs as a family Legacy. Yields are projections, not promises.
 
 > **Core Economic Thesis: Turning Pi Coin into Productive Capital**
-> When a Pioneer spends Pi on a one-time purchase, the asset is consumed and the Pi leaves their wallet. When a Pioneer stakes Pi through PiCivic Legacy into a solar mini-grid, mineral processing facility, or railway corridor, their Pi becomes productive civic capital. The intended model is that the infrastructure generates real-world revenue—electricity tariffs, freight fees, processing fees—and that a share of the net revenue is paid to contributors as recurring income, which could help households with education, healthcare and daily living. Principal is permanently committed to the project (it is not withdrawable), and returns are not guaranteed: they depend on real revenue, a legal structure reviewed per country, and a funded payout process (the App-to-User payout module is implemented and is being tested on the Testnet application).
+> When a Pioneer spends Pi on a one-time purchase, the asset is consumed and the Pi leaves their wallet. When a Pioneer stakes Pi through Civic Legacy into a solar mini-grid, mineral processing facility, or railway corridor, their Pi becomes productive civic capital. The intended model is that the infrastructure generates real-world revenue—electricity tariffs, freight fees, processing fees—and that a share of the net revenue is paid to contributors as recurring income, which could help households with education, healthcare and daily living. Principal is permanently committed to the project (it is not withdrawable), and returns are not guaranteed: they depend on real revenue, a legal structure reviewed per country, and a funded payout process (the App-to-User payout module is implemented and is being tested on the Testnet application).
 
-# 2. How PiCivic Legacy Strengthens Pi Network Utility & Pi Coin Value
+# 2. How Civic Legacy Strengthens Pi Network Utility & Pi Coin Value
 
-For Pi Network to achieve enduring global adoption and intrinsic value stability, Pi Coin must serve as the settlement rail for high-trust, high-retention, real-world economic production. PiCivic Legacy is engineered specifically to elevate Pi Network across four foundational dimensions:
+For Pi Network to achieve enduring global adoption and intrinsic value stability, Pi Coin must serve as the settlement rail for high-trust, high-retention, real-world economic production. Civic Legacy is engineered specifically to elevate Pi Network across four foundational dimensions:
 
-- **Deep, Long-Term Utility Sink for Pi Coin:** Rather than speculative trading, PiCivic Legacy locks Pi into tangible, wealth-creating public infrastructure projects. Every project pooled on the platform creates sustained demand for Pi among citizens, municipalities, and regional cooperatives.
+- **Deep, Long-Term Utility Sink for Pi Coin:** Rather than speculative trading, Civic Legacy locks Pi into tangible, wealth-creating public infrastructure projects. Every project pooled on the platform creates sustained demand for Pi among citizens, municipalities, and regional cooperatives.
 - **Intrinsic Value Appreciation Through Real Cash-Flow Backing:** By linking Pi micro-investments to revenue-generating physical assets (energy, transport, agro-industry, clean water), Pi Coin functions as an engine of real economic output. As infrastructure generates monthly revenue, Pi circulates continuously between citizens, local project operators, and household wallets.
 - **Unmatched Daily Active Engagement & Viral PiNet Growth:** Through our Citizen-Powered Daily Ad Check-In Engine, active project investors return to the app every single day to broadcast official project campaigns across social media and PiNet links, driving organic user acquisition and daily retention across Pi's 60+ million user base.
 - **One Pioneer, One Vote & Fair Cap Enforcement:** Votes and caps are bound to the Pi user ID (uid) confirmed by the Pi Platform. Pi authentication alone does not prove legal KYC status, and a person with several Pi accounts could try to bypass caps (a "Sybil" risk). Mitigations planned: server-side votes bound to uid, rate limits, anomaly monitoring and, where available, Pi KYC signals.
 
 # 3. End-to-End System Architecture: The 6-Stage Civic Lifecycle
 
-Every module demonstrated in our live application (https://apppiciviclegacy0989.pinet.com) follows a transparent lifecycle designed to reduce hidden budgets and corruption risk and to widen inclusion. The lifecycle is a design; what is already live and what is still simulated is stated in Section 5 and in the Project Blueprint document.
+Every module demonstrated in our live application (https://appciviclegacy0989.pinet.com) follows a transparent lifecycle designed to reduce hidden budgets and corruption risk and to widen inclusion. The lifecycle is a design; what is already live and what is still simulated is stated in Section 5 and in the Project Blueprint document.
 
 ## Stage 1: Annual Public Budget Transparency & Citizen Ballot (Tab 1 — Budget Vote)
 
@@ -105,30 +105,30 @@ Pioneers monitor their available Pi balance, staked civic equity, daily ad bonus
 
 ---
 
-**Submitted with Integrity & Commitment to the Pi Ecosystem:** Ismaël Dusengimana — Founder & Lead Architect, PiCivic Legacy (Pi Username: @duseismael)
+**Submitted with Integrity & Commitment to the Pi Ecosystem:** Ismaël Dusengimana — Founder & Lead Architect, Civic Legacy (Pi Username: @duseismael)
 `
   },
 
   {
     id: "system-blueprint",
     category: "Project Blueprint & System Architecture",
-    title: "PiCivic Legacy: Citizen Inclusion to Finance & Generational Wealth",
+    title: "Civic Legacy: Citizen Inclusion to Finance & Generational Wealth",
     subtitle: "Complete Humanized Project Blueprint & System Architecture (Pi Next Hackathon 2026)",
     author: "Ismaël Dusengimana (@duseismael)",
     date: "Pi Next Hackathon 2026",
     summary: "Executive summary and core vision, multi-country budget transparency, the capped civic asset marketplace, the daily ad check-in engine, the Legacy vault and the wallet manager.",
     text: String.raw`
-**Live Production Prototype:** https://apppiciviclegacy0989.pinet.com
+**Live Production Prototype:** https://appciviclegacy0989.pinet.com
 
 # 1. Executive Summary & Core Vision
 
-PiCivic Legacy is a civic co-investment and participatory-budgeting application built for Pi Network. Across developing and emerging economies, governments frequently rely on high-interest foreign loans and external aid to fund essential infrastructure—leaving citizens to repay through taxes without owning a share of the resulting assets. PiCivic Legacy explores a different model in which citizens can take part in funding suitable, revenue-generating public projects and, in time, share in their revenue and pass that participation to heirs. This is an intended model, not a legal guarantee, and it complements rather than replaces public finance.
+Civic Legacy is a civic co-investment and participatory-budgeting application built for Pi Network. Across developing and emerging economies, governments frequently rely on high-interest foreign loans and external aid to fund essential infrastructure—leaving citizens to repay through taxes without owning a share of the resulting assets. Civic Legacy explores a different model in which citizens can take part in funding suitable, revenue-generating public projects and, in time, share in their revenue and pass that participation to heirs. This is an intended model, not a legal guarantee, and it complements rather than replaces public finance.
 
 The platform uses Pi Authentication and Pi Payments, with every payment re-verified by our server against the Pi Platform, to support one-Pioneer-one-vote governance and enforce anti-monopoly investment caps. The app has two wallet directions: incoming (Pioneer to app wallet) and outgoing (app wallet to Pioneer, Pi App-to-User). Outgoing payouts are implemented in code with limits and an audit trail, but revenue-based monthly dividends are PLANNED: they need a funded app wallet and a real project revenue source. This project is built for the Pi Next Hackathon 2026 and is not endorsed by Pi Network or any government unless documented evidence is published.
 
 # 2. Multi-Country Onboarding & Full Budget Transparency (Tab 1: Budget Vote)
 
-Any participating nation or municipality (demonstrated across Rwanda, Tanzania, and Kenya) publishes its complete annual infrastructure and public expenditure pipeline openly on PiCivic Legacy—preventing hidden deals or diverted public funds.
+Any participating nation or municipality (demonstrated across Rwanda, Tanzania, and Kenya) publishes its complete annual infrastructure and public expenditure pipeline openly on Civic Legacy—preventing hidden deals or diverted public funds.
 
 - **Citizen Ballot Classification:** Pioneers review every proposed budget item and cast one vote per budget line assigning it to one of two tracks (votes are currently stored in the user's browser; server-side votes are planned):
 - **Track A — Citizen Pi Micro-Investment (Revenue-Generating Infrastructure):** Commercial public assets such as hydropower dams, solar mini-grids, mineral refining plants, agro-processing hubs, and railways are approved by citizen vote to become Digital Civic Assets.
@@ -153,7 +153,7 @@ While an approved project is actively raising capital (below 100% funded), the s
 
 # 5. Household Legacy Vault & Priority Citizen Recruitment (Tab 4: Legacy & Jobs)
 
-PiCivic Legacy links infrastructure ownership directly to household prosperity and job creation.
+Civic Legacy links infrastructure ownership directly to household prosperity and job creation.
 
 - **Generational Household Legacy Vault:** Pioneers register their spouse, children, or next of kin along with their professional qualifications. Heir shares total at most 100% and the owner keeps the rest. These records are informational; legal effect depends on national succession law and may need a will or notary. Because heirs may include minors, heir data is kept minimal, is never shown publicly, and full national ID numbers are not collected.
 - **Priority Citizen Employment & Beneficiary Substitution:** Investors and registered heirs are shortlisted first for project roles that match their declared skills (employment is not guaranteed; qualification evidence is checked by the implementing agency). If an investor lacks the required technical qualification for a specific role, they can assign the priority job offer directly to a qualified registered beneficiary on the Official Recruitment Notice Board.
@@ -169,7 +169,7 @@ Integrated directly with Pi Browser via Connect Pi Wallet and secure Logout cont
   {
     id: "project-blueprint",
     category: "Project Blueprint & Research Foundation",
-    title: "PiCivic Legacy — Project Blueprint & Research Foundation",
+    title: "Civic Legacy — Project Blueprint & Research Foundation",
     subtitle: "Problem statement, mission and vision, baseline and targets, hypotheses, risks, honest build status and roadmap",
     author: "Ismaël Dusengimana (@duseismael)",
     date: "19 December 2026 • Version 1.0 • Pi Next Hackathon 2026",
@@ -223,7 +223,7 @@ Baselines are 0 for platform metrics (new product). Targets are proposals for a 
 | Public investment | Mazzucato (2013): citizens bear risk but rarely share upside | Citizen share of project revenue | Revenue-sharing needs a legal vehicle |
 | Inequality | Piketty (2014): returns on capital can concentrate wealth | Small tickets and anti-monopoly caps | Caps can be bypassed by multiple identities |
 | Civic crowdfunding | Davies (2014) on crowdfunding public goods | Open pool with a hard stop at 100% | Favours well-organised neighbourhoods; legal classification issues |
-| Mobile retail bonds | Kenya M-Akiba (2017) | Shows mobile micro-investment in public debt is feasible | A regulated State instrument; PiCivic Legacy is not one and must not be presented as one |
+| Mobile retail bonds | Kenya M-Akiba (2017) | Shows mobile micro-investment in public debt is feasible | A regulated State instrument; Civic Legacy is not one and must not be presented as one |
 | Blockchain and public goods | Tamper-evident ledgers (Nakamoto, 2008) | On-chain settlement and public roster | Immutable records do not make off-chain data truthful |
 | Debt sustainability | IMF / World Bank frameworks | A complementary, debt-free channel | Small relative to national needs |
 
