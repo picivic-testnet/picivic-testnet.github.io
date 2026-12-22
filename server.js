@@ -1954,7 +1954,7 @@ app.post('/api/admin/status', async (req, res) => {
     members: buildMembers(),
     payouts: recent,
     database: databaseStatus(),
-    activity: activityLog.slice(0, 60)
+    activity: activityLog.slice(0, 300)
   });
 });
 
