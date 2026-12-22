@@ -549,17 +549,16 @@
         <div class="stmt-bar">
           <div class="field"><label for="stmtFrom">From</label><input id="stmtFrom" type="date" /></div>
           <div class="field"><label for="stmtTo">To</label><input id="stmtTo" type="date" /></div>
-          <div class="field"><label for="stmtName">Account owner's full name (you)</label><input id="stmtName" maxlength="80" placeholder="e.g., Ismaël Dusengimana" autocomplete="off" /></div>
-          <div class="field"><label for="stmtRole">Statement for</label>
-            <select id="stmtRole"><option value="Owner">Owner (my own account)</option><option value="Heir">One of my registered heirs</option></select></div>
-          <div class="field" id="stmtHeirField" style="display:none;"><label for="stmtHeir">Heir</label><select id="stmtHeir"></select></div>
         </div>
-        <div class="quick-row">
-          <button type="button" class="btn-sec" data-action="stmtRange" data-days="7">Last 7 days</button>
-          <button type="button" class="btn-sec" data-action="stmtRange" data-days="30">Last 30 days</button>
-          <button type="button" class="btn-sec" data-action="stmtRange" data-days="month">This month</button>
-          <button type="button" class="btn-sec" data-action="stmtRange" data-days="year">This year</button>
+        <div class="field">
+          <label>Statement for</label>
+          <input type="hidden" id="stmtRole" value="Owner" />
+          <div class="cb-chips">
+            <button type="button" id="stmtRoleOwner" class="chip active" data-action="stmtRole" data-role="Owner">Owner (my own account)</button>
+            <button type="button" id="stmtRoleHeir" class="chip" data-action="stmtRole" data-role="Heir">Heir (one of my registered heirs)</button>
+          </div>
         </div>
+        <div class="field" id="stmtHeirField" style="display:none;"><label for="stmtHeir">Choose the heir</label><select id="stmtHeir"></select></div>
         <div><button class="btn-gold" data-action="stmtPreview">Preview statement</button></div>
         <div id="stmtHint" class="hint" aria-live="polite"></div>
       </div>
@@ -2887,14 +2886,8 @@ let stmtDoc = "", stmtFile = "statement.html";
 
 function stmtDateStr(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function stmtPrefill() {
-  const f = $("stmtFrom"), t = $("stmtTo");
-  if (f && !f.value) { const d = new Date(Date.now() - 30 * DAY_MS); f.value = stmtDateStr(d); }
-  if (t && !t.value) t.value = stmtDateStr(new Date());
   const u = ud();
-  if (u && u.stmt) {
-    if ($("stmtName") && !$("stmtName").value) $("stmtName").value = u.stmt.name || "";
-    if ($("stmtRole") && u.stmt.role) $("stmtRole").value = u.stmt.role;
-  }
+  if (u && u.stmt && $("stmtRole")) { stmtSetRole(u.stmt.role === "Heir" ? "Heir" : "Owner"); return; }
   stmtRefreshHeirs();
 }
 /* Heir statements: the Pioneer chooses one of the heirs registered in Tab 6 (no typing of names). */
@@ -2910,12 +2903,12 @@ function stmtRefreshHeirs() {
   if (keep && heirs.some(h => h.id === keep)) sel.value = keep;
   wrap.style.display = role.value === "Heir" ? "" : "none";
 }
-function stmtSetRange(arg) {
-  const now = new Date(); let from;
-  if (arg === "month") from = new Date(now.getFullYear(), now.getMonth(), 1);
-  else if (arg === "year") from = new Date(now.getFullYear(), 0, 1);
-  else from = new Date(Date.now() - Number(arg) * DAY_MS);
-  $("stmtFrom").value = stmtDateStr(from); $("stmtTo").value = stmtDateStr(now);
+function stmtSetRole(role) {
+  const r = role === "Heir" ? "Heir" : "Owner";
+  if ($("stmtRole")) $("stmtRole").value = r;
+  if ($("stmtRoleOwner")) $("stmtRoleOwner").classList.toggle("active", r === "Owner");
+  if ($("stmtRoleHeir")) $("stmtRoleHeir").classList.toggle("active", r === "Heir");
+  stmtRefreshHeirs();
 }
 function stmtCollect(fromTs, toTs) {
   const rows = []; let undated = 0;
@@ -2998,10 +2991,9 @@ function stmtBuildHtml(o) {
     <div class="idbox">
       <h3>Account holder</h3>
       <table>
-        <tr><td>Name</td><td>${e(H ? H.name : (o.name || "—"))}</td></tr>
-        <tr><td>${H ? "Owner's name" : "Username"}</td><td>${e(H ? o.ownerName : (o.username ? "@" + o.username : "—"))}</td></tr>
-        <tr><td>${H ? "Owner's username" : "User ID (uid)"}</td><td>${e(H ? (o.username ? "@" + o.username : "—") : (o.uid || "—"))}</td></tr>
-        ${H ? `<tr><td>Owner's uid</td><td>${e(o.uid || "—")}</td></tr>` : ""}
+        <tr><td>Name</td><td>${e(H ? H.name : (o.username ? "@" + o.username : "—"))}</td></tr>
+        <tr><td>${H ? "Owner's account" : "Username"}</td><td>${e(o.username ? "@" + o.username : "—")}</td></tr>
+        <tr><td>${H ? "Owner's uid" : "User ID (uid)"}</td><td>${e(o.uid || "—")}</td></tr>
         <tr><td>Country</td><td>${e(o.country)}</td></tr>
         <tr><td>Statement for</td><td>${e(roleLabel)}</td></tr>
         <tr><td>Network</td><td>${e(net)}</td></tr>
@@ -3031,11 +3023,11 @@ function stmtPreview() {
   const hint = $("stmtHint"); const say = (m, c) => { if (hint) { hint.className = "hint " + (c || "bad"); hint.textContent = m; } };
   if (!verifiedUser) { say("Connect your Pi Wallet first to see your statement."); notify("Connect your Pi Wallet first.", "t-err"); return; }
   const f = $("stmtFrom").value, t = $("stmtTo").value;
-  if (!f || !t) { say("Choose both dates."); return; }
+  if (!f || !t) { say("Choose the “From” and “To” dates in the calendar first."); return; }
   const fromTs = new Date(f + "T00:00:00").getTime(), toTs = new Date(t + "T23:59:59.999").getTime();
   if (!isFinite(fromTs) || !isFinite(toTs) || fromTs > toTs) { say("The “From” date must be before or equal to the “To” date."); return; }
   const role = $("stmtRole").value === "Heir" ? "Heir" : "Owner";
-  const name = $("stmtName").value.trim();
+  const name = "";   // Pi does not give real names: the statement shows the Pi username
   const u = ud();
   let heir = null;
   if (role === "Heir") {
@@ -3049,7 +3041,7 @@ function stmtPreview() {
   const printedAt = Date.now();
   const stmtId = "CL-" + stmtDateStr(new Date(printedAt)).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
   stmtDoc = stmtBuildHtml({
-    rows: c.rows, undated: c.undated, fromTs, toTs, printedAt, stmtId, role, name, heir, ownerName: name || ("@" + verifiedUser.username),
+    rows: c.rows, undated: c.undated, fromTs, toTs, printedAt, stmtId, role, name, heir, ownerName: "@" + verifiedUser.username,
     username: verifiedUser.username, uid: verifiedUser.demo ? "demo" : verifiedUser.uid, country: homeCountry || activeCountry || "—"
   });
   stmtFile = "Civic-Legacy-Statement-" + String(verifiedUser.username || "pioneer").replace(/[^A-Za-z0-9_-]/g, "") + "-" + f + "_to_" + t + ".html";
@@ -3109,7 +3101,7 @@ const ACTIONS = {
   refreshPayouts: () => { refreshMyPayouts(); refreshAdmin(); },
   enablePayouts: () => enablePayouts(),
   stmtPreview: () => stmtPreview(),
-  stmtRange: (el) => stmtSetRange(el.dataset.days),
+  stmtRole: (el) => stmtSetRole(el.dataset.role),
   actMore: () => { actLimit += 15; renderAdminActivity(); },
   actReset: () => { $("actFrom").value = ""; $("actTo").value = ""; $("actEvent").value = ""; actLimit = 10; renderAdminActivity(); },
   stmtClose: () => stmtClose(),
@@ -3156,7 +3148,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     $("payModal").addEventListener("click", (e) => { if (e.target === $("payModal")) closePayModal(); });
     $("adModal").addEventListener("click", (e) => { if (e.target === $("adModal")) cancelBroadcast(); });
     $("stmtModal").addEventListener("click", (e) => { if (e.target === $("stmtModal")) stmtClose(); });
-    $("stmtRole").addEventListener("change", () => stmtRefreshHeirs());
     ["actFrom", "actTo", "actEvent"].forEach(id => $(id).addEventListener("change", () => { actLimit = 10; renderAdminActivity(); }));
     // Tapping a date box opens the calendar straight away (also on phones).
     document.addEventListener("click", (e) => {
