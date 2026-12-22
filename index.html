@@ -2948,9 +2948,14 @@ function stmtBuildHtml(o) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Civic Legacy — Account Statement ${e(o.stmtId)}</title>
 <style>
-  @page { size: A4; margin: 14mm; }
+  @page { size: A4; margin: 10mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 22px; background: #fff; color: #1b1530; font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; line-height: 1.5; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; padding: 18px; background: #e9e3d6; color: #1b1530; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; line-height: 1.55; }
+  .page { position: relative; overflow: hidden; background: #fffdf7; border: 3px solid #2e1065; outline: 1.2px solid #c98a1b; outline-offset: -9px; padding: 28px 30px 24px; box-shadow: 0 2px 10px rgba(46,16,101,.18); }
+  .page::before { content: "CIVIC LEGACY"; position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%) rotate(-28deg); font-size: 78px; font-weight: 800; letter-spacing: 6px; white-space: nowrap; color: rgba(46,16,101,.045); pointer-events: none; z-index: 0; }
+  .page > * { position: relative; z-index: 1; }
+  .approve { page-break-inside: avoid; break-inside: avoid; }
   .top { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-bottom: 3px solid #d97706; padding-bottom: 14px; }
   .brand { max-width: 330px; }
   .country { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #92610a; margin-bottom: 6px; }
@@ -3115,9 +3120,15 @@ const STAMP_CSS = `
   .approve .line { font-weight: 700; }`;
 
 const DOC_CSS = `
-  @page { size: A4; margin: 14mm; }
+  @page { size: A4; margin: 10mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 22px; background: #fff; color: #1b1530; font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; line-height: 1.5; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; padding: 18px; background: #e9e3d6; color: #1b1530; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; line-height: 1.55; }
+  .page { position: relative; overflow: hidden; background: #fffdf7; border: 3px solid #2e1065; outline: 1.2px solid #c98a1b; outline-offset: -9px; padding: 28px 30px 24px; box-shadow: 0 2px 10px rgba(46,16,101,.18); }
+  .page::before { content: "CIVIC LEGACY"; position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%) rotate(-28deg); font-size: 78px; font-weight: 800; letter-spacing: 6px; white-space: nowrap; color: rgba(46,16,101,.045); pointer-events: none; z-index: 0; }
+  .page > * { position: relative; z-index: 1; }
+  .approve { page-break-inside: avoid; break-inside: avoid; }
+  @media print { body { background: #fffdf7; padding: 0; font-size: 11.6px; line-height: 1.42; } .page { box-shadow: none; padding: 14px 20px 10px; -webkit-box-decoration-break: clone; box-decoration-break: clone; } table.kv td { padding: 4.5px 8px; } table.tx td { padding: 5px 8px; } .brand img { width: 56px; height: 56px; } .top { padding-bottom: 8px; } .approve { margin-top: 8px; } table.kv { margin-bottom: 8px; } h1 { margin: 10px 0 2px; font-size: 21px; } .stampwrap { transform: scale(.8); transform-origin: top center; height: 172px; margin-bottom: -6px; } .approve .mid { flex: 0 0 150px; } .idbox { padding: 8px 12px; } .note { margin-top: 8px; padding-top: 6px; font-size: 9.5px; } .banner { margin: 6px 0; } .banner { margin: 8px 0; padding: 6px 12px; } .lead { margin: 6px 0 8px; } }
   .top { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; border-bottom: 3px solid #d97706; padding-bottom: 14px; }
   .brand { max-width: 330px; }
   .country { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #92610a; margin-bottom: 6px; }
@@ -3150,7 +3161,9 @@ const DOC_CSS = `
   table.tx td { border-bottom: 1px solid #e8e1f3; padding: 7px 8px; vertical-align: top; }
   .n { text-align: right; white-space: nowrap; font-weight: 700; }
   .note { margin-top: 14px; padding-top: 10px; border-top: 1px solid #e5dcc6; font-size: 10.5px; color: #6b6280; }
-  tr { page-break-inside: avoid; }` + STAMP_CSS;
+  tr { page-break-inside: avoid; }` + STAMP_CSS + `
+  @media print { body { background: #fffdf7; padding: 0; font-size: 11.6px; line-height: 1.42; } .page { box-shadow: none; padding: 14px 20px 10px; -webkit-box-decoration-break: clone; box-decoration-break: clone; } table.kv td { padding: 4.5px 8px; } table.tx td { padding: 5px 8px; } .brand img { width: 56px; height: 56px; } .top { padding-bottom: 8px; } .approve { margin-top: 8px; } table.kv { margin-bottom: 8px; } h1 { margin: 10px 0 2px; font-size: 21px; } .stampwrap { transform: scale(.8); transform-origin: top center; height: 172px; margin-bottom: -6px; } .approve .mid { flex: 0 0 150px; } .idbox { padding: 8px 12px; } .note { margin-top: 8px; padding-top: 6px; font-size: 9.5px; } .banner { margin: 6px 0; } .banner { margin: 8px 0; padding: 6px 12px; } .lead { margin: 6px 0 8px; } }
+`;
 
 function docHeaderHtml(o, idTitle, idRows) {
   const e = escHtml;
@@ -3176,7 +3189,7 @@ function docApproveHtml(o) {
   </div>`;
 }
 function docShell(title, body) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${escHtml(title)}</title><style>${DOC_CSS}</style></head><body>${body}</body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>${escHtml(title)}</title><style>${DOC_CSS}</style></head><body><div class="page">${body}</div></body></html>`;
 }
 function docCommon() {
   const now = Date.now();
