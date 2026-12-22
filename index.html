@@ -431,6 +431,12 @@
         <p id="growthNote" class="m-note"></p>
       </div>
 
+      <!-- Claims (owner and heirs) -->
+      <div class="box" style="border-color: var(--green);">
+        <h3 style="font-size:16px; color:var(--gold2);">Claims — owner and heirs</h3>
+        <div id="claimsBox"></div>
+      </div>
+
       <!-- Withdraw Yield Box -->
       <div class="box" style="border-color: var(--green);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
@@ -442,7 +448,7 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button id="simBtn" data-action="simulate" class="btn-sec">+ Simulate Operational Dividend (+0.25 Pi)</button>
             <button id="releaseBtn" data-action="release" class="btn-sec">Release Pending Yield to Available (Demo)</button>
-            <button data-action="withdraw" class="btn-green">Withdraw Pi to My Wallet</button>
+            <button data-action="withdraw" class="btn-green">Withdraw &amp; split into claims</button>
           </div>
         </div>
       </div>
@@ -631,6 +637,20 @@
           <div class="field">
             <label for="bShare">Inheritance Share (%)</label>
             <input id="bShare" type="number" min="0.01" max="100" step="any" value="50" />
+          </div>
+          <div class="field">
+            <label for="bAccType">Receiving account type</label>
+            <select id="bAccType">
+              <option value="pi_wallet" selected>Pi Wallet address (the only type the app can pay)</option>
+              <option value="bank">Bank account (reference only)</option>
+              <option value="card">Visa / Mastercard — last 4 digits only (reference only)</option>
+              <option value="digital">Digital asset address (reference only)</option>
+              <option value="other">Other payment method (reference only)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bAccAddr">Receiving account number / address</label>
+            <input id="bAccAddr" maxlength="120" placeholder="Pi wallet address (starts with G) — never type a full card number" autocomplete="off" />
           </div>
         </div>
         <div>
@@ -1807,12 +1827,9 @@ function applyStake(asset, amount, isDemo) {
 }
 
 /* ---------- project durability (declared at registration) ---------- */
-(function seedDur() {
-  const d = { b1: { type: "fixed", years: 20, end: "refund_dissolve" }, b2: { type: "perpetual" }, b3: { type: "perpetual" }, b4: { type: "fixed", years: 30, end: "refund_handover" },
+const SEED_DUR = { b1: { type: "fixed", years: 20, end: "refund_dissolve" }, b2: { type: "perpetual" }, b3: { type: "perpetual" }, b4: { type: "fixed", years: 30, end: "refund_handover" },
               a1: { type: "fixed", years: 20, end: "refund_dissolve" }, a2: { type: "perpetual" }, a3: { type: "perpetual" }, a4: { type: "fixed", years: 30, end: "refund_handover" } };
-  ballots.forEach(b => { if (!b.dur && d[b.id]) b.dur = d[b.id]; });
-  assets.forEach(a => { if (!a.dur && d[a.id]) a.dur = d[a.id]; });
-})();
+function durOf(x) { return x ? (x.dur || SEED_DUR[x.id] || null) : null; }
 function durShort(d) {
   if (!d) return "Not declared";
   return d.type === "fixed" ? d.years + " year" + (d.years === 1 ? "" : "s") + " (fixed term)" : "Perpetual (no end date)";
@@ -1863,6 +1880,7 @@ function updateDashboardNumbers() {
   $("yieldVal").textContent = avail.toFixed(3) + " Pi";
   $("dailyVal").textContent = fmtY(t.daily, 5) + " Pi/day";
   $("withdrawAvailText").textContent = avail.toFixed(3) + " Pi";
+  renderClaims();
   $("adVal").textContent = Number(portfolio.adBonuses || 0).toFixed(3) + " Pi" + (demo ? " (simulated)" : " (pending)");
   const lbl = $("adLbl"); if (lbl) lbl.textContent = demo ? "Daily Broadcast Bonuses (Demo)" : "Daily Broadcast Bonuses (estimated, unpaid)";
   const sim = $("simBtn"); if (sim) sim.style.display = demo ? "" : "none";
@@ -2030,7 +2048,7 @@ function renderAll() {
       actions = `<button class="btn-sec" disabled>Managed by State Treasury</button>`;
     }
     const money = b.targetPi > 0
-      ? `Target: <strong>${escHtml(b.budget)}</strong> • Min per citizen: <strong>${fmtPi(b.minStake)} Pi</strong> • Max per citizen: <strong>${fmtPi(b.maxCap)} Pi</strong> • Declared yield: <strong>${Number(b.apyPct).toFixed(1)}%</strong> • Duration: <strong>${escHtml(durShort(b.dur))}</strong>`
+      ? `Target: <strong>${escHtml(b.budget)}</strong> • Min per citizen: <strong>${fmtPi(b.minStake)} Pi</strong> • Max per citizen: <strong>${fmtPi(b.maxCap)} Pi</strong> • Declared yield: <strong>${Number(b.apyPct).toFixed(1)}%</strong> • Duration: <strong>${escHtml(durShort(durOf(b)))}</strong>`
       : `Allocation: <strong>${escHtml(b.budget)}</strong>`;
     return `
       <div class="card">
@@ -2066,7 +2084,7 @@ function renderAll() {
           <h3>${escHtml(a.title)}</h3>
           <p>Minimum investment: <strong>${fmtPi(a.minStake)} Pi</strong> • Max per citizen (equity cap): <strong>${fmtPi(a.maxCap)} Pi</strong></p>
           <p>Funding target: <strong>${fmtPi(a.target)} Pi</strong> • Raised: <strong>${fmtPi(a.raised)} Pi (${pct}%)</strong> • Remaining: <strong>${fmtPi(info.remaining)} Pi</strong></p>
-          <p>Project duration: <strong>${escHtml(durShort(a.dur))}</strong></p>
+          <p>Project duration: <strong>${escHtml(durShort(durOf(a)))}</strong></p>
           <p>Your total: <strong>${fmtPi(info.mine)} Pi</strong> • Your remaining allowance: <strong>${fmtPi(info.capLeft)} Pi</strong> • Investors: <strong>${a.investors || 0}</strong></p>
           <div class="bar-bg" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="bar-fill" style="width:${pct}%"></div></div>
           ${info.reason ? `<p class="c-gold" style="font-size:12px;">${escHtml(info.reason)}</p>` : ""}
@@ -2291,17 +2309,52 @@ function releasePending() {
   notify(`${total.toFixed(4)} Pi of pending yield released to your available balance (Demo).`, "t-ok");
 }
 
+function claimsList() { if (!Array.isArray(portfolio.claims)) portfolio.claims = []; return portfolio.claims; }
+function splitIntoClaims() {
+  const u = ud(); const heirs = (u && u.heirs) || [];
+  const total = r7(portfolio.withdrawableYield);
+  const own = r7(100 - heirTotal());
+  const user = verifiedUser ? "@" + verifiedUser.username : "@pioneer";
+  const parts = [{ who: "owner", name: user + " (Owner)", share: own }].concat(heirs.map(h => ({ who: h.id, name: h.name + " (" + h.rel + ")", share: Number(h.share) })));
+  let left = total; const ts = Date.now();
+  parts.forEach((p, i) => {
+    const amt = i === parts.length - 1 ? r7(left) : r7(total * p.share / 100);
+    left = r7(left - amt);
+    if (amt > 0) claimsList().push({ id: "c_" + ts + "_" + i, who: p.who, name: p.name, share: p.share, amount: amt, ts, status: "CLAIMABLE" });
+  });
+  portfolio.withdrawableYield = 0;
+  recordTx("Available balance split into " + parts.length + " claim(s) by registered shares (simulated)", total.toFixed(3) + " Pi", "Demo only — claim each share below", "DEMO");
+  renderAll();
+  notify(`[Web Demo] ${total.toFixed(3)} Pi split into ${parts.length} claim(s). Each beneficiary is paid only when you press its Claim button.`, "t-ok");
+}
+function claimPay(id) {
+  const c = claimsList().find(x => x.id === id);
+  if (!c || c.status !== "CLAIMABLE") return;
+  if (effectiveEnv() !== "DEMO") { notify("Real claims are not enabled yet. Real Pi payouts are sent by the operator (App-to-User).", "t-err"); return; }
+  const u = ud(); const h = c.who === "owner" ? null : ((u && u.heirs) || []).find(x => x.id === c.who);
+  const dest = c.who === "owner" ? "the owner's Pi Wallet" : (h && h.accAddr ? accLabel(h) : "no receiving account set");
+  c.status = "CLAIMED"; c.paidTs = Date.now();
+  recordTx("Demo Claim: " + c.name + " → " + dest, "-" + c.amount.toFixed(3) + " Pi", "Web Demo only — no transfer, no currency conversion", "DEMO");
+  renderAll();
+  notify(`[Web Demo] ${c.amount.toFixed(3)} Pi claimed for ${c.name}. No real money was moved.`, "t-ok");
+}
+function renderClaims() {
+  const box = $("claimsBox"); if (!box) return;
+  const list = claimsList().slice().reverse();
+  if (!list.length) { box.innerHTML = '<p class="m-note">No claims yet. In Web Demo, press “Withdraw” to split the available balance between you and your heirs; each person is paid only when their Claim button is pressed.</p>'; return; }
+  box.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Beneficiary</th><th class="num">Share</th><th class="num">Amount (Pi)</th><th>Receiving account</th><th>Status</th><th>Claim</th></tr></thead><tbody>` + list.map(c => {
+    const u = ud(); const h = c.who === "owner" ? null : ((u && u.heirs) || []).find(x => x.id === c.who);
+    const acc = c.who === "owner" ? "Pi Wallet of " + (verifiedUser ? "@" + verifiedUser.username : "owner") : (h ? accLabel(h) : "Heir removed");
+    return `<tr><td><strong>${escHtml(c.name)}</strong></td><td class="num">${r7(c.share)}%</td><td class="num">${c.amount.toFixed(3)}</td><td>${escHtml(acc)}</td><td>${c.status === "CLAIMED" ? '<span class="tag tag-green">Claimed (simulated)</span>' : '<span class="tag tag-gold">Waiting for claim</span>'}</td><td>${c.status === "CLAIMABLE" ? `<button class="btn-green" data-action="claimPay" data-id="${escHtml(c.id)}">Claim</button>` : "—"}</td></tr>`;
+  }).join("") + `</tbody></table></div><p class="m-note">Simulation only: no Pi, card or bank transfer happens. Real payouts need a Pioneer's Pi wallet (App-to-User); card, bank and currency conversion are not available through Pi Network.</p>`;
+}
 function withdrawYieldToWallet() {
   if (portfolio.withdrawableYield <= 0) { notify("No available balance to withdraw right now.", "t-err"); return; }
   if (effectiveEnv() !== "DEMO") {
     notify("Real Pi payouts are sent by the operator from the app wallet (App-to-User). Your balance has not been changed here; watch “Pi sent to you by Civic Legacy” for payouts.", "t-err");
     return;
   }
-  const amt = portfolio.withdrawableYield.toFixed(3);
-  const user = verifiedUser ? "@" + verifiedUser.username : "@pioneer";
-  portfolio.withdrawableYield = 0;
-  recordTx("Demo Yield Payout (" + user + ")", "-" + amt + " Pi", "Web Demo only — no blockchain transfer", "DEMO");
-  notify(`[Web Demo] ${amt} Pi demo payout recorded. No real Pi was transferred.`, "t-ok");
+  splitIntoClaims();
 }
 
 /* ---------- heritage vault ---------- */
@@ -2312,7 +2365,7 @@ function renderHeirs() {
   if (!u.heirs.length) { box.innerHTML = '<span class="empty-note">No beneficiaries registered yet. Remaining share: 100%</span>'; return; }
   const total = heirTotal();
   box.innerHTML = u.heirs.map(h => `
-    <div class="heir-row"><span>✓ <strong>${escHtml(h.name)}</strong> (${escHtml(h.rel)} • ${h.share}% Share) — Skill: ${escHtml(h.qual)}</span>
+    <div class="heir-row"><span>✓ <strong>${escHtml(h.name)}</strong> (${escHtml(h.rel)} • ${h.share}% Share) — Skill: ${escHtml(h.qual)} — Receiving account: ${escHtml(accLabel(h))}</span>
     <span style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-sec" data-action="certHeir" data-id="${escHtml(h.id)}">View certificate</button><button class="btn-sec" data-action="removeHeir" data-id="${escHtml(h.id)}">Remove</button></span></div>`).join("") +
     `<div style="padding-top:8px;font-weight:700;">Allocated: ${total}% • Remaining (yours): ${r7(100 - total)}%</div>`;
 }
@@ -2325,6 +2378,19 @@ function removeHeir(hid) {
   renderAll();
   notify(`${h.name} removed. Remaining share: ${r7(100 - heirTotal())}%.`, "t-info");
 }
+const ACC_LABEL = { pi_wallet: "Pi Wallet", bank: "Bank account", card: "Visa / Mastercard", digital: "Digital asset", other: "Other" };
+function checkAccount(type, v) {
+  if (!v) return "";
+  const flat = v.replace(/[\s-]/g, "");
+  if (type === "pi_wallet" && !/^G[A-Z2-7]{55}$/.test(flat)) return "A Pi wallet address starts with G and has 56 characters. Copy it from your Pi Wallet, or leave it empty.";
+  if (type === "card" && !/^\d{4}$/.test(flat)) return "For Visa / Mastercard enter only the last 4 digits. Never enter a full card number.";
+  if (type !== "pi_wallet" && /\d{13,19}/.test(flat)) return "This looks like a full card number. For your safety it is not accepted; enter only the last 4 digits.";
+  if (type === "digital" && !/^[A-Za-z0-9:_.\-]{10,120}$/.test(v)) return "Enter a valid digital asset address (10 to 120 letters/digits).";
+  if (v.length > 120) return "The account text is too long.";
+  return "";
+}
+function maskAcc(v) { v = String(v || ""); return v.length > 12 ? v.slice(0, 4) + "…" + v.slice(-4) : (v.length > 4 ? "…" + v.slice(-4) : v); }
+function accLabel(h) { return h && h.accAddr ? (ACC_LABEL[h.accType] || "Account") + ": " + maskAcc(h.accAddr) : "Not set"; }
 function addBeneficiary() {
   const name = $("bName").value.trim();
   const rel = $("bRel").value;
@@ -2333,16 +2399,20 @@ function addBeneficiary() {
   if (!name || !qual) { notify("Enter beneficiary name and skills/qualification.", "t-err"); return; }
   if (name.length > 80 || qual.length > 120) { notify("Name or qualification is too long.", "t-err"); return; }
   if (!isFinite(share) || share <= 0 || share > 100) { notify("Inheritance share must be between 0 and 100%.", "t-err"); return; }
+  const accType = ["pi_wallet", "bank", "card", "digital", "other"].indexOf($("bAccType").value) >= 0 ? $("bAccType").value : "pi_wallet";
+  const accAddr = ($("bAccAddr").value || "").trim();
+  const accErr = checkAccount(accType, accAddr);
+  if (accErr) { notify(accErr, "t-err"); return; }
   if (!ensureSession("heritage vault")) return;
   const u = ud();
   const total = heirTotal();
   if (r7(total + share) > 100) { notify(`Total inheritance cannot exceed 100%. Already allocated ${total}% — you can add at most ${r7(100 - total)}%.`, "t-err"); return; }
   const id = "h_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-  u.heirs.push({ id, name, rel, qual, share });
+  u.heirs.push({ id, name, rel, qual, share, accType, accAddr });
   const cEntry = registeredCountries.find(c => c.country === activeCountry);
   const firstProject = cEntry && cEntry.projects[0] ? cEntry.projects[0] : "Infrastructure Project";
   shortlistRecords.unshift({ heirId: id, owner: ownerKey(), name: `${name} (${rel})`, country: activeCountry, project: `${activeCountry} • ${firstProject}`, skill: qual, role: "Priority Project Specialist (" + qual + ")", status: "Shortlisted — Auto-Matched" });
-  $("bName").value = ""; $("bQual").value = "";
+  $("bName").value = ""; $("bQual").value = ""; $("bAccAddr").value = "";
   renderAll();
   notify(`${name} registered as Heir (${share}%). Allocated ${heirTotal()}% of 100%.`, "t-ok");
 }
@@ -3299,7 +3369,7 @@ function certInvest(assetId) {
     <tr><td>Minimum / maximum per citizen</td><td>${e(fmtPi(a.minStake))} Pi / ${e(fmtPi(a.maxCap))} Pi</td></tr>
     <tr><td>Declared yield (sponsor estimate, not guaranteed)</td><td>${Number(a.apyPct).toFixed(1)}% per year</td></tr>
     <tr><td>Project status</td><td>${a.status === "OPERATIONAL" ? "Operational (100% funded)" : "Open for funding (" + pct.toFixed(1) + "%)"}</td></tr>
-    <tr><td>Project duration (durability)</td><td>${e(durText(a.dur))}</td></tr>
+    <tr><td>Project duration (durability)</td><td>${e(durText(durOf(a)))}</td></tr>
     <tr class="hl"><td>Your investment</td><td>${e(fmtPi(p.staked))} ${e(unit)} &nbsp;(${a.target > 0 ? ((p.staked / a.target) * 100).toFixed(3) : "0"}% of the funding target)</td></tr>
     <tr><td>Date(s) of investment</td><td>${dates.length ? e(fmtD(dates[0])) + (dates.length > 1 ? " – " + e(fmtD(dates[dates.length - 1])) + " (" + dates.length + " payments)" : "") : "Date not recorded"}</td></tr>
     <tr><td>Payment reference (TxID)</td><td style="word-break:break-all;font-weight:600;">${refs.length ? e(refs.join(", ")) : "—"}</td></tr>
@@ -3323,7 +3393,7 @@ function portfolioCert(o) {
     const dd = dates.length ? fmtD(dates[0]) + (dates.length > 1 ? " (+" + (dates.length - 1) + " more)" : "") : "—";
     const d = op ? posDaily(p, a) * f : 0, m = op ? posMonthly(p, a) * f : 0, y = op ? posYearly(p, a) * f : 0;
     tot.inv += p.staked; tot.mine += p.staked * f; tot.d += d; tot.m += m; tot.y += y;
-    return `<tr><td>${i + 1}</td><td>${e(a.country || c.country)}</td><td><strong>${e(p.title)}</strong></td><td>${e(dd)}</td><td>${e(durShort(a.dur))}</td>
+    return `<tr><td>${i + 1}</td><td>${e(a.country || c.country)}</td><td><strong>${e(p.title)}</strong></td><td>${e(dd)}</td><td>${e(durShort(durOf(a)))}</td>
       <td class="n">${e(fmtPi(p.staked))}</td><td class="n">${e(fmtPi(o.share))}%</td><td class="n">${e(fmtPi(p.staked * f))}</td>
       <td class="n">${op ? e(fmtY(d, 5)) : "—"}</td><td class="n">${op ? e(fmtY(m, 4)) : "—"}</td><td class="n">${op ? e(fmtY(y, 3)) : "—"}</td><td>${e(o.account)}</td></tr>`;
   }).join("") || '<tr><td colspan="12" style="text-align:center;padding:16px;">No investment recorded yet.</td></tr>';
@@ -3369,7 +3439,7 @@ function certHeir(heirId) {
   const e = escHtml, c = docCommon();
   portfolioCert({
     share: Number(h.share), title: "CERTIFICATE OF HEIR (BENEFICIARY)", idTitle: "Registered heir",
-    account: "Not set (heirs have no account in the app)",
+    account: h.accAddr ? accLabel(h) : "Not set (heirs have no account in the app)",
     idRows: `
         <tr><td>Heir</td><td>${e(h.name)}</td></tr>
         <tr><td>Relationship</td><td>${e(h.rel)}</td></tr>
@@ -3407,6 +3477,7 @@ const ACTIONS = {
   simulate: () => simulateYieldHarvest(),
   release: () => releasePending(),
   withdraw: () => withdrawYieldToWallet(),
+  claimPay: (el) => claimPay(el.dataset.id),
   addHeir: () => addBeneficiary(),
   removeHeir: (el) => removeHeir(el.dataset.id),
   retrySdk: () => retrySdk(),
