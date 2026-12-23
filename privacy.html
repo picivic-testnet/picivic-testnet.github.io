@@ -33,11 +33,11 @@
 
 <article id="privacy">
   <h1>Privacy Policy</h1>
-  <p class="meta">Civic Legacy — Citizen Inclusion to Finance &amp; Generational Wealth • Operator: Ismaël Dusengimana (@duseismael on Pi Network) • Last updated: 22 December 2026</p>
+  <p class="meta">Civic Legacy — Citizen Inclusion to Finance &amp; Generational Wealth • Operator: Ismaël Dusengimana (@duseismael on Pi Network) • Last updated: 23 December 2026</p>
   <nav class="toc"><p><a href="#privacy">Privacy Policy</a> • <a href="#terms">Terms of Service</a></p></nav>
 
   <h2>1. Who we are and what this covers</h2>
-  <p>Civic Legacy is a Pi Network application that lets Pioneers explore public infrastructure budgets, vote on budget lines, contribute Pi to projects, check in to daily civic broadcasts and register household beneficiaries. This policy explains what information the application handles and why. It covers the web application, its payment server and the Project Documents Library.</p>
+  <p>Civic Legacy is a Pi Network application, entered in the Pi Next Hackathon 2026, where Pioneers explore infrastructure projects, vote and follow progress. Contributions, returns and heirs are being tested with Test-Pi. This policy explains what information the application handles and why.</p>
 
   <h2>2. Pi authentication and identity information</h2>
   <ul>
@@ -49,29 +49,28 @@
 
   <h2>3. Information collected by the application</h2>
   <ul>
-    <li><strong>Pioneer identity:</strong> uid and username, as above.</li>
-    <li><strong>Activity records:</strong> your votes on budget lines, daily check-ins, projects you contribute to and the amounts, and entries shown in your ledger. The payment server also keeps an <strong>activity log</strong> of the time of your first and later sign-ins, completed contributions and payouts sent to you, so the operator can confirm that the system is working.</li>
-    <li><strong>Beneficiary information:</strong> names, relationship (spouse, daughter, son, next of kin), declared skills/qualifications and inheritance share percentages you type into the Heritage Vault.</li>
-    <li><strong>Approximate country:</strong> used only to pick which country's projects are shown first. It is derived from the account data available, the device time zone and the device language.</li>
-    <li><strong>Technical data:</strong> standard request information (such as IP address and timestamps) is processed by our hosting providers when the app and payment server are used.</li>
+    <li><strong>Pioneer identity:</strong> Pi user ID and username.</li>
+    <li><strong>Activity records:</strong> votes, check-ins, contributions, payouts, sign-in times and ledger entries.</li>
+    <li><strong>Heirs (Testnet and Demo only):</strong> the name, relationship and share percentage you type. We do not ask for bank, card, ID-number or skills information.</li>
+    <li><strong>Approximate country:</strong> used to choose which projects are shown first.</li>
+    <li><strong>Technical data:</strong> IP address and timestamps processed by our hosting providers.</li>
   </ul>
 
   <h2>4. Payment information and transaction identifiers</h2>
   <p>Payments are made inside Pi Browser with your Pi Wallet. We never see your wallet credentials. For each Mainnet payment the payment server handles the <strong>payment ID, project ID, amount, your Pi uid, and the blockchain transaction ID (txid)</strong>, and checks them with the Pi Platform before the payment is approved and completed. Pi transactions are recorded on the Pi blockchain, which is public and outside our control.</p>
 
-  <h2>5. Project, investment and beneficiary records</h2>
-  <p>On the live application (Mainnet and Testnet), once you are signed in:</p>
+  <h2>5. Votes, check-ins, heirs and documents</h2>
   <ul>
-    <li><strong>Budget votes</strong> (which budget line and your choice) and <strong>daily check-ins</strong> (which project and the day) are saved on our server with your Pi user ID, so that one Pioneer has one vote and one check-in per project per day. Vote and check-in <em>totals</em> are public; who voted for what is not published.</li>
-    <li><strong>Heritage Vault entries</strong> are saved on our server only when the operator has switched on protected storage. The beneficiary's name, declared skills and receiving-account text are <strong>encrypted</strong> before they are stored, and only you, signed in with your own Pi account, can read them. The operator console shows only how many records exist, never their contents. If protected storage is not switched on, the entries stay in your own browser only.</li>
-    <li>Your <strong>portfolio view, ledger, statements and certificates</strong> are built and kept <strong>in your own browser (localStorage)</strong> on the device you use. Clearing your browser data, or using another device, will remove or hide them.</li>
+    <li><strong>Votes and check-ins</strong> are saved on our server with your Pi user ID where the server supports it. Where the application says they are recorded on this device only, they stay in your browser and are not counted across users.</li>
+    <li><strong>Heirs</strong> are a test feature. They are stored in your browser, or on the server in protected storage when the application says so. You can remove them at any time.</li>
+    <li><strong>Ledger, statements and records</strong> are built and kept in your browser. Clearing browser data removes them.</li>
+    <li>Demo data and figures labelled as samples are illustrative.</li>
   </ul>
-  <p>In Web Demo Mode all such data is simulated and stays in your browser. Figures labelled “Sample figures” in the application are illustrative and are not records about real people.</p>
 
   <h2>6. Data storage and retention</h2>
   <ul>
     <li><strong>On your device:</strong> kept until you clear your browser storage.</li>
-    <li><strong>Payment server:</strong> your Pi user ID and username, payment records (payment ID, project, amount, transaction ID), payouts sent to you, your budget votes, your daily check-ins, your encrypted Heritage Vault entries and the activity log are held by the server. You can remove a beneficiary at any time, which deletes that record from the server. When the operator has connected a <strong>PostgreSQL database</strong> to the server, these records are saved there so they survive restarts; without a database they are held in the server's memory and are cleared when the server restarts. Records are kept separately for Mainnet and Testnet. Server logs may contain payment IDs, project IDs, amounts and transaction IDs and are kept according to the hosting provider's log retention.</li>
+    <li><strong>Payment server:</strong> your Pi user ID and username, payment records (payment ID, project, amount, transaction ID), payouts sent to you, your budget votes, your daily check-ins, any heir entries saved on the server and the activity log are held by the server. You can remove a beneficiary at any time, which deletes that record from the server. When the operator has connected a <strong>PostgreSQL database</strong> to the server, these records are saved there so they survive restarts; without a database they are held in the server's memory and are cleared when the server restarts. Records are kept separately for Mainnet and Testnet. Server logs may contain payment IDs, project IDs, amounts and transaction IDs and are kept according to the hosting provider's log retention.</li>
     <li><strong>Database provider:</strong> a managed PostgreSQL service chosen by the operator may store these records on its servers.</li>
     <li><strong>Pi blockchain:</strong> transaction records cannot be deleted by us.</li>
   </ul>
@@ -95,8 +94,8 @@
   <h2>9. Your rights and how to contact us</h2>
   <p>Depending on where you live, you may have the right to ask what data we hold about you, to correct it, or to ask us to delete data we control (for example payment-server logs we can access). Data kept only in your browser can be removed by you at any time by clearing the site data. Blockchain records cannot be removed. To make a request, contact the operator, Ismaël Dusengimana, through the Pi Network app (username <strong>@duseismael</strong>), and include your Pi username so we can find the relevant records.</p>
 
-  <h2>9A. Statements and certificates</h2>
-  <p>The application can generate account statements, Certificates of Investment and heir (beneficiary) certificates, and they carry a business-style stamp. These documents are produced from the activity recorded by the application and they are part of the Civic Legacy project submitted to the Pi Next Hackathon 2026 competition. They are demonstration records: they must not be relied on, and must not be kept, as true legal documents. A document issued in the Testnet application is marked "not an official document"; a document issued in the Mainnet application is marked as an application record. Even then it is not a legal title, a security, a will, a government-issued document or proof of ownership, and any real rights depend on separate agreements and on the laws of each country. Documents are built in your own device and are not stored by us; if you download or print one, you keep that copy. A project may declare that it is perpetual or has a fixed term after which investors are to be returned their Pi and the yield earned; this is a commitment declared by the project sponsor and is not enforced automatically by the application. When you register an heir you may add a receiving account reference (type and address). It is kept in your own browser and, when protected storage is switched on, encrypted on our server; it is used only to show it on documents, and must never be a full card number; the application does not move money to cards or banks.</p>
+  <h2>9A. Statements and participation records</h2>
+  <p>Statements and participation records are demonstration documents of a competition project. They are not a security, legal title, will, government document or proof of ownership, and must not be relied on. Testnet and Demo records have no real value. Heir entries are informational and do not replace succession law.</p>
 
   <h2>10. Changes to this policy</h2>
   <p>We may update this policy when the application changes. The "Last updated" date above shows the latest version.</p>
@@ -104,47 +103,50 @@
 
 <article id="terms">
   <h1>Terms of Service</h1>
-  <p class="meta">Last updated: 22 December 2026</p>
+  <p class="meta">Last updated: 23 December 2026</p>
 
   <h2>1. Acceptance</h2>
   <p>By using Civic Legacy you agree to these Terms. If you do not agree, please do not use the application.</p>
 
   <h2>2. Mainnet, Testnet and Demo</h2>
   <ul>
-    <li><strong>Pi Mainnet (Live)</strong> is available only on the official application. Authentication and payments there use real Pi.</li>
-    <li><strong>Pi Testnet</strong> is a separate test application with its own server. It uses <strong>test-Pi, which has no real value</strong>, and is used to test contributions and outgoing App-to-User payouts. Test-Pi payouts are sent only by the operator.</li>
-    <li><strong>Web Demo Mode</strong> is a simulation for demonstration. Demo contributions, rewards, dividends, withdrawals and ledger entries are <strong>not real Pi</strong>, move no money and have no value.</li>
+    <li><strong>Mainnet:</strong> sign-in, voting and project information. New contributions are paused until there is a legal licence, a government partner, an approved outgoing wallet and an audit. No returns are offered.</li>
+    <li><strong>Testnet:</strong> contributions, payouts, returns and heirs are tested with Test-Pi, which has no real value.</li>
+    <li><strong>Web Demo:</strong> a simulation; nothing moves and nothing has value.</li>
   </ul>
 
   <h2>3. Contribution range and funding caps</h2>
   <ul>
-    <li>Every civic project has its own <strong>minimum contribution</strong> and its own <strong>maximum per Pioneer (per-citizen cap)</strong>. You choose an amount between the two. The cap applies to the total of all your contributions to that project and can never be more than 25% of the project's funding target.</li>
-    <li>Every project has a funding target. Contributions beyond your cap, or beyond 100% of the target, are not accepted. When less than the minimum is still needed, or less than the minimum is left under your cap, the smaller remaining amount is accepted as the last contribution.</li>
-    <li>The payment server checks every amount against its own project list and <strong>rejects payments outside the permitted range</strong>, whatever the application shows. When a project reaches 100% it closes to new contributions.</li>
-    <li>A project that is not in the server's project list is closed to contributions.</li>
+    <li>Where contributions are open, each project has a minimum, a maximum per Pioneer (never more than 25% of the target) and a funding target. A smaller last amount may be accepted when less than the minimum remains.</li>
+    <li>The payment server checks each amount and rejects payments outside the permitted range.</li>
   </ul>
 
   <h2>4. Payment verification</h2>
   <p>A contribution is recorded as successful only after the payment server confirms its completion with the Pi Platform. If approval or completion fails, no contribution is recorded. Please do not pay again until a failed or pending payment has been checked.</p>
 
   <h2>5. Refunds and cancellations</h2>
-  <p>A payment you cancel in Pi Wallet before it is approved is not charged. Completed Pi blockchain transactions are generally irreversible. </p>
   <ul>
-    <li><strong>Pilot phase (when the application shows the pilot notice before you pay):</strong> every verified contribution is automatically sent back to your Pi wallet in the same amount, as an App-to-User payment from the app wallet. It is recorded as a pilot participation, is <strong>not counted as project funding</strong> and gives no share in any project. To receive the return you must have allowed payouts to your wallet. A return is sent once per contribution; if the network does not confirm it, or the server cannot be sure whether it was already sent, it is held for the operator to check and is then sent manually. The small Pi network fee you paid on your own payment is not returned.</li>
-    <li><strong>Outside the pilot phase:</strong> there is no automatic refund. A contribution is committed to the project and cannot be withdrawn; any refund would be handled case by case under the rules of the relevant project and applicable law.</li>
+    <li>A payment cancelled before approval is not charged. Completed blockchain transactions are generally irreversible.</li>
+    <li>Earlier Mainnet pilot contributions, where a return notice was shown before payment, remain covered by that notice; contact the operator if a return has not arrived.</li>
+    <li>On Testnet, a pilot return may be sent in Test-Pi when the application shows the notice.</li>
+    <li>If real contributions open in future, principal will not be withdrawable. This will be shown for your acceptance before you pay.</li>
   </ul>
 
-  <h2>6. Project risks and no guaranteed returns</h2>
-  <p>Infrastructure projects can be delayed, partly funded, changed or cancelled. Yields, dividends and "APY" figures shown in the application are <strong>intended or estimated figures declared by project sponsors, not promises</strong>. Any income would depend entirely on real project revenue and on a legal structure reviewed for each country; none is paid by the application today. A contribution is a civic participation in a project: it is not a deposit, it is not redeemable on demand, and the application does not offer or sell securities or any guaranteed return. Neither the operator nor Pi Network guarantees dividends or investment returns. Only contribute what you can afford to lose.</p>
+  <h2>6. Project risks, returns and value</h2>
+  <ul>
+    <li>Projects can be delayed, changed, cancelled or earn nothing. No return, yield or dividend is guaranteed, and any figure shown is an illustration or an expectation.</li>
+    <li>Planned: each stake will be recorded in national currency at a rate set by the operator, shown with its date and marked indicative, not official. The application assumes no fixed Pi price.</li>
+    <li>Planned: returns would be shared by stake only from real income after operating costs and maintenance.</li>
+  </ul>
 
-  <h2>7. Daily check-in rewards and withdrawals</h2>
-  <p>A daily check-in is saved on the server as a participation record (one per project per day). Daily check-in amounts on Mainnet are estimates and are not paid automatically; a check-in creates no balance and no right to a payment. Outgoing App-to-User payments are sent only by the operator from the app wallet, with a per-payment and a daily limit; to receive one you must first tap <strong>Allow payouts to my wallet</strong>. On the Testnet application these payments are test-Pi with no real value. Automatic yield or dividend withdrawals are not available. Demo rewards are simulated.</p>
+  <h2>7. Check-ins and payouts</h2>
+  <p>A check-in is a participation record. It creates no balance and no right to payment. Outgoing payments are sent by the operator, within limits, and on Testnet have no real value.</p>
 
   <h2>8. No guaranteed employment</h2>
-  <p>The Recruitment Noticeboard and skill matching are tools for shortlisting. Appearing on the board does not guarantee a job, role or contract.</p>
+  <p>Recruitment is a later phase. Qualification and assessment come first; having contributed counts only between equally qualified candidates. No job is guaranteed or sold.</p>
 
-  <h2>9. Beneficiaries and inheritance</h2>
-  <p>The Heritage Vault lets you record your wishes for family beneficiaries; shares cannot total more than 100%. These records are informational. Whether any inheritance wish is legally enforceable depends on the laws of your country and may require a will or other legal steps. The application does not replace legal advice.</p>
+  <h2>9. Heirs</h2>
+  <p>Heir entries are a test feature recording a name, relationship and share (no more than 100% in total). They are informational and are not a will.</p>
 
   <h2>10. Governance and voting</h2>
   <p>Each Pioneer may vote once on each budget line, and voting requires a connected account. On the live application the vote is saved on the server and cannot be changed or repeated. Vote totals labelled “Sample figures” are illustrative; only the totals labelled “Server-verified” are votes by signed-in Pioneers. Voting results in the application guide how a project is routed in the application; they do not by themselves create a legal decision of any government.</p>
@@ -155,7 +157,7 @@
     <li>Completing Pi authentication does not mean you are legally KYC-verified.</li>
     <li>Pi Network does not officially endorse or guarantee this project unless documented evidence is published.</li>
     <li>No government approval, licence or partnership is implied unless it is separately published.</li>
-    <li>Statements, certificates and the stamp shown on them are demonstration records of the Pi Next Hackathon 2026 competition project; they are not legal documents and must not be relied on or kept as true documents.</li>
+    <li>Statements, participation records and any stamp shown on them are demonstration records of the Pi Next Hackathon 2026 competition project; they are not legal documents and must not be relied on or kept as true documents.</li>
   </ul>
 
   <h2>12. Acceptable use</h2>
