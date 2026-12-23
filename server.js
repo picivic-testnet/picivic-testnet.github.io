@@ -78,8 +78,32 @@ const STAFF_USERNAMES = String(process.env.STAFF_PI_USERNAMES || '')
   .filter(Boolean);
 /* The Developer Portal asks for A2U payments to this many different Pioneers on the Testnet app. */
 const A2U_UNIQUE_TARGET = 5;
-const PILOT_AUTO_REFUND =
+/*
+  MAINNET SAFETY SWITCHES (decision: no Mainnet contributions and no automatic
+  refunds until the outgoing wallet is approved by Pi).
+    - Contributions are always allowed on Testnet (test-Pi has no value).
+    - On Mainnet they are PAUSED unless MAINNET_CONTRIBUTIONS_ENABLED=true is set
+      by the operator on purpose.
+    - The automatic pilot refund exists on Testnet only. On Mainnet it is forced
+      off, even if PILOT_AUTO_REFUND=true is set by mistake.
+*/
+const PILOT_AUTO_REFUND_REQUESTED =
   String(process.env.PILOT_AUTO_REFUND || '').toLowerCase() === 'true';
+const PILOT_AUTO_REFUND = NETWORK === 'testnet' && PILOT_AUTO_REFUND_REQUESTED;
+const CONTRIBUTIONS_ENABLED =
+  NETWORK === 'testnet' ||
+  String(process.env.MAINNET_CONTRIBUTIONS_ENABLED || '').toLowerCase() === 'true';
+
+if (PILOT_AUTO_REFUND_REQUESTED && !PILOT_AUTO_REFUND) {
+  console.warn(
+    '[SAFETY] PILOT_AUTO_REFUND is ignored on Mainnet. Automatic refunds are Testnet-only.'
+  );
+}
+if (!CONTRIBUTIONS_ENABLED) {
+  console.warn(
+    '[SAFETY] Mainnet contributions are PAUSED (set MAINNET_CONTRIBUTIONS_ENABLED=true to open them).'
+  );
+}
 const MAX_PAYOUT_PI = Number(process.env.MAX_PAYOUT_PI) > 0
   ? Number(process.env.MAX_PAYOUT_PI)
   : 10;
@@ -682,6 +706,38 @@ async function fetchPayment(paymentId) {
 }
 
 /*
+  Best effort, never throws. Cancels a payment ONLY when it belongs to this Pioneer,
+  was never approved, has no blockchain transaction and is not completed.
+*/
+async function cancelUnapprovedPayment(paymentId, user) {
+  try {
+    const payment = await fetchPayment(paymentId);
+    const details = paymentDetails(payment);
+
+    if (
+      details.uid !== user.uid ||
+      details.txid ||
+      paymentStatus(payment, 'developer_approved') ||
+      paymentStatus(payment, 'developer_completed') ||
+      paymentStatus(payment, 'cancelled') ||
+      paymentStatus(payment, 'user_cancelled')
+    ) {
+      return false;
+    }
+
+    await callPiApi(
+      'POST',
+      `/payments/${encodeURIComponent(paymentId)}/cancel`,
+      {}
+    );
+    return true;
+  } catch (error) {
+    console.warn('[PAUSED] could not cancel the unapproved payment:', error.message);
+    return false;
+  }
+}
+
+/*
   An unfinished payment that has NO blockchain transaction yet (it expired, or the
   Pioneer closed the wallet) moved no funds. Pi blocks every new payment for that
   Pioneer until it is cancelled, so the recovery route cancels it - but only after
@@ -972,6 +1028,7 @@ app.get('/api/health', (req, res) => {
     payoutsEnabled: payoutsEnabled(),
     a2u: a2uDiagnostics(),
     pilotAutoRefund: PILOT_AUTO_REFUND,
+    contributionsEnabled: CONTRIBUTIONS_ENABLED,
     settlement:
       'User-to-app payments settle to the app wallet registered in the Pi Developer Portal; ' +
       'release to project recipients is a separate, documented disbursement.',
@@ -1033,6 +1090,22 @@ app.post('/api/payments/approve', async (req, res) => {
       approved: false,
       error:
         'A valid paymentId is required.'
+    });
+  }
+
+  if (!CONTRIBUTIONS_ENABLED) {
+    /*
+      Paused: nothing is approved. If the Pioneer has just created the payment in
+      Pi Wallet, cancel it now (no funds have moved, because we never approved it)
+      so Pi does not block their next payment as "pending".
+    */
+    await cancelUnapprovedPayment(paymentId, user);
+
+    return res.status(503).json({
+      approved: false,
+      code: 'CONTRIBUTIONS_PAUSED',
+      error:
+        'Contributions are paused on Pi Mainnet. Voting, project status and reports remain available.'
     });
   }
 
@@ -1723,6 +1796,12 @@ function requestPayout(options) {
   const amount = r7(Number(options.amount));
   const kind = options.kind === 'pilot-refund' ? 'pilot-refund' : 'bonus';
 
+  if (kind === 'pilot-refund' && NETWORK !== 'testnet') {
+    const error = new Error('Automatic refunds are available on Testnet only.');
+    error.status = 403;
+    throw error;
+  }
+
   if (!uid || uid.length > 100) {
     const error = new Error('A valid recipient uid is required.');
     error.status = 400;
@@ -1849,6 +1928,7 @@ app.get('/api/config', (req, res) => {
   res.status(200).json({
     network: NETWORK,
     pilotAutoRefund: PILOT_AUTO_REFUND,
+    contributionsEnabled: CONTRIBUTIONS_ENABLED,
     payoutsEnabled: payoutsEnabled(),
     maxPayoutPi: MAX_PAYOUT_PI
   });
@@ -1971,6 +2051,7 @@ app.post('/api/admin/status', async (req, res) => {
       target: A2U_UNIQUE_TARGET
     },
     pilotAutoRefund: PILOT_AUTO_REFUND,
+    contributionsEnabled: CONTRIBUTIONS_ENABLED,
     maxPayoutPi: MAX_PAYOUT_PI,
     dailyCapPi: DAILY_PAYOUT_CAP_PI,
     walletPublicKey: walletPublicKey(),
