@@ -635,30 +635,12 @@
             </select>
           </div>
           <div class="field">
-            <label for="bQual">Skills / Academic Qualification</label>
-            <input id="bQual" placeholder="e.g., Electrical Technician / ICT / Civil Eng" />
-          </div>
-          <div class="field">
             <label for="bShare">Inheritance Share (%)</label>
             <input id="bShare" type="number" min="0.01" max="100" step="any" value="50" />
           </div>
-          <div class="field">
-            <label for="bAccType">Receiving account type</label>
-            <select id="bAccType">
-              <option value="pi_wallet" selected>Pi Wallet address (the only type the app can pay)</option>
-              <option value="bank">Bank account (reference only)</option>
-              <option value="card">Visa / Mastercard — last 4 digits only (reference only)</option>
-              <option value="digital">Digital asset address (reference only)</option>
-              <option value="other">Other payment method (reference only)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="bAccAddr">Receiving account number / address</label>
-            <input id="bAccAddr" maxlength="120" placeholder="Pi wallet address (starts with G) — never type a full card number" autocomplete="off" />
-          </div>
         </div>
         <div>
-          <button data-action="addHeir" class="btn-gold">Register Heir &amp; Run Skill Match</button>
+          <button data-action="addHeir" class="btn-gold">Register Heir</button>
         </div>
         <div id="bList" style="font-size:13px; color:#cbd5e1;">No beneficiaries registered yet.</div>
       </div>
@@ -1068,7 +1050,25 @@ function loadState() {
     if (s.portfolioStore && typeof s.portfolioStore === "object") portfolioStore = s.portfolioStore;
     if (s.userData && typeof s.userData === "object") userData = s.userData;
     if (Array.isArray(s.credited)) s.credited.forEach(x => creditedPaymentIds.add(x));
+    if (scrubHeirData()) saveState();
   } catch (e) { console.warn("[STATE] could not load", e); }
+}
+/* Data minimisation: earlier versions stored skills and payment-account text for heirs on this device.
+   Keep only name, relationship and share; drop the auto-created job shortlist entries built from skills. */
+function scrubHeirData() {
+  let changed = false;
+  Object.keys(userData || {}).forEach(k => {
+    const u = userData[k];
+    if (!u || !Array.isArray(u.heirs)) return;
+    u.heirs = u.heirs.map(h => {
+      if (h && ("qual" in h || "accType" in h || "accAddr" in h)) changed = true;
+      return { id: h.id, name: h.name, rel: h.rel, share: Number(h.share) };
+    });
+  });
+  for (let i = shortlistRecords.length - 1; i >= 0; i--) {
+    if (shortlistRecords[i] && shortlistRecords[i].heirId) { shortlistRecords.splice(i, 1); changed = true; }
+  }
+  return changed;
 }
 
 /* ---------- identity / ownership ---------- */
@@ -1579,7 +1579,7 @@ async function loadMyCivic() {
     const remote = Array.isArray(r.data.heirs) ? r.data.heirs : [];
     const localOnly = u.heirs.filter(h => !remote.some(x => x.id === h.id));
     remote.forEach(x => {
-      const h = { id: x.id, name: x.name, rel: x.rel, qual: x.qual, share: Number(x.share), accType: x.accType, accAddr: x.accAddr || "" };
+      const h = { id: x.id, name: x.name, rel: x.rel, share: Number(x.share) };
       const i = u.heirs.findIndex(y => y.id === x.id);
       if (i >= 0) u.heirs[i] = h; else u.heirs.push(h);
     });
@@ -2465,8 +2465,7 @@ function claimPay(id) {
   const c = claimsList().find(x => x.id === id);
   if (!c || c.status !== "CLAIMABLE") return;
   if (effectiveEnv() !== "DEMO") { notify("Real claims are not enabled yet. Real Pi payouts are sent by the operator (App-to-User).", "t-err"); return; }
-  const u = ud(); const h = c.who === "owner" ? null : ((u && u.heirs) || []).find(x => x.id === c.who);
-  const dest = c.who === "owner" ? "the owner's Pi Wallet" : (h && h.accAddr ? accLabel(h) : "no receiving account set");
+  const dest = c.who === "owner" ? "the owner's Pi Wallet" : c.name;
   c.status = "CLAIMED"; c.paidTs = Date.now();
   recordTx("Demo Claim: " + c.name + " → " + dest, "-" + c.amount.toFixed(3) + " Pi", "Web Demo only — no transfer, no currency conversion", "DEMO");
   renderAll();
@@ -2476,11 +2475,9 @@ function renderClaims() {
   const box = $("claimsBox"); if (!box) return;
   const list = claimsList().slice().reverse();
   if (!list.length) { box.innerHTML = '<p class="m-note">No claims yet. In Web Demo, press “Withdraw” to split the available balance between you and your heirs; each person is paid only when their Claim button is pressed.</p>'; return; }
-  box.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Beneficiary</th><th class="num">Share</th><th class="num">Amount (Pi)</th><th>Receiving account</th><th>Status</th><th>Claim</th></tr></thead><tbody>` + list.map(c => {
-    const u = ud(); const h = c.who === "owner" ? null : ((u && u.heirs) || []).find(x => x.id === c.who);
-    const acc = c.who === "owner" ? "Pi Wallet of " + (verifiedUser ? "@" + verifiedUser.username : "owner") : (h ? accLabel(h) : "Heir removed");
-    return `<tr><td><strong>${escHtml(c.name)}</strong></td><td class="num">${r7(c.share)}%</td><td class="num">${c.amount.toFixed(3)}</td><td>${escHtml(acc)}</td><td>${c.status === "CLAIMED" ? '<span class="tag tag-green">Claimed (simulated)</span>' : '<span class="tag tag-gold">Waiting for claim</span>'}</td><td>${c.status === "CLAIMABLE" ? `<button class="btn-green" data-action="claimPay" data-id="${escHtml(c.id)}">Claim</button>` : "—"}</td></tr>`;
-  }).join("") + `</tbody></table></div><p class="m-note">Simulation only: no Pi, card or bank transfer happens. Real payouts need a Pioneer's Pi wallet (App-to-User); card, bank and currency conversion are not available through Pi Network.</p>`;
+  box.innerHTML = `<div class="tbl-wrap"><table><thead><tr><th>Beneficiary</th><th class="num">Share</th><th class="num">Amount (Pi)</th><th>Status</th><th>Claim</th></tr></thead><tbody>` + list.map(c => {
+    return `<tr><td><strong>${escHtml(c.name)}</strong></td><td class="num">${r7(c.share)}%</td><td class="num">${c.amount.toFixed(3)}</td><td>${c.status === "CLAIMED" ? '<span class="tag tag-green">Claimed (simulated)</span>' : '<span class="tag tag-gold">Waiting for claim</span>'}</td><td>${c.status === "CLAIMABLE" ? `<button class="btn-green" data-action="claimPay" data-id="${escHtml(c.id)}">Claim</button>` : "—"}</td></tr>`;
+  }).join("") + `</tbody></table></div><p class="m-note">Simulation only: no Pi moves. Real payouts are sent by the operator from the app wallet (App-to-User) to a Pioneer's own Pi wallet.</p>`;
 }
 function withdrawYieldToWallet() {
   if (portfolio.withdrawableYield <= 0) { notify("No available balance to withdraw right now.", "t-err"); return; }
@@ -2499,7 +2496,7 @@ function renderHeirs() {
   if (!u.heirs.length) { box.innerHTML = '<span class="empty-note">No beneficiaries registered yet. Remaining share: 100%</span>'; return; }
   const total = heirTotal();
   box.innerHTML = u.heirs.map(h => `
-    <div class="heir-row"><span>✓ <strong>${escHtml(h.name)}</strong> (${escHtml(h.rel)} • ${h.share}% Share) — Skill: ${escHtml(h.qual)} — Receiving account: ${escHtml(accLabel(h))}</span>
+    <div class="heir-row"><span>✓ <strong>${escHtml(h.name)}</strong> (${escHtml(h.rel)} • ${h.share}% Share)</span>
     <span style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-sec" data-action="certHeir" data-id="${escHtml(h.id)}">View certificate</button><button class="btn-sec" data-action="removeHeir" data-id="${escHtml(h.id)}">Remove</button></span></div>`).join("") +
     `<div style="padding-top:8px;font-weight:700;">Allocated: ${total}% • Remaining (yours): ${r7(100 - total)}%</div>`;
 }
@@ -2513,42 +2510,22 @@ function removeHeir(hid) {
   renderAll();
   notify(`${h.name} removed. Remaining share: ${r7(100 - heirTotal())}%.`, "t-info");
 }
-const ACC_LABEL = { pi_wallet: "Pi Wallet", bank: "Bank account", card: "Visa / Mastercard", digital: "Digital asset", other: "Other" };
-function checkAccount(type, v) {
-  if (!v) return "";
-  const flat = v.replace(/[\s-]/g, "");
-  if (type === "pi_wallet" && !/^G[A-Z2-7]{55}$/.test(flat)) return "A Pi wallet address starts with G and has 56 characters. Copy it from your Pi Wallet, or leave it empty.";
-  if (type === "card" && !/^\d{4}$/.test(flat)) return "For Visa / Mastercard enter only the last 4 digits. Never enter a full card number.";
-  if (type !== "pi_wallet" && /\d{13,19}/.test(flat)) return "This looks like a full card number. For your safety it is not accepted; enter only the last 4 digits.";
-  if (type === "digital" && !/^[A-Za-z0-9:_.\-]{10,120}$/.test(v)) return "Enter a valid digital asset address (10 to 120 letters/digits).";
-  if (v.length > 120) return "The account text is too long.";
-  return "";
-}
-function maskAcc(v) { v = String(v || ""); return v.length > 12 ? v.slice(0, 4) + "…" + v.slice(-4) : (v.length > 4 ? "…" + v.slice(-4) : v); }
-function accLabel(h) { return h && h.accAddr ? (ACC_LABEL[h.accType] || "Account") + ": " + maskAcc(h.accAddr) : "Not set"; }
 function addBeneficiary() {
+  /* Minimum data only: name, relationship and inheritance share. No ID numbers, skills or payment accounts. */
   const name = $("bName").value.trim();
   const rel = $("bRel").value;
-  const qual = $("bQual").value.trim();
   const share = Math.round(parseFloat($("bShare").value) * 100) / 100;
-  if (!name || !qual) { notify("Enter beneficiary name and skills/qualification.", "t-err"); return; }
-  if (name.length > 80 || qual.length > 120) { notify("Name or qualification is too long.", "t-err"); return; }
+  if (!name) { notify("Enter the beneficiary's name.", "t-err"); return; }
+  if (name.length > 80) { notify("The name is too long.", "t-err"); return; }
   if (!isFinite(share) || share <= 0 || share > 100) { notify("Inheritance share must be between 0 and 100%.", "t-err"); return; }
-  const accType = ["pi_wallet", "bank", "card", "digital", "other"].indexOf($("bAccType").value) >= 0 ? $("bAccType").value : "pi_wallet";
-  const accAddr = ($("bAccAddr").value || "").trim();
-  const accErr = checkAccount(accType, accAddr);
-  if (accErr) { notify(accErr, "t-err"); return; }
   if (!ensureSession("heritage vault")) return;
   const u = ud();
   const total = heirTotal();
   if (r7(total + share) > 100) { notify(`Total inheritance cannot exceed 100%. Already allocated ${total}% — you can add at most ${r7(100 - total)}%.`, "t-err"); return; }
   const id = "h_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-  u.heirs.push({ id, name, rel, qual, share, accType, accAddr });
-  civicSaveHeir({ id, name, rel, qual, share, accType, accAddr });
-  const cEntry = registeredCountries.find(c => c.country === activeCountry);
-  const firstProject = cEntry && cEntry.projects[0] ? cEntry.projects[0] : "Infrastructure Project";
-  shortlistRecords.unshift({ heirId: id, owner: ownerKey(), name: `${name} (${rel})`, country: activeCountry, project: `${activeCountry} • ${firstProject}`, skill: qual, role: "Priority Project Specialist (" + qual + ")", status: "Shortlisted — Auto-Matched" });
-  $("bName").value = ""; $("bQual").value = ""; $("bAccAddr").value = "";
+  u.heirs.push({ id, name, rel, share });
+  civicSaveHeir({ id, name, rel, share });
+  $("bName").value = "";
   renderAll();
   notify(`${name} registered as Heir (${share}%). Allocated ${heirTotal()}% of 100%.`, "t-ok");
 }
@@ -3531,15 +3508,15 @@ function portfolioCert(o) {
     tot.inv += p.staked; tot.mine += p.staked * f; tot.d += d; tot.m += m; tot.y += y;
     return `<tr><td>${i + 1}</td><td>${e(a.country || c.country)}</td><td><strong>${e(p.title)}</strong></td><td>${e(dd)}</td><td>${e(durShort(durOf(a)))}</td>
       <td class="n">${e(fmtPi(p.staked))}</td><td class="n">${e(fmtPi(o.share))}%</td><td class="n">${e(fmtPi(p.staked * f))}</td>
-      <td class="n">${op ? e(fmtY(d, 5)) : "—"}</td><td class="n">${op ? e(fmtY(m, 4)) : "—"}</td><td class="n">${op ? e(fmtY(y, 3)) : "—"}</td><td>${e(o.account)}</td></tr>`;
-  }).join("") || '<tr><td colspan="12" style="text-align:center;padding:16px;">No investment recorded yet.</td></tr>';
+      <td class="n">${op ? e(fmtY(d, 5)) : "—"}</td><td class="n">${op ? e(fmtY(m, 4)) : "—"}</td><td class="n">${op ? e(fmtY(y, 3)) : "—"}</td></tr>`;
+  }).join("") || '<tr><td colspan="11" style="text-align:center;padding:16px;">No investment recorded yet.</td></tr>';
   const body = docHeaderHtml(c, o.idTitle, o.idRows) + `
   <h1>${e(o.title)}</h1>
   <div class="period">Certificate no. ${e(c.id)} &nbsp;•&nbsp; Issued ${e(c.dayStr)}</div>
   ${certBanner(k)}
   <p class="lead">${o.lead}</p>
   <table class="tx wide">
-    <thead><tr><th>#</th><th>Country</th><th>Project</th><th>Date of investment</th><th>Duration</th><th class="n">Invested (${e(PI_UNIT)})</th><th class="n">Share</th><th class="n">Share (${e(PI_UNIT)})</th><th class="n">Yield / day</th><th class="n">Yield / month</th><th class="n">Yield / year</th><th>Receiving account</th></tr></thead>
+    <thead><tr><th>#</th><th>Country</th><th>Project</th><th>Date of investment</th><th>Duration</th><th class="n">Invested (${e(PI_UNIT)})</th><th class="n">Share</th><th class="n">Share (${e(PI_UNIT)})</th><th class="n">Yield / day</th><th class="n">Yield / month</th><th class="n">Yield / year</th></tr></thead>
     <tbody>${rows}
     <tr><td></td><td colspan="4"><strong>Total</strong></td><td class="n">${e(fmtPi(tot.inv))}</td><td></td><td class="n">${e(fmtPi(tot.mine))}</td><td class="n">${e(fmtY(tot.d, 5))}</td><td class="n">${e(fmtY(tot.m, 4))}</td><td class="n">${e(fmtY(tot.y, 3))}</td><td></td></tr></tbody>
   </table>
@@ -3555,7 +3532,6 @@ function certOwner() {
   const share = r7(100 - heirTotal());
   portfolioCert({
     share, title: "CERTIFICATE OF INVESTMENT — PORTFOLIO", idTitle: "Certificate holder",
-    account: "Pi Wallet of @" + verifiedUser.username,
     idRows: `
         <tr><td>Holder</td><td>${e("@" + verifiedUser.username)}</td></tr>
         <tr><td>User ID (uid)</td><td>${e(verifiedUser.demo ? "demo" : verifiedUser.uid)}</td></tr>
@@ -3575,7 +3551,6 @@ function certHeir(heirId) {
   const e = escHtml, c = docCommon();
   portfolioCert({
     share: Number(h.share), title: "CERTIFICATE OF HEIR (BENEFICIARY)", idTitle: "Registered heir",
-    account: h.accAddr ? accLabel(h) : "Not set (heirs have no account in the app)",
     idRows: `
         <tr><td>Heir</td><td>${e(h.name)}</td></tr>
         <tr><td>Relationship</td><td>${e(h.rel)}</td></tr>
