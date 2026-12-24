@@ -77,6 +77,21 @@
     .panel.active { display: flex; }
 
     /* Hero / Banner */
+
+    /* ---- Project Tracker (tab 0) ---- */
+    .trk-sample { display:inline-block; background:#f43f5e; color:#fff; font-weight:900; font-size:12px; letter-spacing:.8px; padding:4px 10px; border-radius:6px; }
+    .trk-box { background: var(--card); border:1px solid var(--bdr); border-radius:16px; padding:16px; margin-top:14px; }
+    .trk-box h3 { font-size:15px; font-weight:800; margin-bottom:8px; }
+    .trk-box p, .trk-box li { font-size:12.5px; color:var(--muted); }
+    .trk-box ul { padding-left:18px; display:flex; flex-direction:column; gap:5px; }
+    .trk-funds { border-color: rgba(245,158,11,.55); }
+    .trk-risk { border-color: rgba(244,63,94,.45); }
+    .trk-ms { display:grid; grid-template-columns: 1fr; gap:8px; }
+    .trk-row { background: var(--card2); border:1px solid var(--bdr); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; }
+    .trk-row .t { font-weight:700; font-size:13px; }
+    .trk-row .m { font-size:12px; color:var(--muted); }
+    .trk-ev { font-family: monospace; font-size:11.5px; word-break:break-all; color:#e2e8f0; }
+    .trk-copy { font-size:11px; padding:3px 9px; border-radius:8px; border:1px solid var(--bdr); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; }
     .hero { background: linear-gradient(135deg, #2e1065 0%, #170b33 100%); border: 1px solid var(--bdr); border-radius: 16px; padding: 20px; }
     .eye { font-size: 11px; font-weight: 800; color: var(--gold2); text-transform: uppercase; letter-spacing: .8px; display: block; margin-bottom: 6px; }
     .hero h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
@@ -220,15 +235,7 @@
     #stmtFrame { width: 100%; height: 62vh; border: 1px solid var(--bdr); border-radius: 10px; background: #fff; }
     footer { border-top: 1px solid var(--bdr); padding: 22px 18px; text-align: center; font-size: 12px; color: #c4b5fd; background: #06040e; }
     footer a { color: var(--gold2); text-decoration: none; font-weight: 700; }
-      .tracker{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin:0 0 16px}
-    .tracker h2{font-size:1.15rem}.tracker h3{font-size:1rem;margin-top:12px}
-    .trk-flag{color:var(--gold2);font-weight:700;margin:6px 0 10px}
-    .trk-scroll{overflow-x:auto}.tracker table{width:100%;border-collapse:collapse;font-size:.85rem}
-    .tracker th,.tracker td{text-align:left;padding:8px;border-bottom:1px solid var(--bdr)}
-    .tracker summary{cursor:pointer;color:var(--blue);margin-top:10px}.tracker ul{padding-left:18px;margin-top:8px}
-    .m-card:has(#yieldVal),.m-card:has(#dailyVal){display:none}
-    html.noy #wealthGrid,html.noy #growthGrid,html.noy #growthNote,html.noy #claimsBox,html.noy .box:has(#releaseBtn),html.noy h2 + p[style] ~ p,html.noy .box:has(> [id^="heritageBox"]),html.noy [data-action^="cert"],html.noy table:has(#positionsBody) :is(th,td):nth-child(n+4){display:none}
-</style>
+  </style>
 </head>
 <body>
 
@@ -279,27 +286,6 @@
       </div>
     </div>
 
-    <!-- Public project tracker: static sample, readable without signing in -->
-    <section id="tracker" class="tracker" aria-labelledby="trk-h">
-      <h2 id="trk-h">Project tracker: village clean water point</h2>
-      <p class="trk-flag">SAMPLE DATA. No real project, partner or spending yet.</p>
-      <div class="trk-scroll"><table>
-        <thead><tr><th>Milestone</th><th>Planned date</th><th>Actual date</th><th>Status</th></tr></thead>
-        <tbody><tr><td>Community request recorded</td><td>10 Jan 2027</td><td>Not yet</td><td>Planned</td></tr><tr><td>Site survey and cost estimate</td><td>31 Jan 2027</td><td>Not yet</td><td>Planned</td></tr><tr><td>Water point built</td><td>31 Mar 2027</td><td>Not yet</td><td>Planned</td></tr><tr><td>First monthly water report</td><td>30 Apr 2027</td><td>Not yet</td><td>Planned</td></tr></tbody>
-      </table></div>
-      <h3>Spending</h3>
-      <p>No money has been spent. Each future entry will show date, amount, purpose, evidence and who checked it. Until someone independent checks it, it is marked “Not independently verified”.</p>
-      <details>
-        <summary>Who controls the funds, and how can this fail?</summary>
-        <ul>
-          <li>On Testnet, Test-Pi goes to the app wallet, controlled by the founder. It has no real value.</li>
-          <li>No government, cooperative or independent verifier has joined yet.</li>
-          <li>Who would own a real project and release its funds is not yet decided.</li>
-          <li>A project can be delayed, cancelled, run over budget or earn nothing. No return is promised.</li>
-        </ul>
-      </details>
-    </section>
-
     <!-- Country switcher: one country at a time -->
     <div id="countryBar" class="country-bar">
       <span class="cb-label">Viewing country:</span>
@@ -309,17 +295,27 @@
 
     <!-- 7 Platform Modules -->
     <nav class="tabs" role="tablist" aria-label="Platform modules">
-      <button class="tab active" role="tab" aria-selected="true" data-tab="t1">1. Registered Countries</button>
+      <button class="tab active" role="tab" aria-selected="true" data-tab="t0">Project Tracker</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t1">1. Registered Countries</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t2">2. Budget Vote &amp; Routing</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t3">3. Civic Asset and Fund</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t4">4. Daily Ad Check-In</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t5">5. My Investments &amp; Withdraw</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t6">6. Heritage (research)</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t6">6. Heritage &amp; Shortlist Board</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t7">7. Whitepaper &amp; Rules</button>
     </nav>
 
     <!-- TAB 1: REGISTERED COUNTRIES & REGISTRATION (STAGE 1) -->
-    <section id="t1" class="panel active" role="tabpanel">
+    <section id="t0" class="panel active" role="tabpanel">
+      <div class="hero">
+        <span class="eye">Public project tracker &bull; free to view &bull; no sign-in needed</span>
+        <h2>Project Tracker</h2>
+        <p>Dated milestones and spending records for a project, so anyone can check progress. <span class="trk-sample">SAMPLE DATA</span> &mdash; the project below is an example only. It is not a real project, and no real money or real Pi was spent on it.</p>
+      </div>
+      <div id="trkRoot"></div>
+    </section>
+
+    <section id="t1" class="panel" role="tabpanel">
       <div class="hero">
         <span class="eye">Stage 1 &bull; Sovereign &amp; Municipal Onboarding Registry</span>
         <h2>Registered Countries &amp; Public Infrastructure Pipelines</h2>
@@ -356,8 +352,8 @@
             <input id="regMaxCap" type="number" min="0.0000001" step="any" value="40" />
           </div>
           <div class="field">
-            <label for="regApy" hidden>Projected Yield % per year (declared estimate)</label>
-            <input id="regApy" hidden type="number" min="0" max="30" step="any" value="10" />
+            <label for="regApy">Projected Yield % per year (declared estimate)</label>
+            <input id="regApy" type="number" min="0" max="30" step="any" value="10" />
           </div>
           <div class="field">
             <label for="regDurType">Project durability (how long the project lasts)</label>
@@ -369,7 +365,7 @@
           <div class="field" id="regDurFixedBox" style="display:none;">
             <label for="regDurYears">Fixed term length (whole years)</label>
             <input id="regDurYears" type="number" min="1" max="99" step="1" value="10" />
-            <label for="regDurEnd" style="margin-top:8px;">Contributions are not withdrawable and no return is promised. End date:</label>
+            <label for="regDurEnd" style="margin-top:8px;">At the end of the term, every investor gets all their Pi plus the yield earned, then the project is:</label>
             <select id="regDurEnd">
               <option value="refund_dissolve" selected>Dissolved (closed)</option>
               <option value="refund_handover">Handed over to private operators</option>
@@ -428,6 +424,11 @@
         <p>Invest Pi in projects that are still seeking capital. Every project sets a <strong>minimum investment</strong> and a <strong>maximum equity cap per citizen</strong> so no single Pioneer can dominate. At <strong>100% funded</strong>, the project leaves this pool automatically and moves into the investors' portfolios (Tab 5). Returns are not guaranteed.</p>
       </div>
 
+      <div id="pausedBanner" role="status" style="display:none;background:rgba(245,158,11,.12);border:1px solid #f59e0b;border-radius:12px;padding:12px 14px;margin:0 0 14px;line-height:1.55;font-size:14px;">
+        <strong>Gutanga Pi byahagaritswe by'agateganyo</strong><br><span id="pausedRw"></span>
+        <div style="height:8px;"></div>
+        <strong>Contributions are temporarily paused</strong><br><span id="pausedEn"></span>
+      </div>
       <div id="assetList" class="grid"></div>
       <div id="fundedNote" class="empty-note"></div>
     </section>
@@ -446,9 +447,8 @@
     <!-- TAB 5: PORTFOLIO (STAGE 4), YIELD GROWTH, HERITAGE, WITHDRAW -->
     <section id="t5" class="panel" role="tabpanel">
       <div class="hero">
-        <span class="eye">Stage 4 &bull; Contributions and simulated returns</span>
-        <h2>My contributions</h2>
-        <p style="color:var(--gold2);font-weight:700">SIMULATION: any yield or revenue-sharing figure below is a test calculation. No income is promised or paid from it.</p>
+        <span class="eye">Stage 4 &bull; Investor Portfolio, Daily Yield Growth &amp; Pi Wallet Payouts</span>
+        <h2>My Investments, Daily Yield Growth &amp; Heritage Distribution</h2>
         <p>Projects you funded appear here. Once a project reaches <strong>100% funded</strong> it becomes operational and starts accruing <strong>estimated</strong> daily yield. Pending (unreleased) yield is shown separately from your available balance. Yield figures are projections, not guarantees.</p>
       </div>
 
@@ -642,9 +642,9 @@
     <!-- TAB 6: HERITAGE VAULT & RECRUITMENT NOTICEBOARD -->
     <section id="t6" class="panel" role="tabpanel">
       <div class="hero">
-        <span class="eye">Research idea, Testnet only</span>
+        <span class="eye">Generational Family Inheritance &amp; Merit-Based Shortlist Wall</span>
         <h2>Household Heritage Vault &amp; Official Recruitment Noticeboard</h2>
-        <p>Record who you would name as heirs (total up to 100%). This is a research idea: it is not a will and promises no income or inheritance.</p>
+        <p>Designate your spouse, children, or next of kin to share your lifetime infrastructure yields (total up to 100%), and see the shortlist assigning qualified investors &amp; heirs to project roles. Your heirs appear on the wall only to you.</p>
       </div>
 
       <!-- Beneficiary Form -->
@@ -682,7 +682,7 @@
       </div>
 
       <!-- Official Shortlist & Job Placement Noticeboard -->
-      <div class="box" hidden class="box" style="border-color: var(--blue);">
+      <div class="box" style="border-color: var(--blue);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
             <span class="eye" style="color:var(--blue);">Automated Merit &amp; Equity Placement Wall</span>
@@ -724,7 +724,7 @@
           <li><strong>Project lifecycle:</strong> (1) a ministry registers a project together with its daily broadcast ad; (2) Pioneers vote whether it belongs to Citizen Pi Funding or the State Tax Budget; (3) approved projects open for capped citizen funding while their ad runs; (4) at 100% funded the project leaves the open pool, its ad stops, and it moves into investors' portfolios where estimated yield accrues.</li>
           <li><strong>Participatory budget routing:</strong> Revenue-generating projects can route to Citizen Pi Funding; recurrent administration costs (e.g., salaries) stay under the State Tax Budget.</li>
           <li><strong>Household beneficiaries:</strong> A Pioneer may register family beneficiaries and inheritance shares (total up to 100%). Whether these wishes are legally enforceable depends on the laws of each country.</li>
-          <li><strong>Recruitment:</strong> a possible later phase. No job or priority is promised.</li>
+          <li><strong>Merit-based recruitment:</strong> Registered investors and heirs can be shortlisted for project roles based on declared skills. Employment is not guaranteed.</li>
         </ul>
 
         <h3>2. Core Governance &amp; Anti-Monopoly Rules</h3>
@@ -965,7 +965,7 @@ let lastDiag = "";              // connection diagnostics shown after a failed s
 let lastVerifyError = "";       // plain reason why the server could not confirm the identity
 const incompletePaymentIds = new Set();
 let verifyPromise = null;       // background server verification in progress
-let serverConfig = { pilotAutoRefund: false, payoutsEnabled: false, maxPayoutPi: 0 };
+let serverConfig = { pilotAutoRefund: false, payoutsEnabled: false, maxPayoutPi: 0, contributionsEnabled: true, paymentsStorageReady: true };
 let myPayouts = [];
 let adminInfo = null;
 let scopesTried = [];           // scopes attempted during sign-in (diagnostics)
@@ -1340,6 +1340,97 @@ function goHome() {
   closeDoc();
   openTab("t1");
 }
+
+/* ---------- PROJECT TRACKER (public, read-only; SAMPLE DATA) ---------- */
+/* The renderer takes a plain object, so a server-fed tracker can replace the sample later. */
+const SAMPLE_TRACKER = {
+  sample: true,
+  name: "Community Clean Water Point (SAMPLE)",
+  place: "Fictional village, Rwanda (SAMPLE)",
+  unit: "Test-Pi (sample units)",
+  target: 1000, minStake: 10, maxPerPerson: 250,
+  asOf: "2026-12-24",
+  milestones: [
+    { title: "Community agreement and site survey", planned: "2026-11-30", actual: "2026-12-04", status: "Completed" },
+    { title: "Funding target reached", planned: "2027-01-31", actual: null, status: "In progress" },
+    { title: "Borehole drilling and test pumping", planned: "2027-03-15", actual: null, status: "Not started" },
+    { title: "Pump, tank and tap stand installed", planned: "2027-04-30", actual: null, status: "Not started" },
+    { title: "Water committee trained, first monthly report", planned: "2027-06-15", actual: null, status: "Not started" },
+    { title: "Independent verification visit", planned: "2027-07-15", actual: null, status: "Not started" }
+  ],
+  spending: [
+    { date: "2026-12-02", amount: 12, purpose: "Site survey (sample)", evidence: "https://example.org/sample/receipt-001", verification: null },
+    { date: "2026-12-05", amount: 8, purpose: "Community meeting costs (sample)", evidence: "https://example.org/sample/receipt-002", verification: null }
+  ]
+};
+const TRK_RISKS = [
+  "The funding target may not be reached. Then the project may not start.",
+  "A project can be cancelled, delayed or cost more than planned. This app has no automatic refund for contributors.",
+  "The app wallet is one wallet controlled by one person. It could be lost, hacked or misused. There is no escrow and no multi-signature.",
+  "Returns may be zero. Nothing is promised or guaranteed: no income, no yield, no inherited returns.",
+  "Contributing does not give you legal ownership of any pump, pipe or land. Any legal arrangement would need separate review.",
+  "No government agreement exists in this sample. Any government role shown in this app is a proposal only.",
+  "Pi value can change, and servers and records can fail or be lost."
+];
+function trkFundsHtml() {
+  const env = effectiveEnv();
+  let lead, items = [];
+  if (env === "DEMO") {
+    lead = "Demo mode: no payments are possible here. This is what would apply on Testnet:";
+  } else if (contributionsPaused()) {
+    lead = "Today: contributions are DISABLED on Mainnet. No Pi is taken from your wallet. You can view and vote only.";
+  } else if (IS_TESTNET_APP) {
+    lead = "Today (Testnet): Test-Pi you send goes to the app wallet, which is controlled by the founder (Pi username @duseismael). It is not held by a government, an escrow or an independent custodian.";
+  } else {
+    lead = "Today: Pi you send goes to the app wallet, which is controlled by the founder (@duseismael). It is not held by a government, an escrow or an independent custodian.";
+  }
+  items.push("Who controls the funds: the founder, through one app wallet. Nothing is locked or released automatically.");
+  items.push("What you can expect: a record of your contribution and the progress and spending reports on this page. Nothing else is promised.");
+  items.push(serverConfig.pilotAutoRefund ? "Testnet only: the operator has switched on automatic return of Test-Pi for this pilot. This is a pilot setting, not a promise about Mainnet." : "Your contribution is not refundable through this app. If the project fails, the app does not automatically return it.");
+  items.push("Revenue sharing is NOT approved. Any sharing screen in this app is a simulation to show an idea. It needs separate review by Pi before any real use.");
+  items.push("Sample limits shown for this example: target " + SAMPLE_TRACKER.target + ", minimum " + SAMPLE_TRACKER.minStake + ", maximum per person " + SAMPLE_TRACKER.maxPerPerson + " (" + SAMPLE_TRACKER.unit + ").");
+  return '<h3>Who controls the funds, and what to expect</h3><p style="margin-bottom:8px"><strong>' + escHtml(lead) + '</strong></p><ul>' + items.map(i => '<li>' + escHtml(i) + '</li>').join("") + '</ul>';
+}
+function trkDaysLate(planned, actual) {
+  if (!planned || !actual) return 0;
+  return Math.round((Date.parse(actual) - Date.parse(planned)) / 86400000);
+}
+function renderTracker(t) {
+  const root = $("trkRoot"); if (!root) return;
+  t = t || SAMPLE_TRACKER;
+  const tagFor = s => s === "Completed" ? "tag-green" : (s === "In progress" ? "tag-gold" : (s === "Delayed" || s === "Cancelled" ? "tag-rose" : "tag"));
+  const ms = (t.milestones || []).map(m => {
+    const late = trkDaysLate(m.planned, m.actual);
+    const lateTxt = m.actual ? (late > 0 ? " (" + late + " days late)" : late < 0 ? " (" + (-late) + " days early)" : " (on time)") : "";
+    return '<div class="trk-row" data-ms><div class="t">' + escHtml(m.title) + ' <span class="tag ' + tagFor(m.status) + '">' + escHtml(m.status) + '</span></div>' +
+      '<div class="m">Planned: ' + escHtml(m.planned || "—") + ' &bull; Actual: ' + escHtml(m.actual || "not yet") + escHtml(lateTxt) + '</div></div>';
+  }).join("");
+  let total = 0;
+  const sp = (t.spending || []).map((r, i) => {
+    total += Number(r.amount) || 0;
+    const v = r.verification;
+    const ver = (v && v.by && v.date)
+      ? '<span class="tag tag-green">Independently verified</span> <span class="m">by ' + escHtml(v.by) + (v.org ? ' (' + escHtml(v.org) + ')' : '') + ' on ' + escHtml(v.date) + '</span>'
+      : '<span class="tag tag-rose">Not independently verified</span>';
+    return '<div class="trk-row" data-sp><div class="t">' + escHtml(r.date) + ' &bull; ' + escHtml(String(r.amount)) + ' ' + escHtml(t.unit || "") + '</div>' +
+      '<div class="m">Purpose: ' + escHtml(r.purpose) + '</div>' +
+      '<div class="m">Evidence (copy and check yourself): <span class="trk-ev">' + escHtml(r.evidence || "none") + '</span> <button class="trk-copy" type="button" data-copy="' + i + '">Copy</button></div>' +
+      '<div class="m">Verifier: ' + ver + '</div></div>';
+  }).join("");
+  root.innerHTML =
+    '<div class="trk-box"><h3>' + escHtml(t.name) + (t.sample ? ' <span class="trk-sample">SAMPLE DATA</span>' : '') + '</h3>' +
+    '<p>' + escHtml(t.place || "") + ' &bull; Data as of ' + escHtml(t.asOf || "—") + '</p></div>' +
+    '<div class="trk-box trk-funds" id="trkFunds">' + trkFundsHtml() + '</div>' +
+    '<div class="trk-box"><h3>Milestones</h3><div class="trk-ms">' + ms + '</div></div>' +
+    '<div class="trk-box"><h3>Spending</h3><p style="margin-bottom:8px">Total recorded: ' + total + ' ' + escHtml(t.unit || "") + '. Evidence is shown as text so you can check it yourself; the app does not open outside sites. "Independently verified" appears only when a named person or organisation has really checked the record.</p><div class="trk-ms">' + (sp || '<p>No spending recorded yet.</p>') + '</div></div>' +
+    '<div class="trk-box trk-risk"><h3>Risks and how a project can fail</h3><ul>' + TRK_RISKS.map(r => '<li>' + escHtml(r) + '</li>').join("") + '</ul></div>';
+  root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
+    const text = ((t.spending || [])[Number(b.getAttribute("data-copy"))] || {}).evidence || "";
+    try { navigator.clipboard.writeText(text).then(() => notify("Copied", "t-ok"), () => notify(text, "t-info")); } catch (e) { notify(text, "t-info"); }
+  }));
+}
+function renderTrackerFunds() { const b = $("trkFunds"); if (b) b.innerHTML = trkFundsHtml(); }
+
 function openTab(id) {
   document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".tab").forEach(t => { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
@@ -1349,7 +1440,7 @@ function openTab(id) {
   const btn = document.querySelector('.tab[data-tab="' + id + '"]');
   if (btn) { btn.classList.add("active"); btn.setAttribute("aria-selected", "true"); }
   const cb = $("countryBar");
-  if (cb) cb.style.display = (id === "t5" || id === "t7") ? "none" : "flex";
+  if (cb) cb.style.display = (id === "t0" || id === "t5" || id === "t7") ? "none" : "flex";
   try { sessionStorage.setItem("picivic_tab", id); } catch (e) {}
 }
 
@@ -1542,9 +1633,35 @@ async function loadServerConfig() {
     const r = await fetch(PAYMENT_BACKEND_URL + "/api/config", { cache: "no-store" });
     if (!r.ok) return;
     const d = await r.json();
-    serverConfig = { pilotAutoRefund: d.pilotAutoRefund === true, payoutsEnabled: d.payoutsEnabled === true, maxPayoutPi: d.maxPayoutPi };
+    serverConfig = {
+      pilotAutoRefund: d.pilotAutoRefund === true, payoutsEnabled: d.payoutsEnabled === true, maxPayoutPi: d.maxPayoutPi,
+      /* an older server does not send these fields: then contributions are NOT treated as paused */
+      contributionsEnabled: d.contributionsEnabled !== false, paymentsStorageReady: d.paymentsStorageReady !== false
+    };
     applyPilotNotice();
+    applyPausedState();
   } catch (e) { console.warn("[CONFIG]", e); }
+}
+
+/* ---------- contributions paused (the SERVER decides; the page only shows it) ---------- */
+const PAUSED_RW = "Gutanga Pi byahagaritswe by'agateganyo. Ushobora gukomeza gutora no kureba uko imishinga ihagaze n'amaraporo yayo. Nta Pi izakurwa muri wallet yawe.";
+const PAUSED_EN = "Contributions are temporarily paused. You can still vote and view project status and reports. No Pi will be taken from your wallet.";
+let lastPausedShown = false;
+function contributionsPaused() {
+  return effectiveEnv() === "MAINNET" && (serverConfig.contributionsEnabled === false || serverConfig.paymentsStorageReady === false);
+}
+function pausedToast() { notify(PAUSED_RW + "  •  " + PAUSED_EN, "t-err"); }
+function applyPausedState() {
+  renderTrackerFunds();
+  const paused = contributionsPaused();
+  const box = $("pausedBanner");
+  if (box) {
+    const rw = $("pausedRw"), en = $("pausedEn");
+    if (rw) rw.textContent = PAUSED_RW;
+    if (en) en.textContent = PAUSED_EN;
+    box.style.display = paused ? "" : "none";
+  }
+  if (paused !== lastPausedShown) { lastPausedShown = paused; try { renderAll(); } catch (e) { console.warn("[PAUSED] render", e); } }
 }
 
 // The pre-payment notice must match what the server really does with the money.
@@ -1989,7 +2106,7 @@ function durShort(d) {
 function durText(d) {
   if (!d) return "Not declared in the project registration";
   if (d.type !== "fixed") return "Long-lasting / perpetual — no end date declared";
-  return d.years + " year" + (d.years === 1 ? "" : "s") + " (fixed term). No return is promised." + (d.end === "refund_handover" ? "handed over to private operators" : "dissolved") + ". This is a commitment declared by the project sponsor; the application does not enforce it automatically.";
+  return d.years + " year" + (d.years === 1 ? "" : "s") + " (fixed term). At the end of the term every investor is to be returned all Pi invested plus the yield earned, and the project is then " + (d.end === "refund_handover" ? "handed over to private operators" : "dissolved") + ". This is a commitment declared by the project sponsor; the application does not enforce it automatically.";
 }
 
 /* ---------- yield engine (estimates) ---------- */
@@ -2223,13 +2340,15 @@ function renderAll() {
     const info = assetInfo(a);
     const pct = Math.min(100, Math.floor((a.raised / a.target) * 100));
     let btn;
-    if (info.reason) btn = `<button class="btn-sec" data-action="openPay" data-id="${escHtml(a.id)}">View Project Details</button>`;
+    if (contributionsPaused()) btn = `<button class="btn-sec" disabled>Paused &bull; Byahagaritswe</button>`;
+    else if (info.reason) btn = `<button class="btn-sec" data-action="openPay" data-id="${escHtml(a.id)}">View Project Details</button>`;
     else btn = `<button class="btn-gold" data-action="openPay" data-id="${escHtml(a.id)}">${demo ? "Invest from " + fmtPi(info.minAllowed) + " Pi (Demo)" : "Invest from " + fmtPi(info.minAllowed) + " Pi"}</button>`;
     return `
       <div class="card">
         <div>
           <div class="tags">
             <span class="tag">${escHtml(a.country)}</span><span class="tag">${escHtml(a.sector)}</span>
+            <span class="tag tag-green">${Number(a.apyPct).toFixed(1)}% Est. Yield</span>
             <span class="tag tag-gold">Open Citizen Funding</span>
             <span class="tag ${demo ? 'tag-rose' : 'tag-green'}">${demo ? "Demo • simulated" : NET_NAME}</span>
           </div>
@@ -2851,7 +2970,7 @@ function fillPayModal(keepAmount) {
   $("mTitle").textContent = a.title;
   let who = "";
   if (verifiedUser) who = ` • Investing as: @${verifiedUser.username}${verifiedUser.demo ? " (Demo)" : ""}`;
-  $("mSub").textContent = `${a.country} • ${a.sector}${who}`;
+  $("mSub").textContent = `${a.country} • ${a.sector} • Est. yield ${Number(a.apyPct).toFixed(1)}% (sponsor-declared)${who}`;
   $("mDetails").innerHTML = `
     <div class="stat-row">
       <span class="tag tag-gold">Target ${fmtPi(a.target)} Pi</span>
@@ -2948,6 +3067,7 @@ async function modalConnect() {
 function openPayModal(id) {
   const a = assets.find(x => x.id === id);
   if (!a) return;
+  if (contributionsPaused()) { openTab("t3"); pausedToast(); return; }   // no payment window while the server has paused contributions
   currentAsset = a;
   fillPayModal(false);
   const ack = $("ackRisk"); if (ack) ack.checked = false;   // the disclosure must be confirmed for every payment
@@ -2980,6 +3100,7 @@ async function confirmStake() {
   if (stakeInProgress) return;
   const asset = currentAsset;
   if (!asset) return;
+  if (contributionsPaused()) { closePayModal(); pausedToast(); return; }
   const v = validateAmount(asset, $("piAmt").value);
   if (!v.ok) { notify(v.error, "t-err"); updateAmountHint(); return; }
   const ackBox = $("ackRisk");
@@ -3060,8 +3181,17 @@ async function confirmStake() {
               body: JSON.stringify({ paymentId, projectId: asset.id, network: NET_UPPER })
             });
             const data = await r.json().catch(() => ({}));
-            if (!r.ok || data.approved !== true) throw new Error("Pi server approval was not confirmed: " + (data.error ? JSON.stringify(data.error) : "HTTP " + r.status));
+            if (!r.ok || data.approved !== true) {
+              if (data && (data.code === "CONTRIBUTIONS_PAUSED" || data.code === "STORAGE_UNAVAILABLE")) { const pe = new Error("Contributions paused"); pe.paused = true; throw pe; }
+              throw new Error("Pi server approval was not confirmed: " + (data.error ? JSON.stringify(data.error) : "HTTP " + r.status));
+            }
           } catch (e) {
+            if (e && e.paused) {
+              /* the server refused before approving: nothing was charged and the unapproved payment is cancelled */
+              serverConfig.contributionsEnabled = false;
+              closePayModal(); applyPausedState(); pausedToast(); restoreBtn();
+              throw e;
+            }
             console.error("Payment approval error:", e);
             notify("Payment approval error: " + netErr(e) + ". Do not start another payment yet.", "t-err");
             restoreBtn();
@@ -3691,9 +3821,10 @@ window.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  renderTracker();
   try {
     const t = sessionStorage.getItem("picivic_tab");
-    if (t && $(t)) openTab(t);
+    openTab(t && $(t) ? t : "t0");
   } catch (e) {}
 
   window.addEventListener("offline", () => { showEnvHelp("network"); notify("You are offline: network lost. Tap one of the buttons when you are back.", "t-err"); });
@@ -3712,7 +3843,5 @@ window.addEventListener("DOMContentLoaded", async () => {
 });
 
   </script>
-<script>if(typeof IS_TESTNET_APP!=="undefined"&&!IS_TESTNET_APP){var h=document.querySelector('[data-tab="t6"]');if(h)h.hidden=true;}</script>
-<script>if(!IS_TESTNET_APP){document.documentElement.classList.add("noy");var n=document.getElementById("positionsBody");if(n){var h=n.closest("table");h.insertAdjacentHTML("beforebegin","<p>No returns are offered on Mainnet. New contributions are paused.</p>");}}</script>
 </body>
 </html>
