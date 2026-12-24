@@ -205,6 +205,13 @@ const projectCatalog = new Map(
   loadProjectCatalog().map(project => [project.id, project])
 );
 
+/*
+  The catalog "raised" value is only the BASELINE (a sample / opening amount set by the operator).
+  Real contributions are added on top of it, and are restored from the stored payments at startup
+  (restoreProjectTotals). So never edit "raised" in PROJECT_CATALOG_JSON to include real payments.
+*/
+for (const project of projectCatalog.values()) project.baseRaised = project.raised;
+
 const paymentRecords = new Map();
 const paymentLocks = new Map();
 
@@ -1029,6 +1036,7 @@ app.get('/api/health', (req, res) => {
     a2u: a2uDiagnostics(),
     pilotAutoRefund: PILOT_AUTO_REFUND,
     contributionsEnabled: CONTRIBUTIONS_ENABLED,
+    paymentsStorageReady: paymentsStorageReady(),
     settlement:
       'User-to-app payments settle to the app wallet registered in the Pi Developer Portal; ' +
       'release to project recipients is a separate, documented disbursement.',
@@ -1108,6 +1116,8 @@ app.post('/api/payments/approve', async (req, res) => {
         'Contributions are paused on Pi Mainnet. Voting, project status and reports remain available.'
     });
   }
+
+  if (!paymentsStorageReady()) return storageUnavailable(res, 'approved');
 
   if (PILOT_AUTO_REFUND && !payoutsEnabled()) {
     return res.status(503).json({
@@ -1231,6 +1241,8 @@ app.post('/api/payments/complete', async (req, res) => {
 
   if (!user) return;
 
+  if (!paymentsStorageReady()) return storageUnavailable(res, 'completed');
+
   const paymentId =
     typeof req.body?.paymentId === 'string'
       ? req.body.paymentId.trim()
@@ -1284,6 +1296,17 @@ app.post('/api/payments/complete', async (req, res) => {
     const record =
       result.record;
 
+    /* Answer "completed" only after the payment record is safely stored. */
+    if (!(await persistNow())) {
+      return res.status(503).json({
+        completed: false,
+        code: 'RECORD_NOT_SAVED',
+        error:
+          'The payment is confirmed by Pi but could not be saved yet. Do not pay again: ' +
+          'it is completed automatically when you sign in again.'
+      });
+    }
+
     res.status(200).json({
       completed: true,
       duplicate:
@@ -1324,6 +1347,8 @@ app.post('/api/payments/incomplete', async (req, res) => {
     );
 
   if (!user) return;
+
+  if (!paymentsStorageReady()) return storageUnavailable(res, 'completed');
 
   const paymentId =
     typeof req.body?.paymentId === 'string'
@@ -1375,6 +1400,17 @@ app.post('/api/payments/incomplete', async (req, res) => {
 
     const record =
       result.record;
+
+    /* Answer "completed" only after the payment record is safely stored. */
+    if (!(await persistNow())) {
+      return res.status(503).json({
+        completed: false,
+        code: 'RECORD_NOT_SAVED',
+        error:
+          'The payment is confirmed by Pi but could not be saved yet. Do not pay again: ' +
+          'it is completed automatically when you sign in again.'
+      });
+    }
 
     res.status(200).json({
       completed: true,
@@ -1929,6 +1965,7 @@ app.get('/api/config', (req, res) => {
     network: NETWORK,
     pilotAutoRefund: PILOT_AUTO_REFUND,
     contributionsEnabled: CONTRIBUTIONS_ENABLED,
+    paymentsStorageReady: paymentsStorageReady(),
     payoutsEnabled: payoutsEnabled(),
     maxPayoutPi: MAX_PAYOUT_PI
   });
@@ -2052,6 +2089,7 @@ app.post('/api/admin/status', async (req, res) => {
     },
     pilotAutoRefund: PILOT_AUTO_REFUND,
     contributionsEnabled: CONTRIBUTIONS_ENABLED,
+    paymentsStorageReady: paymentsStorageReady(),
     maxPayoutPi: MAX_PAYOUT_PI,
     dailyCapPi: DAILY_PAYOUT_CAP_PI,
     walletPublicKey: walletPublicKey(),
@@ -2167,7 +2205,29 @@ app.post('/api/admin/payout/retry', async (req, res) => {
   });
 });
 
-app.use(express.static(__dirname));
+/*
+  PUBLIC FILES: an exact whitelist. Nothing else in this folder (server.js, package.json,
+  Dockerfile, test/, testlib/, notes, ...) is ever served. Add another public file only by
+  name through PUBLIC_EXTRA_FILES (comma separated, plain file names such as "robots.txt").
+  validation-key.txt is the Pi Developer Portal domain-verification file.
+*/
+const PUBLIC_DIR = process.env.PUBLIC_DIR
+  ? path.resolve(process.env.PUBLIC_DIR)
+  : __dirname;
+
+const PUBLIC_FILES = new Map([
+  ['/', 'index.html'],
+  ['/index.html', 'index.html'],
+  ['/privacy.html', 'privacy.html'],
+  ['/documents.js', 'documents.js'],
+  ['/validation-key.txt', 'validation-key.txt']
+]);
+
+String(process.env.PUBLIC_EXTRA_FILES || '')
+  .split(',')
+  .map(name => name.trim())
+  .filter(name => /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$/.test(name))
+  .forEach(name => PUBLIC_FILES.set('/' + name, name));
 
 app.get('*', (req, res) => {
   if (req.path.startsWith('/api/')) {
@@ -2177,16 +2237,18 @@ app.get('*', (req, res) => {
     });
   }
 
+  const file = PUBLIC_FILES.get(req.path);
+
+  if (!file) {
+    return res.status(404).json({ error: 'Not found.' });
+  }
+
   return res.sendFile(
-    path.join(
-      __dirname,
-      'index.html'
-    ),
+    path.join(PUBLIC_DIR, file),
+    { dotfiles: 'deny' },
     error => {
       if (error && !res.headersSent) {
-        res.status(404).json({
-          error: 'Not found. This server only provides the Civic Legacy API.'
-        });
+        res.status(404).json({ error: 'Not found.' });
       }
     }
   );
@@ -2228,6 +2290,66 @@ function databaseStatus() {
     lastSavedAt: dbState.lastSavedAt,
     error: dbState.error
   };
+}
+
+/* Payments are accepted only while the PostgreSQL store is loaded and healthy (fail closed). */
+function paymentsStorageReady() {
+  return dbState.loaded === true && dbState.error === null;
+}
+
+function storageUnavailable(res, action) {
+  return res.status(503).json({
+    [action]: false,
+    code: 'STORAGE_UNAVAILABLE',
+    error:
+      'Payments are temporarily unavailable because the secure database is not ready. ' +
+      'Nothing was charged. Please try again later.'
+  });
+}
+
+/* Waits for a running save, then saves again. true only if everything is written. */
+async function persistNow() {
+  if (!dbState.loaded) return false;
+
+  for (let i = 0; i < 20 && dbFlushing; i++) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+
+  return dbFlush();
+}
+
+/*
+  Rebuilds project.raised and status from the stored COMPLETED, NON-pilot payments.
+  Pilot (refunded) payments never count. Safe to call more than once: it always
+  recomputes baseline + stored payments and never adds twice.
+*/
+function restoreProjectTotals() {
+  const sums = new Map();
+
+  for (const record of paymentRecords.values()) {
+    if (!record || record.status !== 'completed' || record.pilot) continue;
+
+    const amount = Number(record.amount);
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+
+    if (!projectCatalog.has(record.projectId)) {
+      console.warn('[RESTORE] payment for an unknown project ignored:', record.projectId);
+      continue;
+    }
+
+    sums.set(record.projectId, r7((sums.get(record.projectId) || 0) + amount));
+  }
+
+  for (const project of projectCatalog.values()) {
+    const base = Number.isFinite(project.baseRaised) ? project.baseRaised : 0;
+    const restored = r7(Math.min(project.target, base + (sums.get(project.id) || 0)));
+
+    project.raised = restored;
+
+    if (restored >= project.target - 1e-9) project.status = 'OPERATIONAL';
+  }
+
+  console.log('[RESTORE] project totals rebuilt from', sums.size, 'project(s) with stored payments');
 }
 
 function dbShortError(error) {
@@ -2339,7 +2461,7 @@ async function dbLoad() {
 }
 
 async function dbFlush() {
-  if (!dbPool || !dbState.connected || !dbState.loaded || dbFlushing) return;
+  if (!dbPool || !dbState.connected || !dbState.loaded || dbFlushing) return false;
   dbFlushing = true;
 
   try {
@@ -2388,9 +2510,11 @@ async function dbFlush() {
 
     dbState.lastSavedAt = Date.now();
     dbState.error = null;
+    return true;
   } catch (error) {
     dbState.error = dbShortError(error);
     console.error('[DB] save failed:', dbState.error);
+    return false;
   } finally {
     dbFlushing = false;
   }
@@ -2404,6 +2528,7 @@ async function startPersistence() {
     if (await dbInit()) {
       try {
         await dbLoad();
+        restoreProjectTotals();
         dbState.loaded = true;
       } catch (error) {
         dbState.error = dbShortError(error);
@@ -2424,6 +2549,13 @@ const PORT =
 if (require.main === module) {
   (async () => {
     await startPersistence();
+
+    if (!paymentsStorageReady()) {
+      console.error(
+        '[SAFETY] PostgreSQL is not ready (set DATABASE_URL). Payments are DISABLED until it is; ' +
+        'everything else keeps working.'
+      );
+    }
 
     app.listen(
       PORT,
@@ -2469,6 +2601,9 @@ module.exports = {
   activityLog,
   requestPayout,
   finishPayment,
+  restoreProjectTotals,
+  paymentsStorageReady,
+  persistNow,
   startPersistence,
   dbFlush,
   dbState
