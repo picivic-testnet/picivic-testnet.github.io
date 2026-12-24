@@ -220,7 +220,13 @@
     #stmtFrame { width: 100%; height: 62vh; border: 1px solid var(--bdr); border-radius: 10px; background: #fff; }
     footer { border-top: 1px solid var(--bdr); padding: 22px 18px; text-align: center; font-size: 12px; color: #c4b5fd; background: #06040e; }
     footer a { color: var(--gold2); text-decoration: none; font-weight: 700; }
-  </style>
+      .tracker{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin:0 0 16px}
+    .tracker h2{font-size:1.15rem}.tracker h3{font-size:1rem;margin-top:12px}
+    .trk-flag{color:var(--gold2);font-weight:700;margin:6px 0 10px}
+    .trk-scroll{overflow-x:auto}.tracker table{width:100%;border-collapse:collapse;font-size:.85rem}
+    .tracker th,.tracker td{text-align:left;padding:8px;border-bottom:1px solid var(--bdr)}
+    .tracker summary{cursor:pointer;color:var(--blue);margin-top:10px}.tracker ul{padding-left:18px;margin-top:8px}
+</style>
 </head>
 <body>
 
@@ -270,6 +276,27 @@
         <div id="adVal" class="m-val c-blue">0.000 Pi</div>
       </div>
     </div>
+
+    <!-- Public project tracker: static sample, readable without signing in -->
+    <section id="tracker" class="tracker" aria-labelledby="trk-h">
+      <h2 id="trk-h">Project tracker: village clean water point</h2>
+      <p class="trk-flag">SAMPLE DATA. No real project, partner or spending yet.</p>
+      <div class="trk-scroll"><table>
+        <thead><tr><th>Milestone</th><th>Planned date</th><th>Actual date</th><th>Status</th></tr></thead>
+        <tbody><tr><td>Community request recorded</td><td>10 Jan 2027</td><td>Not yet</td><td>Planned</td></tr><tr><td>Site survey and cost estimate</td><td>31 Jan 2027</td><td>Not yet</td><td>Planned</td></tr><tr><td>Water point built</td><td>31 Mar 2027</td><td>Not yet</td><td>Planned</td></tr><tr><td>First monthly water report</td><td>30 Apr 2027</td><td>Not yet</td><td>Planned</td></tr></tbody>
+      </table></div>
+      <h3>Spending</h3>
+      <p>No money has been spent. Each future entry will show date, amount, purpose, evidence and who checked it. Until someone independent checks it, it is marked “Not independently verified”.</p>
+      <details>
+        <summary>Who controls the funds, and how can this fail?</summary>
+        <ul>
+          <li>On Testnet, Test-Pi goes to the app wallet, controlled by the founder. It has no real value.</li>
+          <li>No government, cooperative or independent verifier has joined yet.</li>
+          <li>Who would own a real project and release its funds is not yet decided.</li>
+          <li>A project can be delayed, cancelled, run over budget or earn nothing. No return is promised.</li>
+        </ul>
+      </details>
+    </section>
 
     <!-- Country switcher: one country at a time -->
     <div id="countryBar" class="country-bar">
