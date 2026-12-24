@@ -227,6 +227,7 @@
     .tracker th,.tracker td{text-align:left;padding:8px;border-bottom:1px solid var(--bdr)}
     .tracker summary{cursor:pointer;color:var(--blue);margin-top:10px}.tracker ul{padding-left:18px;margin-top:8px}
     .m-card:has(#yieldVal),.m-card:has(#dailyVal){display:none}
+    html.noy #wealthGrid,html.noy #growthGrid,html.noy #growthNote,html.noy #claimsBox,html.noy .box:has(#releaseBtn),html.noy h2 + p[style] ~ p,html.noy .box:has(> [id^="heritageBox"]),html.noy [data-action^="cert"],html.noy table:has(#positionsBody) :is(th,td):nth-child(n+4){display:none}
 </style>
 </head>
 <body>
@@ -3712,5 +3713,6 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   </script>
 <script>if(typeof IS_TESTNET_APP!=="undefined"&&!IS_TESTNET_APP){var h=document.querySelector('[data-tab="t6"]');if(h)h.hidden=true;}</script>
+<script>if(!IS_TESTNET_APP){document.documentElement.classList.add("noy");var n=document.getElementById("positionsBody");if(n){var h=n.closest("table");h.insertAdjacentHTML("beforebegin","<p>No returns are offered on Mainnet. New contributions are paused.</p>");}}</script>
 </body>
 </html>
