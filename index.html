@@ -310,7 +310,7 @@
       <div class="hero">
         <span class="eye">Public project tracker &bull; free to view &bull; no sign-in needed</span>
         <h2>Project Tracker</h2>
-        <p>Dated milestones and spending records for a project, so anyone can check progress. <span class="trk-sample">SAMPLE DATA</span> &mdash; the project below is an example only. It is not a real project, and no real money or real Pi was spent on it.</p>
+        <p id="trkIntro">Dated milestones and spending records for a project, so anyone can check progress. <span class="trk-sample">SAMPLE DATA</span> &mdash; the project below is an example only. It is not a real project, and no real money or real Pi was spent on it.</p>
       </div>
       <div id="trkRoot"></div>
     </section>
@@ -324,7 +324,12 @@
 
       <div id="countriesGrid" class="grid"></div>
 
-      <div class="box">
+      <div class="box" id="mainnetGovNote" style="display:none;">
+        <h3 style="color:var(--gold2); font-size:16px;">How governments join</h3>
+        <p style="font-size:13px;">Governments do not register themselves in this app. A government first signs an agreement with Civic Legacy. After that, Civic Legacy enrols its authorised Pi accounts, and the government registers projects in the Government portal. Every project is reviewed before it appears in the Project Tracker. Pi sign-in shows which Pioneer account is signing in; it does not prove that an organisation is real. The check is done by Civic Legacy from the signed agreement and is not a verification by Pi Network.</p>
+      </div>
+
+      <div class="box" id="regBox">
         <h3 style="color:var(--gold2); font-size:16px;">Register New Country / Ministry Project + Daily Ad</h3>
         <div class="f-grid">
           <div class="field">
@@ -1136,7 +1141,7 @@ function resolveUserCountry(user) {
   }
   if (!found) { try { found = matchRegistered(TZ_TO_COUNTRY[Intl.DateTimeFormat().resolvedOptions().timeZone]); } catch (e) {} }
   if (!found) { try { found = matchRegistered(ISO_TO_COUNTRY[String((navigator.language || "").split("-")[1] || "").toUpperCase()]); } catch (e) {} }
-  return found || registeredCountries[0].country;
+  return found || (registeredCountries[0] ? registeredCountries[0].country : null);
 }
 function setActiveCountry(name) {
   const m = matchRegistered(name);
@@ -1148,7 +1153,7 @@ function renderCountryBar() {
   $("countryChips").innerHTML = registeredCountries.map(c =>
     `<button class="chip ${c.country === activeCountry ? "active" : ""}" data-country="${escHtml(c.country)}">${escHtml(c.country)}${c.country === homeCountry ? " ★" : ""}</button>`
   ).join("");
-  $("countryHint").textContent = `Showing only ${activeCountry}'s projects` + (homeCountry ? " • ★ = your country (auto-selected)" : "");
+  $("countryHint").textContent = (activeCountry ? `Showing only ${activeCountry}'s projects` : "No government is registered yet") + (homeCountry ? " • ★ = your country (auto-selected)" : "");
 }
 
 /* ---------- Demo identity (Demo Mode only) ---------- */
@@ -1387,16 +1392,14 @@ function trkDaysLate(planned, actual) {
   if (!planned || !actual) return 0;
   return Math.round((Date.parse(actual) - Date.parse(planned)) / 86400000);
 }
-function renderTracker(t) {
-  const root = $("trkRoot"); if (!root) return;
-  t = t || SAMPLE_TRACKER;
-  const tagFor = s => s === "Completed" ? "tag-green" : (s === "In progress" ? "tag-gold" : (s === "Delayed" || s === "Cancelled" ? "tag-rose" : "tag"));
+function trackerProjectHtml(t, pi) {
+  const tagFor = st => st === "Completed" ? "tag-green" : (st === "In progress" ? "tag-gold" : (st === "Delayed" || st === "Cancelled" ? "tag-rose" : "tag"));
   const ms = (t.milestones || []).map(m => {
     const late = trkDaysLate(m.planned, m.actual);
     const lateTxt = m.actual ? (late > 0 ? " (" + late + " days late)" : late < 0 ? " (" + (-late) + " days early)" : " (on time)") : "";
     return '<div class="trk-row" data-ms><div class="t">' + escHtml(m.title) + ' <span class="tag ' + tagFor(m.status) + '">' + escHtml(m.status) + '</span></div>' +
       '<div class="m">Planned: ' + escHtml(m.planned || "—") + ' &bull; Actual: ' + escHtml(m.actual || "not yet") + escHtml(lateTxt) + '</div></div>';
-  }).join("");
+  }).join("") || '<p>No milestones recorded yet.</p>';
   let total = 0;
   const sp = (t.spending || []).map((r, i) => {
     total += Number(r.amount) || 0;
@@ -1406,20 +1409,68 @@ function renderTracker(t) {
       : '<span class="tag tag-rose">Not independently verified</span>';
     return '<div class="trk-row" data-sp><div class="t">' + escHtml(r.date) + ' &bull; ' + escHtml(String(r.amount)) + ' ' + escHtml(t.unit || "") + '</div>' +
       '<div class="m">Purpose: ' + escHtml(r.purpose) + '</div>' +
-      '<div class="m">Evidence (copy and check yourself): <span class="trk-ev">' + escHtml(r.evidence || "none") + '</span> <button class="trk-copy" type="button" data-copy="' + i + '">Copy</button></div>' +
+      '<div class="m">Evidence (copy and check yourself): <span class="trk-ev">' + escHtml(r.evidence || "none") + '</span> <button class="trk-copy" type="button" data-p="' + pi + '" data-copy="' + i + '">Copy</button></div>' +
       '<div class="m">Verifier: ' + ver + '</div></div>';
   }).join("");
-  root.innerHTML =
-    '<div class="trk-box"><h3>' + escHtml(t.name) + (t.sample ? ' <span class="trk-sample">SAMPLE DATA</span>' : '') + '</h3>' +
-    '<p>' + escHtml(t.place || "") + ' &bull; Data as of ' + escHtml(t.asOf || "—") + '</p></div>' +
-    '<div class="trk-box trk-funds" id="trkFunds">' + trkFundsHtml() + '</div>' +
+  const org = t.org
+    ? '<p style="margin-top:6px"><strong>Government:</strong> ' + escHtml(t.org.name) + ' (' + escHtml(t.org.country) + '). Agreement signed ' + escHtml(t.org.agreementSignedOn || "—") + '. ' + escHtml(t.org.checkedBy || "") + '</p>'
+    : "";
+  const demoTag = t.sample ? ' <span class="trk-sample">SAMPLE DATA</span>' : (t.demoNetwork ? ' <span class="trk-sample">TESTNET DEMO &bull; Test-Pi, no real value</span>' : "");
+  const hist = (t.history || []).slice(0, 10).map(h => '<li>' + escHtml(new Date(h.at).toISOString().slice(0, 10)) + ' &bull; ' + escHtml(String(h.action).replace(/_/g, " ")) + ' &bull; ' + escHtml(h.by) + '</li>').join("");
+  return '<div class="trk-box"><h3>' + escHtml(t.name) + demoTag + '</h3>' +
+    '<p>' + escHtml(t.place || "") + ' &bull; Data as of ' + escHtml(t.asOf || "—") + (t.target ? ' &bull; Target ' + escHtml(String(t.target)) + ' ' + escHtml(t.unit || "") : "") + '</p>' + org + '</div>' +
     '<div class="trk-box"><h3>Milestones</h3><div class="trk-ms">' + ms + '</div></div>' +
     '<div class="trk-box"><h3>Spending</h3><p style="margin-bottom:8px">Total recorded: ' + total + ' ' + escHtml(t.unit || "") + '. Evidence is shown as text so you can check it yourself; the app does not open outside sites. "Independently verified" appears only when a named person or organisation has really checked the record.</p><div class="trk-ms">' + (sp || '<p>No spending recorded yet.</p>') + '</div></div>' +
+    (hist ? '<div class="trk-box"><h3>Change history</h3><ul>' + hist + '</ul></div>' : "");
+}
+let trkCurrent = [];
+function renderTrackerList(list, emptyNote) {
+  const root = $("trkRoot"); if (!root) return;
+  trkCurrent = list || [];
+  const intro = $("trkIntro");
+  if (intro) intro.innerHTML = trkCurrent.some(x => x.sample)
+    ? 'Dated milestones and spending records for a project, so anyone can check progress. <span class="trk-sample">SAMPLE DATA</span> &mdash; the project below is an example only. It is not a real project, and no real money or real Pi was spent on it.'
+    : 'Dated milestones and spending records for projects registered by governments that signed an agreement with Civic Legacy. Only reviewed projects appear here.';
+  root.innerHTML =
+    '<div class="trk-box trk-funds" id="trkFunds">' + trkFundsHtml() + '</div>' +
+    (trkCurrent.length ? trkCurrent.map((t, i) => trackerProjectHtml(t, i)).join("") : '<div class="trk-box"><h3>No project yet</h3><p>' + escHtml(emptyNote || "No government project is registered yet.") + '</p></div>') +
     '<div class="trk-box trk-risk"><h3>Risks and how a project can fail</h3><ul>' + TRK_RISKS.map(r => '<li>' + escHtml(r) + '</li>').join("") + '</ul></div>';
   root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
-    const text = ((t.spending || [])[Number(b.getAttribute("data-copy"))] || {}).evidence || "";
+    const pr = trkCurrent[Number(b.getAttribute("data-p"))] || {};
+    const text = ((pr.spending || [])[Number(b.getAttribute("data-copy"))] || {}).evidence || "";
     try { navigator.clipboard.writeText(text).then(() => notify("Copied", "t-ok"), () => notify(text, "t-info")); } catch (e) { notify(text, "t-info"); }
   }));
+}
+function renderTracker(t) { renderTrackerList([t || SAMPLE_TRACKER]); }
+const TRK_EMPTY_MAINNET = "No government project is registered yet. A project appears here only after a government has signed an agreement with Civic Legacy and the project has been reviewed. This page shows real projects only; no sample data is shown on Mainnet.";
+function serverProjectToTracker(sp, network, asOf) {
+  return {
+    sample: false, demoNetwork: network === "testnet", name: sp.title, place: (sp.org ? sp.org.name + " • " + sp.org.country : "") + (sp.sector ? " • " + sp.sector : ""),
+    unit: network === "testnet" ? "Test-Pi" : "Pi", target: sp.target, asOf: asOf,
+    milestones: sp.milestones || [], spending: sp.spending || [], org: sp.org, history: sp.history || []
+  };
+}
+async function loadTracker() {
+  if (runtimeEnv !== "MAINNET") { renderTrackerList([SAMPLE_TRACKER]); return; }
+  const realMainnet = isRealMainnet();
+  try {
+    const r = await fetch(PAYMENT_BACKEND_URL + "/api/tracker", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    const list = (d.projects || []).map(p => serverProjectToTracker(p, d.network, d.asOf));
+    if (list.length) renderTrackerList(list);
+    else renderTrackerList(realMainnet ? [] : [SAMPLE_TRACKER], realMainnet ? TRK_EMPTY_MAINNET : "");
+  } catch (e) {
+    console.warn("[TRACKER]", e && e.message);
+    renderTrackerList(realMainnet ? [] : [SAMPLE_TRACKER], realMainnet ? "The project list could not be loaded right now. Please try again in a moment. No sample data is shown on Mainnet." : "");
+  }
+}
+function isRealMainnet() { return runtimeEnv === "MAINNET" && !IS_TESTNET_APP; }
+/* Mainnet shows REAL records only: remove the built-in sample countries, votes, projects and notices. */
+function clearSampleData() {
+  [ballots, assets, registeredCountries, shortlistRecords].forEach(arr => { arr.length = 0; });
+  const box = $("regBox"); if (box) box.style.display = "none";
+  const note = $("mainnetGovNote"); if (note) note.style.display = "";
 }
 function renderTrackerFunds() { const b = $("trkFunds"); if (b) b.innerHTML = trkFundsHtml(); }
 
@@ -3760,6 +3811,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   if (detectEnvironment() === false || runtimeEnv === "DISABLED") return;
 
   loadState();
+  if (isRealMainnet()) clearSampleData();
   setInterval(() => { if (settleDueBallots()) { renderAll(); notify("A voting period has ended. Votes were counted and the projects were routed.", "t-info"); } }, 60000);
   activeCountry = resolveUserCountry(null);
 
@@ -3803,7 +3855,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  renderTracker();
+  if (isRealMainnet()) renderTrackerList([], "Loading the project list...");
+  else renderTracker();
   try {
     const t = sessionStorage.getItem("picivic_tab");
     openTab(t && $(t) ? t : "t0");
@@ -3819,7 +3872,7 @@ window.addEventListener("DOMContentLoaded", async () => {
       showEnvHelp("sdk");
       notify(NET_NAME + " SDK is unavailable here. Open the app in Pi Browser, or retry.", "t-err");
     }
-    wakeBackend().then(() => loadServerConfig()).then(() => loadCivicState()).catch(error => console.warn("[MAINNET BACKEND]", error));
+    wakeBackend().then(() => loadServerConfig()).catch(() => {}).then(() => loadTracker()).then(() => loadCivicState()).catch(error => console.warn("[MAINNET BACKEND]", error));
   }
   handleResume();
 });
