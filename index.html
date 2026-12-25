@@ -92,6 +92,16 @@
     .trk-row .m { font-size:12px; color:var(--muted); }
     .trk-ev { font-family: monospace; font-size:11.5px; word-break:break-all; color:#e2e8f0; }
     .trk-copy { font-size:11px; padding:3px 9px; border-radius:8px; border:1px solid var(--bdr); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; }
+
+    /* ---- Government portal (tab 8) ---- */
+    .gov-form { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-top:8px; }
+    .gov-form label { font-size:11px; color:var(--muted); display:block; margin-bottom:2px; }
+    .gov-form input, .gov-form select, .gov-form textarea { width:100%; padding:8px; border-radius:8px; border:1px solid var(--bdr); background:#0d0820; color:#fff; font-size:13px; }
+    .gov-wide { grid-column: 1 / -1; }
+    .gov-lang { display:inline-flex; gap:4px; }
+    .gov-lang button { padding:4px 10px; border-radius:8px; border:1px solid var(--bdr); background:rgba(255,255,255,.06); color:#fff; cursor:pointer; font-size:12px; }
+    .gov-lang button.on { background: var(--purple); }
+    .gov-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
     .hero { background: linear-gradient(135deg, #2e1065 0%, #170b33 100%); border: 1px solid var(--bdr); border-radius: 16px; padding: 20px; }
     .eye { font-size: 11px; font-weight: 800; color: var(--gold2); text-transform: uppercase; letter-spacing: .8px; display: block; margin-bottom: 6px; }
     .hero h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
@@ -303,6 +313,7 @@
       <button class="tab" role="tab" aria-selected="false" data-tab="t5">5. My Contributions &amp; Records</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t6">6. Family Records (research demo)</button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t7">7. Whitepaper &amp; Rules</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t8">Government portal</button>
     </nav>
 
     <!-- TAB 1: REGISTERED COUNTRIES & REGISTRATION (STAGE 1) -->
@@ -702,6 +713,11 @@
           </table>
         </div>
       </div>
+    </section>
+
+    <!-- TAB 8: GOVERNMENT PORTAL (enrolled governments) + ADMIN CONSOLE -->
+    <section id="t8" class="panel" role="tabpanel">
+      <div id="govRoot"></div>
     </section>
 
     <!-- TAB 7: WHITEPAPER / CONCEPT NOTE & GOVERNANCE WALL -->
@@ -1218,7 +1234,7 @@ function markServerVerified() {
   verifiedUser.serverVerified = true;
   sessionToken = "pi-server-verified";
   updateSessionUI();
-  refreshMyPayouts(); refreshAdmin(); loadMyCivic();
+  refreshMyPayouts(); refreshAdmin(); loadMyCivic(); refreshGov();
   if ($("payModal").style.display === "flex") fillPayModal(true);
 }
 
@@ -1492,8 +1508,9 @@ function openTab(id) {
   const btn = document.querySelector('.tab[data-tab="' + id + '"]');
   if (btn) { btn.classList.add("active"); btn.setAttribute("aria-selected", "true"); }
   const cb = $("countryBar");
-  if (cb) cb.style.display = (id === "t0" || id === "t5" || id === "t7") ? "none" : "flex";
+  if (cb) cb.style.display = (id === "t0" || id === "t5" || id === "t7" || id === "t8") ? "none" : "flex";
   try { sessionStorage.setItem("picivic_tab", id); } catch (e) {}
+  if (id === "t8") renderGov();
 }
 
 /* ---------- environment (MAINNET / DEMO / DISABLED — never TESTNET) ---------- */
@@ -3805,6 +3822,209 @@ const ACTIONS = {
   adminPay: () => adminSendPayout(),
   adminRetry: (el) => adminRetryPayout(el.dataset.id)
 };
+
+
+/* ---------- GOVERNMENT PORTAL (tab 8): enrolled governments + platform admin console ---------- */
+/* Roles are decided by the SERVER. This page only shows what the server allows and sends the forms. */
+let govLang = "en";
+try { govLang = localStorage.getItem("picivic_gov_lang") === "rw" ? "rw" : "en"; } catch (e) {}
+const GT = {
+  title: ["Government portal", "Urubuga rwa Leta"],
+  intro: ["Governments that signed an agreement with Civic Legacy register their projects, milestones and spending here. Every project is reviewed before it appears in the public Project Tracker.", "Leta zasinye amasezerano na Civic Legacy zandikira hano imishinga yazo, intambwe z'ingenzi n'amafaranga yakoreshejwe. Buri mushinga ugenzurwa mbere yo kugaragara mu Project Tracker rusange."],
+  notVerified: ["Checked by Civic Legacy from a signed agreement. This is not a verification by Pi Network. Pi sign-in only shows which Pioneer account is signing in.", "Bigenzurwa na Civic Legacy hashingiwe ku masezerano yasinywe. Si ugenzura rya Pi Network. Kwinjira na Pi bigaragaza gusa konti ya Pioneer winjira."],
+  testnetBanner: ["TESTNET DEMO: test-Pi has no real value. The government, agreement and records here are a SAMPLE and agreements are PROPOSALS.", "TESTNET DEMO: test-Pi nta gaciro nyakuri ifite. Leta, amasezerano n'inyandiko biri hano ni IGITEGEREZO, kandi amasezerano ni IGITEKEREZO (proposal)."],
+  demoMode: ["Demo mode: the portal needs a real server. Open the app in Pi Browser and sign in.", "Demo: urubuga rukenera server nyakuri. Fungura app muri Pi Browser winjire."],
+  signIn: ["Connect your Pi wallet to see your role.", "Ihuze na Pi wallet kugira ngo ubone uruhare rwawe."],
+  loading: ["Loading...", "Birimo gutegurwa..."],
+  notEnrolled: ["This Pi account is not enrolled as a government member. A government is enrolled by Civic Legacy after the agreement is signed. Ask Civic Legacy to enrol your Pi username.", "Iyi konti ya Pi ntiyanditswe nk'umunyamuryango wa Leta. Leta yandikwa na Civic Legacy nyuma yo gusinya amasezerano. Saba Civic Legacy kwandika Pi username yawe."],
+  refresh: ["Refresh", "Ongera ushyire"],
+  org: ["Organisation", "Ikigo"], role: ["Your role", "Uruhare rwawe"], status: ["Status", "Imiterere"],
+  agreement: ["Agreement", "Amasezerano"], roleAdmin: ["Government admin", "Umuyobozi wa Leta"], roleStaff: ["Government staff", "Umukozi wa Leta"],
+  orgInactive: ["Your organisation is not active (agreement not recorded, or suspended).", "Ikigo cyawe nticyemewe (amasezerano ataranditswe, cyangwa cyahagaritswe)."],
+  newProject: ["New project", "Umushinga mushya"], editProject: ["Edit project", "Hindura umushinga"],
+  pTitle: ["Project title", "Umutwe w'umushinga"], pSector: ["Sector", "Urwego"], pDesc: ["Description", "Ibisobanuro"],
+  pTarget: ["Target", "Intego"], pMin: ["Minimum per person", "Hasi cyane kuri buri muntu"], pMax: ["Maximum per person (max 25% of target)", "Hejuru kuri buri muntu (ntirenze 25% by'intego)"],
+  save: ["Save", "Bika"], cancel: ["Cancel", "Reka"], edit: ["Edit", "Hindura"], submit: ["Submit for review", "Ohereza kugenzurwa"],
+  submitAdminOnly: ["Only a government admin can submit a project for review.", "Umuyobozi wa Leta gusa ni we woherereza umushinga kugenzurwa."],
+  frozen: ["Approved: the money terms are frozen. Only the wording can change.", "Wemejwe: amafaranga ntiyongera guhindurwa. Ibisobanuro gusa ni byo bihinduka."],
+  waiting: ["Submitted: waiting for review.", "Wohererejwe: utegereje kugenzurwa."],
+  rejected: ["Rejected", "Wanzwe"],
+  milestones: ["Milestones", "Intambwe z'ingenzi"], mTitle: ["Milestone", "Intambwe"], planned: ["Planned date", "Itariki iteganyijwe"], actual: ["Actual date", "Itariki yabaye"],
+  addMilestone: ["Add or update milestone", "Ongeraho cyangwa uvugurure intambwe"],
+  spending: ["Spending", "Amafaranga yakoreshejwe"], sDate: ["Date", "Itariki"], sAmount: ["Amount", "Amafaranga"], sPurpose: ["Purpose", "Icyo yakoreshejwe"],
+  sEvidence: ["Evidence (text or reference)", "Gihamya (inyandiko cyangwa nomero)"], addSpending: ["Add or correct spending", "Ongeraho cyangwa ukosore"],
+  verifiedBy: ["Independently verified by", "Yagenzuwe n'undi muntu: "], notVerified2: ["Not independently verified", "Ntiyagenzuwe n'undi muntu"],
+  locked: ["verified: locked", "yagenzuwe: ntihindurwa"],
+  adminTitle: ["Platform admin console", "Konsole y'umuyobozi wa platform"],
+  createOrg: ["Enrol a government (application)", "Andika Leta (ubusabe)"], orgName: ["Organisation name", "Izina ry'ikigo"], country: ["Country", "Igihugu"],
+  agreementRef: ["Agreement reference", "Nomero y'amasezerano"], signedOn: ["Signed on (YYYY-MM-DD)", "Yasinywe ku (YYYY-MM-DD)"],
+  recordAgreement: ["Record signed agreement (activates)", "Andika amasezerano yasinywe (yemeza)"],
+  suspend: ["Suspend", "Hagarika"], reactivate: ["Reactivate", "Ongera ufungure"],
+  addMember: ["Add member", "Ongeramo umunyamuryango"], piUser: ["Pi username", "Pi username"], roleLbl: ["Role", "Uruhare"],
+  remove: ["Remove", "Kuramo"], approve: ["Approve (public)", "Emeza (rusange)"], reject: ["Reject", "Anga"], reason: ["Reason", "Impamvu"],
+  toReview: ["Projects waiting for review", "Imishinga itegereje kugenzurwa"], none: ["None", "Nta n'umwe"],
+  verify: ["Mark as independently verified", "Emeza ko yagenzuwe n'undi muntu"], vBy: ["Checked by (person)", "Wagenzuye (umuntu)"], vOrg: ["Organisation", "Ikigo"], vNote: ["Note", "Icyitonderwa"],
+  verifyWarn: ["Only use this when someone really checked the record.", "Koresha ibi gusa iyo hari umuntu wagenzuye koko."],
+  changes: ["Recent changes", "Impinduka za vuba"], saved: ["Saved.", "Byabitswe."], failed: ["Not done: ", "Ntibyakozwe: "],
+  boundYes: ["Pi account linked", "Konti ya Pi yahujwe"], boundNo: ["waiting for first sign-in", "itegereje kwinjira bwa mbere"],
+  confirmSuspend: ["Suspend this organisation? Its members lose access and its projects leave the public tracker.", "Guhagarika iki kigo? Abanyamuryango bacyo ntibakongera kwinjira kandi imishinga yacyo ivanwa mu tracker rusange."],
+  confirmApprove: ["Approve this project? It becomes public in the Project Tracker.", "Kwemeza uyu mushinga? Uragaragara mu Project Tracker rusange."],
+  none2: ["No projects yet.", "Nta mushinga uraboneka."]
+};
+function gt(k) { const v = GT[k]; return v ? v[govLang === "rw" ? 1 : 0] : k; }
+const govState = { loading: false, loaded: false, me: null, admin: null, error: "", edit: { project: null, milestone: null, spending: null } };
+
+async function govCall(path, body) {
+  const r = await fetch(PAYMENT_BACKEND_URL + path, { method: "POST", headers: authHeaders(), body: JSON.stringify(body || {}), cache: "no-store" });
+  const data = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, data };
+}
+async function refreshGov() {
+  if (runtimeEnv !== "MAINNET" || !verifiedUser || verifiedUser.demo || !piAccessToken) {
+    govState.me = null; govState.admin = null; govState.loaded = false; renderGov(); return;
+  }
+  govState.loading = true; renderGov();
+  try {
+    const me = await govCall("/api/gov/me", {});
+    govState.me = me.ok ? me.data : null;
+    govState.admin = null;
+    if (adminInfo && (adminInfo.admin === true || adminInfo.staff === true)) {
+      const l = await govCall("/api/admin/gov", { action: "list" });
+      if (l.ok) govState.admin = l.data;
+    }
+    govState.error = "";
+  } catch (e) { govState.error = String(e && e.message || e); }
+  govState.loading = false; govState.loaded = true; renderGov();
+}
+function govFormValues(el) {
+  const box = el.closest("[data-form]"); const out = {};
+  if (box) box.querySelectorAll("[data-f]").forEach(i => { out[i.getAttribute("data-f")] = i.value; });
+  return out;
+}
+async function govSend(path, body, okMsg) {
+  try {
+    const r = await govCall(path, body);
+    if (!r.ok) { notify(gt("failed") + ((r.data && r.data.error) || ("HTTP " + r.status)), "t-err"); return false; }
+    notify(okMsg || gt("saved"), "t-ok");
+    govState.edit = { project: null, milestone: null, spending: null };
+    await refreshGov();
+    return true;
+  } catch (e) { notify(gt("failed") + (e && e.message), "t-err"); return false; }
+}
+function govField(label, key, val, type, extra) {
+  return '<div' + (extra === "wide" ? ' class="gov-wide"' : '') + '><label>' + escHtml(label) + '</label><input data-f="' + key + '" type="' + (type || "text") + '" value="' + escHtml(val === undefined || val === null ? "" : String(val)) + '"' + (type === "number" ? ' step="any" min="0"' : "") + ' /></div>';
+}
+function govStatusTag(st) {
+  const cls = st === "approved" ? "tag-green" : st === "submitted" ? "tag-gold" : st === "rejected" ? "tag-rose" : "tag";
+  return '<span class="tag ' + cls + '">' + escHtml(st) + '</span>';
+}
+function govProjectForm(p) {
+  const e = govState.edit.project;
+  const v = e || {};
+  const frozen = e && e.status === "approved";
+  return '<div class="trk-box" data-form><h3>' + escHtml(e ? gt("editProject") : gt("newProject")) + '</h3>' +
+    (frozen ? '<p>' + escHtml(gt("frozen")) + '</p>' : "") +
+    '<div class="gov-form">' + govField(gt("pTitle"), "title", v.title, "text", "wide") + govField(gt("pSector"), "sector", v.sector) +
+    govField(gt("pTarget") + " (" + PI_UNIT + ")", "target", v.target, "number") + govField(gt("pMin"), "minStake", v.minStake, "number") + govField(gt("pMax"), "maxCap", v.maxCap, "number") +
+    '<div class="gov-wide"><label>' + escHtml(gt("pDesc")) + '</label><textarea data-f="description" rows="2">' + escHtml(v.description || "") + '</textarea></div></div>' +
+    '<div class="gov-actions"><button class="btn-gold" data-action="govSaveProject" data-id="' + escHtml(e ? e.id : "") + '">' + escHtml(gt("save")) + '</button>' +
+    (e ? '<button class="btn-sec" data-action="govCancelEdit">' + escHtml(gt("cancel")) + '</button>' : "") + '</div></div>';
+}
+function govProjectCard(p, role) {
+  const mE = govState.edit.milestone && govState.edit.milestone.projectId === p.id ? govState.edit.milestone : {};
+  const sE = govState.edit.spending && govState.edit.spending.projectId === p.id ? govState.edit.spending : {};
+  const ms = (p.milestones || []).map(m => '<div class="trk-row"><div class="t">' + escHtml(m.title) + ' <span class="tag">' + escHtml(m.status) + '</span></div><div class="m">' + escHtml(gt("planned")) + ': ' + escHtml(m.planned) + ' • ' + escHtml(gt("actual")) + ': ' + escHtml(m.actual || "—") + '</div>' +
+    '<div class="gov-actions"><button class="btn-sec" data-action="govEditMilestone" data-pid="' + escHtml(p.id) + '" data-id="' + escHtml(m.id) + '">' + escHtml(gt("edit")) + '</button></div></div>').join("") || '<p>' + escHtml(gt("none2")) + '</p>';
+  const sp = (p.spending || []).map(r => {
+    const v = r.verification;
+    const ver = v ? '<span class="tag tag-green">' + escHtml(gt("verifiedBy")) + escHtml(v.by) + '</span> <span class="m">(' + escHtml(gt("locked")) + ')</span>' : '<span class="tag tag-rose">' + escHtml(gt("notVerified2")) + '</span>';
+    return '<div class="trk-row"><div class="t">' + escHtml(r.date) + ' • ' + escHtml(String(r.amount)) + ' ' + escHtml(PI_UNIT) + '</div><div class="m">' + escHtml(r.purpose) + '</div><div class="m trk-ev">' + escHtml(r.evidence || "") + '</div><div class="m">' + ver + '</div>' +
+      (v ? "" : '<div class="gov-actions"><button class="btn-sec" data-action="govEditSpending" data-pid="' + escHtml(p.id) + '" data-id="' + escHtml(r.id) + '">' + escHtml(gt("edit")) + '</button></div>') + '</div>';
+  }).join("") || '<p>' + escHtml(gt("none2")) + '</p>';
+  const note = p.status === "submitted" ? gt("waiting") : (p.status === "rejected" && p.rejectReason ? gt("rejected") + ": " + p.rejectReason : "");
+  const canSubmit = (p.status === "draft" || p.status === "rejected");
+  return '<div class="trk-box" data-gp="' + escHtml(p.id) + '"><h3>' + escHtml(p.title) + ' ' + govStatusTag(p.status) + '</h3>' +
+    '<p>' + escHtml(gt("pTarget")) + ': ' + escHtml(String(p.target)) + ' ' + escHtml(PI_UNIT) + ' • ' + escHtml(gt("pMin")) + ': ' + escHtml(String(p.minStake)) + ' • ' + escHtml(gt("pMax")) + ': ' + escHtml(String(p.maxCap)) + '</p>' +
+    (note ? '<p><strong>' + escHtml(note) + '</strong></p>' : "") +
+    '<div class="gov-actions">' + (p.status !== "submitted" ? '<button class="btn-sec" data-action="govEditProject" data-id="' + escHtml(p.id) + '">' + escHtml(gt("edit")) + '</button>' : "") +
+    (canSubmit ? (role === "admin" ? '<button class="btn-gold" data-action="govSubmit" data-id="' + escHtml(p.id) + '">' + escHtml(gt("submit")) + '</button>' : '<span class="m">' + escHtml(gt("submitAdminOnly")) + '</span>') : "") + '</div>' +
+    '<h3 style="margin-top:12px">' + escHtml(gt("milestones")) + '</h3><div class="trk-ms">' + ms + '</div>' +
+    '<div data-form class="trk-row"><div class="t">' + escHtml(gt("addMilestone")) + '</div><div class="gov-form">' + govField(gt("mTitle"), "title", mE.title, "text", "wide") + govField(gt("planned"), "planned", mE.planned, "date") + govField(gt("actual"), "actual", mE.actual, "date") +
+    '<div><label>' + escHtml(gt("status")) + '</label><select data-f="status">' + ["Not started", "In progress", "Completed", "Delayed", "Cancelled"].map(x => '<option' + (mE.status === x ? " selected" : "") + '>' + x + '</option>').join("") + '</select></div></div>' +
+    '<div class="gov-actions"><button class="btn-gold" data-action="govSaveMilestone" data-pid="' + escHtml(p.id) + '" data-id="' + escHtml(mE.id || "") + '">' + escHtml(gt("save")) + '</button></div></div>' +
+    '<h3 style="margin-top:12px">' + escHtml(gt("spending")) + '</h3><div class="trk-ms">' + sp + '</div>' +
+    '<div data-form class="trk-row"><div class="t">' + escHtml(gt("addSpending")) + '</div><div class="gov-form">' + govField(gt("sDate"), "date", sE.date, "date") + govField(gt("sAmount") + " (" + PI_UNIT + ")", "amount", sE.amount, "number") + govField(gt("sPurpose"), "purpose", sE.purpose, "text", "wide") + govField(gt("sEvidence"), "evidence", sE.evidence, "text", "wide") + '</div>' +
+    '<div class="gov-actions"><button class="btn-gold" data-action="govSaveSpending" data-pid="' + escHtml(p.id) + '" data-id="' + escHtml(sE.id || "") + '">' + escHtml(gt("save")) + '</button></div></div></div>';
+}
+function govAdminHtml(a) {
+  const orgs = (a.orgs || []).map(o => {
+    const members = (o.members || []).map(m => '<li>@' + escHtml(m.username) + ' • ' + escHtml(m.role) + ' • ' + escHtml(m.uid ? gt("boundYes") : gt("boundNo")) + ' <button class="btn-sec" data-action="govRemoveMember" data-oid="' + escHtml(o.id) + '" data-user="' + escHtml(m.username) + '">' + escHtml(gt("remove")) + '</button></li>').join("");
+    return '<div class="trk-row" data-org="' + escHtml(o.id) + '"><div class="t">' + escHtml(o.name) + ' (' + escHtml(o.country) + ') ' + govStatusTag(o.status) + '</div>' +
+      '<div class="m">' + escHtml(gt("agreement")) + ': ' + escHtml(o.agreement ? o.agreement.ref + " • " + o.agreement.signedOn : "—") + '</div>' +
+      '<ul>' + members + '</ul>' +
+      '<div data-form><div class="gov-form">' + govField(gt("agreementRef"), "agreementRef", "") + govField(gt("signedOn"), "signedOn", "", "date") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govRecordAgreement" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("recordAgreement")) + '</button>' +
+      (o.status === "active" ? '<button class="btn-sec" data-action="govSuspend" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("suspend")) + '</button>' : (o.status === "suspended" ? '<button class="btn-sec" data-action="govReactivate" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("reactivate")) + '</button>' : "")) + '</div></div>' +
+      '<div data-form><div class="gov-form">' + govField(gt("piUser"), "username", "") + '<div><label>' + escHtml(gt("roleLbl")) + '</label><select data-f="role"><option value="staff">staff</option><option value="admin">admin</option></select></div></div><div class="gov-actions"><button class="btn-sec" data-action="govAddMember" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("addMember")) + '</button></div></div></div>';
+  }).join("");
+  const review = (a.projects || []).filter(p => p.status === "submitted").map(p =>
+    '<div class="trk-row" data-form><div class="t">' + escHtml(p.title) + ' • ' + escHtml(String(p.target)) + ' ' + escHtml(PI_UNIT) + '</div><div class="gov-form">' + govField(gt("reason"), "reason", "", "text", "wide") + '</div>' +
+    '<div class="gov-actions"><button class="btn-gold" data-action="govApprove" data-id="' + escHtml(p.id) + '">' + escHtml(gt("approve")) + '</button><button class="btn-sec" data-action="govReject" data-id="' + escHtml(p.id) + '">' + escHtml(gt("reject")) + '</button></div></div>').join("") || '<p>' + escHtml(gt("none")) + '</p>';
+  const verify = (a.projects || []).filter(p => p.status === "approved").map(p => (p.spending || []).filter(r => !r.verification).map(r =>
+    '<div class="trk-row" data-form><div class="t">' + escHtml(p.title) + ' • ' + escHtml(r.date) + ' • ' + escHtml(String(r.amount)) + ' • ' + escHtml(r.purpose) + '</div><div class="gov-form">' + govField(gt("vBy"), "by", "") + govField(gt("vOrg"), "org", "") + govField(gt("vNote"), "note", "") + '</div>' +
+    '<div class="gov-actions"><button class="btn-sec" data-action="govVerify" data-pid="' + escHtml(p.id) + '" data-id="' + escHtml(r.id) + '">' + escHtml(gt("verify")) + '</button></div></div>').join("")).join("");
+  const ch = (a.changes || []).slice(0, 15).map(c => '<li>' + escHtml(new Date(c.at).toISOString().slice(0, 16).replace("T", " ")) + ' • ' + escHtml(String(c.action).replace(/_/g, " ")) + ' • ' + escHtml((c.by && c.by.role) || "") + '</li>').join("");
+  return '<div class="trk-box trk-funds"><h3>' + escHtml(gt("adminTitle")) + '</h3>' +
+    '<div data-form><h3 style="font-size:13px">' + escHtml(gt("createOrg")) + '</h3><div class="gov-form">' + govField(gt("orgName"), "name", "") + govField(gt("country"), "country", "") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govCreateOrg">' + escHtml(gt("save")) + '</button></div></div>' +
+    '<div style="margin-top:10px" class="trk-ms">' + orgs + '</div>' +
+    '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("toReview")) + '</h3><div class="trk-ms">' + review + '</div>' +
+    '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("verify")) + '</h3><p>' + escHtml(gt("verifyWarn")) + '</p><div class="trk-ms">' + (verify || '<p>' + escHtml(gt("none")) + '</p>') + '</div>' +
+    '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("changes")) + '</h3><ul>' + ch + '</ul></div>';
+}
+function renderGov() {
+  const root = $("govRoot"); if (!root) return;
+  const lang = '<span class="gov-lang"><button data-action="govLang" data-lang="en" class="' + (govLang === "en" ? "on" : "") + '">EN</button><button data-action="govLang" data-lang="rw" class="' + (govLang === "rw" ? "on" : "") + '">RW</button></span>';
+  let body = "";
+  if (runtimeEnv !== "MAINNET") body = '<div class="trk-box"><p>' + escHtml(gt("demoMode")) + '</p></div>';
+  else if (!verifiedUser || verifiedUser.demo || !piAccessToken) body = '<div class="trk-box"><p>' + escHtml(gt("signIn")) + '</p></div>';
+  else if (govState.loading && !govState.loaded) body = '<div class="trk-box"><p>' + escHtml(gt("loading")) + '</p></div>';
+  else {
+    const me = govState.me;
+    if (me && me.member) {
+      body += '<div class="trk-box"><h3>' + escHtml(me.org.name) + ' (' + escHtml(me.org.country) + ') ' + govStatusTag(me.org.status) + '</h3><p>' + escHtml(gt("role")) + ': <strong>' + escHtml(me.role === "admin" ? gt("roleAdmin") : gt("roleStaff")) + '</strong> • ' + escHtml(gt("agreement")) + ': ' + escHtml(me.org.agreement ? me.org.agreement.ref + " • " + me.org.agreement.signedOn : "—") + '</p></div>';
+      if (!me.active) body += '<div class="trk-box trk-risk"><p>' + escHtml(gt("orgInactive")) + '</p></div>';
+      else body += govProjectForm() + (me.projects || []).map(p => govProjectCard(p, me.role)).join("");
+    } else if (!govState.admin) {
+      body += '<div class="trk-box"><p>' + escHtml(gt("notEnrolled")) + '</p></div>';
+    }
+    if (govState.admin) body += govAdminHtml(govState.admin);
+    if (govState.error) body += '<div class="trk-box trk-risk"><p>' + escHtml(govState.error) + '</p></div>';
+  }
+  root.innerHTML = '<div class="hero"><span class="eye">' + escHtml(IS_TESTNET_APP ? "Pi Testnet • DEMO" : "Pi Mainnet") + '</span><h2>' + escHtml(gt("title")) + ' ' + lang + '</h2><p>' + escHtml(gt("intro")) + '</p></div>' +
+    (IS_TESTNET_APP ? '<div class="trk-box trk-risk"><p><strong>' + escHtml(gt("testnetBanner")) + '</strong></p></div>' : "") +
+    '<div class="trk-box"><p>' + escHtml(gt("notVerified")) + '</p><div class="gov-actions"><button class="btn-sec" data-action="govRefresh">' + escHtml(gt("refresh")) + '</button></div></div>' + body;
+}
+const govMeProject = id => ((govState.me && govState.me.projects) || []).find(x => x.id === id);
+Object.assign(ACTIONS, {
+  govLang: (el) => { govLang = el.dataset.lang === "rw" ? "rw" : "en"; try { localStorage.setItem("picivic_gov_lang", govLang); } catch (e) {} renderGov(); },
+  govRefresh: () => refreshGov(),
+  govCancelEdit: () => { govState.edit.project = null; renderGov(); },
+  govEditProject: (el) => { govState.edit.project = govMeProject(el.dataset.id) || null; renderGov(); const f = $("govRoot").querySelector('[data-f="title"]'); if (f) f.scrollIntoView({ block: "center" }); },
+  govSaveProject: (el) => { const v = govFormValues(el); govSend("/api/gov/project", { id: el.dataset.id || undefined, title: v.title, sector: v.sector, description: v.description, target: v.target, minStake: v.minStake, maxCap: v.maxCap }); },
+  govSubmit: (el) => govSend("/api/gov/project/submit", { id: el.dataset.id }),
+  govEditMilestone: (el) => { const p = govMeProject(el.dataset.pid); const m = p && p.milestones.find(x => x.id === el.dataset.id); govState.edit.milestone = m ? Object.assign({ projectId: p.id }, m) : null; renderGov(); },
+  govSaveMilestone: (el) => { const v = govFormValues(el); govSend("/api/gov/milestone", { projectId: el.dataset.pid, id: el.dataset.id || undefined, title: v.title, planned: v.planned, actual: v.actual || undefined, status: v.status }); },
+  govEditSpending: (el) => { const p = govMeProject(el.dataset.pid); const r = p && p.spending.find(x => x.id === el.dataset.id); govState.edit.spending = r ? Object.assign({ projectId: p.id }, r) : null; renderGov(); },
+  govSaveSpending: (el) => { const v = govFormValues(el); govSend("/api/gov/spending", { projectId: el.dataset.pid, id: el.dataset.id || undefined, date: v.date, amount: v.amount, purpose: v.purpose, evidence: v.evidence }); },
+  govCreateOrg: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "create_org", name: v.name, country: v.country }); },
+  govRecordAgreement: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "record_agreement", orgId: el.dataset.oid, agreementRef: v.agreementRef, signedOn: v.signedOn }); },
+  govSuspend: async (el) => { if (await uiConfirm({ tag: gt("adminTitle"), title: gt("suspend"), html: escHtml(gt("confirmSuspend")) })) govSend("/api/admin/gov", { action: "suspend", orgId: el.dataset.oid }); },
+  govReactivate: (el) => govSend("/api/admin/gov", { action: "reactivate", orgId: el.dataset.oid }),
+  govAddMember: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "add_member", orgId: el.dataset.oid, username: v.username, role: v.role }); },
+  govRemoveMember: (el) => govSend("/api/admin/gov", { action: "remove_member", orgId: el.dataset.oid, username: el.dataset.user }),
+  govApprove: async (el) => { if (await uiConfirm({ tag: gt("adminTitle"), title: gt("approve"), html: escHtml(gt("confirmApprove")) })) govSend("/api/admin/gov", { action: "approve_project", projectId: el.dataset.id }); },
+  govReject: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "reject_project", projectId: el.dataset.id, reason: v.reason }); },
+  govVerify: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "verify_spending", projectId: el.dataset.pid, spendingId: el.dataset.id, by: v.by, org: v.org, note: v.note }); }
+});
 
 /* ---------- start-up ---------- */
 window.addEventListener("DOMContentLoaded", async () => {
