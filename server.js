@@ -157,14 +157,17 @@ function normalizeProject(value) {
   return project;
 }
 
+/* The built-in sample projects (with sample "raised" amounts) exist on TESTNET only.
+   Mainnet starts with an empty catalog: it shows real projects only. */
+function builtInProjects() {
+  if (NETWORK !== 'testnet') return [];
+  return DEFAULT_PROJECTS.map(normalizeProject).filter(Boolean);
+}
+
 function loadProjectCatalog() {
   const raw = process.env.PROJECT_CATALOG_JSON;
 
-  if (!raw) {
-    return DEFAULT_PROJECTS
-      .map(normalizeProject)
-      .filter(Boolean);
-  }
+  if (!raw) return builtInProjects();
 
   try {
     const parsed = JSON.parse(raw);
@@ -195,9 +198,7 @@ function loadProjectCatalog() {
       error.message
     );
 
-    return DEFAULT_PROJECTS
-      .map(normalizeProject)
-      .filter(Boolean);
+    return builtInProjects();
   }
 }
 
@@ -2205,6 +2206,587 @@ app.post('/api/admin/payout/retry', async (req, res) => {
   });
 });
 
+/* =====================================================================
+   GOVERNMENT PORTAL REGISTRY (3A)
+   Governments are enrolled by the PLATFORM ADMIN after an agreement is signed OUTSIDE the app.
+   Pi sign-in proves which Pioneer account is signing in; it does NOT prove that an organisation
+   is real. The agreement record and the enrolled Pi account are what the platform relies on, and
+   the app says so ("Checked by Civic Legacy from a signed agreement. Not verified by Pi Network").
+   Roles are decided here, on the server. A Pioneer who is not enrolled can never edit anything.
+   Works on Mainnet and Testnet. It holds REAL records only: no sample data is stored here.
+   ===================================================================== */
+const govOrgs = new Map();       /* id -> organisation */
+const govProjects = new Map();   /* id -> project (milestones and spending inside) */
+const changeLog = new Map();     /* id -> change history entry (append only) */
+let changeSeq = 0;
+
+const MILESTONE_STATUSES = ['Not started', 'In progress', 'Completed', 'Delayed', 'Cancelled'];
+const PROJECT_STATUSES = ['draft', 'submitted', 'approved', 'rejected'];
+
+function cleanText(value, max) {
+  return String(value === undefined || value === null ? '' : value)
+    .replace(/[\u0000-\u001f\u007f<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+function cleanDate(value) {
+  const text = String(value || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+  const parsed = new Date(text + 'T00:00:00Z');
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== text) return null;
+  return text;
+}
+
+function newGovId(prefix) {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function plainCopy(value) {
+  return value === undefined ? null : JSON.parse(JSON.stringify(value));
+}
+
+/* Append-only history. before/after are small snapshots of the thing that changed. */
+function recordChange(actor, action, entity, entityId, before, after) {
+  changeSeq += 1;
+  const entry = {
+    id: 'c' + String(changeSeq).padStart(9, '0'),
+    seq: changeSeq,
+    at: Date.now(),
+    by: {
+      uid: actor.uid || null,
+      username: actor.username || null,
+      role: actor.role || 'unknown',
+      orgId: actor.orgId || null
+    },
+    action,
+    entity,
+    entityId,
+    before: plainCopy(before),
+    after: plainCopy(after)
+  };
+  changeLog.set(entry.id, entry);
+  logActivity('gov_' + action, actor.uid, actor.username, entity + ' ' + entityId);
+  return entry;
+}
+
+function sameName(a, b) {
+  return String(a || '').toLowerCase() === String(b || '').toLowerCase();
+}
+
+/*
+  Finds the ACTIVE organisation this signed-in Pioneer belongs to.
+  A member is enrolled by Pi username; the first time they sign in, their Pi uid is stored and
+  from then on only that uid is accepted (a changed or re-used username cannot take the seat).
+*/
+function govMembership(user) {
+  if (!user || !user.uid) return null;
+
+  for (const org of govOrgs.values()) {
+    for (const member of org.members) {
+      const matches = member.uid
+        ? member.uid === user.uid
+        : sameName(member.username, user.username);
+      if (!matches) continue;
+
+      if (!member.uid) {
+        member.uid = user.uid;
+        member.boundAt = Date.now();
+      }
+      return { org, member, active: org.status === 'active' };
+    }
+  }
+  return null;
+}
+
+function publicOrg(org) {
+  return {
+    id: org.id,
+    name: org.name,
+    country: org.country,
+    status: org.status,
+    agreement: org.agreement
+      ? { ref: org.agreement.ref, signedOn: org.agreement.signedOn }
+      : null
+  };
+}
+
+function govProjectView(project) {
+  return {
+    id: project.id,
+    orgId: project.orgId,
+    title: project.title,
+    sector: project.sector,
+    description: project.description,
+    target: project.target,
+    minStake: project.minStake,
+    maxCap: project.maxCap,
+    status: project.status,
+    rejectReason: project.rejectReason || '',
+    milestones: project.milestones,
+    spending: project.spending,
+    createdAt: project.createdAt,
+    updatedAt: project.updatedAt
+  };
+}
+
+/* PUBLIC tracker view: only approved projects of ACTIVE organisations. No account names. */
+function trackerProject(project) {
+  const org = govOrgs.get(project.orgId);
+  const roleLabel = role => (role === 'platform_admin' ? 'Civic Legacy admin' : 'Government ' + role);
+  const history = Array.from(changeLog.values())
+    .filter(item => item.entityId === project.id || item.projectId === project.id)
+    .sort((a, b) => b.seq - a.seq)
+    .slice(0, 50)
+    .map(item => ({ at: item.at, action: item.action, by: roleLabel(item.by.role) }));
+
+  return Object.assign(govProjectView(project), {
+    rejectReason: undefined,
+    funding: fundingInfo(project),
+    org: org
+      ? {
+          name: org.name,
+          country: org.country,
+          agreementSigned: Boolean(org.agreement),
+          agreementSignedOn: org.agreement ? org.agreement.signedOn : null,
+          checkedBy: 'Civic Legacy, from a signed agreement. Not verified by Pi Network.'
+        }
+      : null,
+    history
+  });
+}
+
+function readProjectTerms(body) {
+  const target = Number(body.target);
+  const minStake = Number(body.minStake);
+  const maxCap = Number(body.maxCap);
+
+  if (!Number.isFinite(target) || target <= 0 || target > 1e9) return { error: 'Target must be a number above 0.' };
+  if (!Number.isFinite(minStake) || minStake <= 0) return { error: 'Minimum contribution must be above 0.' };
+  if (!Number.isFinite(maxCap) || maxCap < minStake) return { error: 'Maximum per person must be at least the minimum.' };
+  if (maxCap > target * 0.25 + 1e-9) return { error: 'Maximum per person cannot be more than 25% of the target.' };
+
+  return { target: r7(target), minStake: r7(minStake), maxCap: r7(maxCap) };
+}
+
+/*
+  FUNDING (3C): an approved government project becomes payable only when the platform admin
+  opens funding. It then joins the SAME payment catalog the payment checks already use
+  (target, minimum, maximum per person (<= 25% of target), 100% lock). Closing funding or
+  suspending the organisation stops new contributions at once. Real contributions are still
+  gated by the Mainnet master switch (MAINNET_CONTRIBUTIONS_ENABLED) and by the database check.
+*/
+function syncGovCatalog() {
+  for (const project of govProjects.values()) {
+    const org = govOrgs.get(project.orgId);
+    const shouldBeOpen =
+      project.funding === 'open' && project.status === 'approved' && org && org.status === 'active';
+    let entry = projectCatalog.get(project.id);
+
+    if (!entry && shouldBeOpen) {
+      entry = normalizeProject({
+        id: project.id, target: project.target, raised: 0,
+        minStake: project.minStake, maxCap: project.maxCap, status: 'FUNDING'
+      });
+      if (!entry) continue;
+      entry.gov = true;
+      entry.baseRaised = 0;
+      projectCatalog.set(entry.id, entry);
+    }
+
+    if (!entry || !entry.gov) continue;
+
+    if (entry.raised >= entry.target - 1e-9) entry.status = 'OPERATIONAL';
+    else entry.status = shouldBeOpen ? 'FUNDING' : 'CLOSED';
+  }
+}
+
+function fundingInfo(project) {
+  const entry = projectCatalog.get(project.id);
+  let state = 'none';
+
+  if (entry && entry.gov) {
+    state = entry.status === 'FUNDING' ? 'open' : entry.status === 'OPERATIONAL' ? 'full' : 'closed';
+  }
+
+  return {
+    state,
+    raised: entry && entry.gov ? entry.raised : 0,
+    target: project.target,
+    acceptingNow: state === 'open' && CONTRIBUTIONS_ENABLED && paymentsStorageReady()
+  };
+}
+
+/* ---- PUBLIC: the project tracker (free to view, no sign-in) ---- */
+app.get('/api/tracker', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  const projects = Array.from(govProjects.values())
+    .filter(project => {
+      const org = govOrgs.get(project.orgId);
+      return project.status === 'approved' && org && org.status === 'active';
+    })
+    .sort((a, b) => a.createdAt - b.createdAt)
+    .map(trackerProject);
+
+  res.status(200).json({
+    network: NETWORK,
+    asOf: new Date().toISOString().slice(0, 10),
+    projects
+  });
+});
+
+/* ---- GOVERNMENT members: who am I, and my organisation's projects ---- */
+app.post('/api/gov/me', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const user = await requirePiUser(req, res);
+  if (!user) return;
+
+  const found = govMembership(user);
+  if (!found) return res.status(200).json({ member: false });
+
+  res.status(200).json({
+    member: true,
+    role: found.member.role,
+    active: found.active,
+    org: publicOrg(found.org),
+    projects: found.active
+      ? Array.from(govProjects.values()).filter(p => p.orgId === found.org.id).map(govProjectView)
+      : []
+  });
+});
+
+async function requireGovMember(req, res, needAdmin) {
+  const user = await requirePiUser(req, res);
+  if (!user) return null;
+
+  const found = govMembership(user);
+
+  if (!found || !found.active) {
+    res.status(403).json({
+      error: found
+        ? 'Your organisation is not active (agreement not recorded, or suspended).'
+        : 'This account is not enrolled as a government member.'
+    });
+    return null;
+  }
+
+  if (needAdmin && found.member.role !== 'admin') {
+    res.status(403).json({ error: 'Only a government admin can do this.' });
+    return null;
+  }
+
+  return {
+    user,
+    org: found.org,
+    actor: { uid: user.uid, username: user.username, role: found.member.role, orgId: found.org.id }
+  };
+}
+
+function ownProject(ctx, id) {
+  const project = govProjects.get(String(id || ''));
+  return project && project.orgId === ctx.org.id ? project : null;
+}
+
+/* Create or edit a project. Money terms are frozen once the platform has approved it. */
+app.post('/api/gov/project', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const ctx = await requireGovMember(req, res, false);
+  if (!ctx) return;
+
+  const body = req.body || {};
+  const title = cleanText(body.title, 120);
+  const sector = cleanText(body.sector, 40);
+  const description = cleanText(body.description, 1000);
+
+  if (!title) return res.status(400).json({ error: 'A project title is required.' });
+
+  if (body.id) {
+    const project = ownProject(ctx, body.id);
+    if (!project) return res.status(404).json({ error: 'Project not found in your organisation.' });
+    if (project.status === 'submitted') {
+      return res.status(409).json({ error: 'A submitted project is waiting for review and cannot be edited.' });
+    }
+
+    const before = govProjectView(project);
+
+    if (project.status === 'approved') {
+      /* Approved: only title/description wording may change; money terms are frozen. */
+      project.title = title;
+      project.description = description;
+    } else {
+      const terms = readProjectTerms(body);
+      if (terms.error) return res.status(400).json({ error: terms.error });
+      Object.assign(project, terms, { title, sector, description });
+      if (project.status === 'rejected') project.status = 'draft';
+    }
+
+    project.updatedAt = Date.now();
+    recordChange(ctx.actor, 'project_edited', 'project', project.id, before, govProjectView(project));
+    return res.status(200).json({ project: govProjectView(project) });
+  }
+
+  const terms = readProjectTerms(body);
+  if (terms.error) return res.status(400).json({ error: terms.error });
+
+  const project = {
+    id: newGovId('gp_'),
+    orgId: ctx.org.id,
+    title,
+    sector,
+    description,
+    target: terms.target,
+    minStake: terms.minStake,
+    maxCap: terms.maxCap,
+    status: 'draft',
+    funding: 'closed',
+    rejectReason: '',
+    milestones: [],
+    spending: [],
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  };
+  govProjects.set(project.id, project);
+  recordChange(ctx.actor, 'project_created', 'project', project.id, null, govProjectView(project));
+  res.status(200).json({ project: govProjectView(project) });
+});
+
+/* Two-person rule: staff prepare a project, only a government ADMIN submits it for review. */
+app.post('/api/gov/project/submit', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const ctx = await requireGovMember(req, res, true);
+  if (!ctx) return;
+
+  const project = ownProject(ctx, (req.body || {}).id);
+  if (!project) return res.status(404).json({ error: 'Project not found in your organisation.' });
+  if (project.status !== 'draft' && project.status !== 'rejected') {
+    return res.status(409).json({ error: 'Only a draft project can be submitted.' });
+  }
+
+  const before = govProjectView(project);
+  project.status = 'submitted';
+  project.updatedAt = Date.now();
+  recordChange(ctx.actor, 'project_submitted', 'project', project.id, before, govProjectView(project));
+  res.status(200).json({ project: govProjectView(project) });
+});
+
+app.post('/api/gov/milestone', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const ctx = await requireGovMember(req, res, false);
+  if (!ctx) return;
+
+  const body = req.body || {};
+  const project = ownProject(ctx, body.projectId);
+  if (!project) return res.status(404).json({ error: 'Project not found in your organisation.' });
+
+  const title = cleanText(body.title, 120);
+  const planned = cleanDate(body.planned);
+  const actual = body.actual ? cleanDate(body.actual) : null;
+  const status = MILESTONE_STATUSES.includes(body.status) ? body.status : null;
+
+  if (!title) return res.status(400).json({ error: 'A milestone title is required.' });
+  if (!planned) return res.status(400).json({ error: 'Planned date must look like 2027-03-15.' });
+  if (body.actual && !actual) return res.status(400).json({ error: 'Actual date must look like 2027-03-15.' });
+  if (!status) return res.status(400).json({ error: 'Choose a valid milestone status.' });
+  if (status === 'Completed' && !actual) return res.status(400).json({ error: 'A completed milestone needs its actual date.' });
+
+  let milestone = body.id ? project.milestones.find(item => item.id === body.id) : null;
+  if (body.id && !milestone) return res.status(404).json({ error: 'Milestone not found.' });
+
+  const before = milestone ? plainCopy(milestone) : null;
+  if (!milestone) {
+    if (project.milestones.length >= 40) return res.status(400).json({ error: 'Too many milestones.' });
+    milestone = { id: newGovId('m_') };
+    project.milestones.push(milestone);
+  }
+  Object.assign(milestone, { title, planned, actual, status });
+  project.updatedAt = Date.now();
+
+  const entry = recordChange(ctx.actor, before ? 'milestone_edited' : 'milestone_added', 'milestone', milestone.id, before, milestone);
+  entry.projectId = project.id;
+  res.status(200).json({ project: govProjectView(project) });
+});
+
+/* Spending is append-only: a row can be corrected until someone verifies it, never deleted. */
+app.post('/api/gov/spending', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const ctx = await requireGovMember(req, res, false);
+  if (!ctx) return;
+
+  const body = req.body || {};
+  const project = ownProject(ctx, body.projectId);
+  if (!project) return res.status(404).json({ error: 'Project not found in your organisation.' });
+
+  const date = cleanDate(body.date);
+  const amount = Number(body.amount);
+  const purpose = cleanText(body.purpose, 200);
+  const evidence = cleanText(body.evidence, 300);
+
+  if (!date) return res.status(400).json({ error: 'Date must look like 2027-03-15.' });
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1e9) return res.status(400).json({ error: 'Amount must be above 0.' });
+  if (!purpose) return res.status(400).json({ error: 'The purpose is required.' });
+
+  let row = body.id ? project.spending.find(item => item.id === body.id) : null;
+  if (body.id && !row) return res.status(404).json({ error: 'Spending row not found.' });
+  if (row && row.verification) {
+    return res.status(409).json({ error: 'A verified spending row can no longer be changed.' });
+  }
+
+  const before = row ? plainCopy(row) : null;
+  if (!row) {
+    if (project.spending.length >= 500) return res.status(400).json({ error: 'Too many spending rows.' });
+    row = { id: newGovId('s_'), verification: null, addedBy: ctx.actor.role };
+    project.spending.push(row);
+  }
+  Object.assign(row, { date, amount: r7(amount), purpose, evidence });
+  project.updatedAt = Date.now();
+
+  const entry = recordChange(ctx.actor, before ? 'spending_edited' : 'spending_added', 'spending', row.id, before, row);
+  entry.projectId = project.id;
+  res.status(200).json({ project: govProjectView(project) });
+});
+
+/* ---- PLATFORM ADMIN: enrol governments, record agreements, approve projects, verify spending ---- */
+function adminGovList() {
+  return {
+    orgs: Array.from(govOrgs.values()),
+    projects: Array.from(govProjects.values()).map(project => Object.assign(govProjectView(project), { orgId: project.orgId, funding: fundingInfo(project), fundingFlag: project.funding || 'closed' })),
+    changes: Array.from(changeLog.values()).sort((a, b) => b.seq - a.seq).slice(0, 100)
+  };
+}
+
+app.post('/api/admin/gov', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const user = await requirePiUser(req, res);
+  if (!user) return;
+
+  const body = req.body || {};
+  const action = String(body.action || '');
+
+  if (action === 'list' && (isAdminUser(user) || isStaffUser(user))) {
+    return res.status(200).json(adminGovList());
+  }
+  if (!isAdminUser(user)) {
+    return res.status(403).json({ error: 'Only the platform admin can do this.' });
+  }
+
+  const actor = { uid: user.uid, username: user.username, role: 'platform_admin' };
+  const org = body.orgId ? govOrgs.get(String(body.orgId)) : null;
+  const needOrg = () => {
+    if (org) return true;
+    res.status(404).json({ error: 'Organisation not found.' });
+    return false;
+  };
+
+  if (action === 'create_org') {
+    const name = cleanText(body.name, 120);
+    const country = cleanText(body.country, 60);
+    if (!name || !country) return res.status(400).json({ error: 'Organisation name and country are required.' });
+
+    const created = { id: newGovId('go_'), name, country, status: 'applied', agreement: null, members: [], createdAt: Date.now() };
+    govOrgs.set(created.id, created);
+    recordChange(actor, 'org_created', 'org', created.id, null, created);
+    return res.status(200).json({ org: created });
+  }
+
+  if (action === 'record_agreement') {
+    if (!needOrg()) return;
+    const ref = cleanText(body.agreementRef, 80);
+    const signedOn = cleanDate(body.signedOn);
+    if (!ref || !signedOn) return res.status(400).json({ error: 'Agreement reference and signing date (2027-01-31) are required.' });
+
+    const before = plainCopy(org);
+    org.agreement = { ref, signedOn, recordedBy: user.username, recordedAt: Date.now() };
+    org.status = 'active';
+    recordChange(actor, 'agreement_recorded', 'org', org.id, before, org);
+    return res.status(200).json({ org });
+  }
+
+  if (action === 'suspend' || action === 'reactivate') {
+    if (!needOrg()) return;
+    if (action === 'reactivate' && !org.agreement) return res.status(409).json({ error: 'No agreement is recorded.' });
+    const before = plainCopy(org);
+    org.status = action === 'suspend' ? 'suspended' : 'active';
+    org.statusReason = cleanText(body.reason, 200);
+    syncGovCatalog();
+    recordChange(actor, 'org_' + action, 'org', org.id, before, org);
+    return res.status(200).json({ org });
+  }
+
+  if (action === 'add_member') {
+    if (!needOrg()) return;
+    const username = cleanText(body.username, 60).replace(/^@/, '');
+    const role = body.role === 'admin' ? 'admin' : body.role === 'staff' ? 'staff' : null;
+    if (!username || !role) return res.status(400).json({ error: 'A Pi username and a role (admin or staff) are required.' });
+    if (org.members.some(member => sameName(member.username, username))) {
+      return res.status(409).json({ error: 'This username is already a member.' });
+    }
+    const before = plainCopy(org);
+    org.members.push({ username, role, uid: null, addedAt: Date.now() });
+    recordChange(actor, 'member_added', 'org', org.id, before, org);
+    return res.status(200).json({ org });
+  }
+
+  if (action === 'remove_member') {
+    if (!needOrg()) return;
+    const username = cleanText(body.username, 60).replace(/^@/, '');
+    const before = plainCopy(org);
+    org.members = org.members.filter(member => !sameName(member.username, username));
+    recordChange(actor, 'member_removed', 'org', org.id, before, org);
+    return res.status(200).json({ org });
+  }
+
+  if (action === 'approve_project' || action === 'reject_project') {
+    const project = govProjects.get(String(body.projectId || ''));
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
+    if (project.status !== 'submitted') return res.status(409).json({ error: 'Only a submitted project can be reviewed.' });
+    const owner = govOrgs.get(project.orgId);
+    if (action === 'approve_project' && (!owner || owner.status !== 'active')) {
+      return res.status(409).json({ error: 'The organisation is not active.' });
+    }
+    const before = govProjectView(project);
+    project.status = action === 'approve_project' ? 'approved' : 'rejected';
+    project.rejectReason = action === 'reject_project' ? cleanText(body.reason, 300) : '';
+    project.updatedAt = Date.now();
+    recordChange(actor, action, 'project', project.id, before, govProjectView(project));
+    return res.status(200).json({ project: govProjectView(project) });
+  }
+
+  if (action === 'open_funding' || action === 'close_funding') {
+    const project = govProjects.get(String(body.projectId || ''));
+    if (!project) return res.status(404).json({ error: 'Project not found.' });
+    const owner = govOrgs.get(project.orgId);
+    if (action === 'open_funding' && (project.status !== 'approved' || !owner || owner.status !== 'active')) {
+      return res.status(409).json({ error: 'Only an approved project of an active organisation can open funding.' });
+    }
+    const before = govProjectView(project);
+    before.funding = project.funding || 'closed';
+    project.funding = action === 'open_funding' ? 'open' : 'closed';
+    project.updatedAt = Date.now();
+    syncGovCatalog();
+    const after = govProjectView(project);
+    after.funding = project.funding;
+    recordChange(actor, action, 'project', project.id, before, after);
+    return res.status(200).json({ project: govProjectView(project), funding: fundingInfo(project) });
+  }
+
+  if (action === 'verify_spending') {
+    const project = govProjects.get(String(body.projectId || ''));
+    const row = project && project.spending.find(item => item.id === body.spendingId);
+    if (!row) return res.status(404).json({ error: 'Spending row not found.' });
+    const by = cleanText(body.by, 80);
+    if (!by) return res.status(400).json({ error: 'Name the person or organisation that really checked this row.' });
+    const before = plainCopy(row);
+    row.verification = { by, org: cleanText(body.org, 80), note: cleanText(body.note, 200), date: utcDay(), recordedBy: user.username };
+    const entry = recordChange(actor, 'spending_verified', 'spending', row.id, before, row);
+    entry.projectId = project.id;
+    return res.status(200).json({ project: govProjectView(project) });
+  }
+
+  return res.status(400).json({ error: 'Unknown action.' });
+});
+
 /*
   PUBLIC FILES: an exact whitelist. Nothing else in this folder (server.js, package.json,
   Dockerfile, test/, testlib/, notes, ...) is ever served. Add another public file only by
@@ -2280,7 +2862,7 @@ const dbState = {
 let dbPool = null;
 let dbFlushing = false;
 let dbStarting = false;
-const dbSaved = { payment: new Map(), payout: new Map(), user: new Map() };
+const dbSaved = { payment: new Map(), payout: new Map(), user: new Map(), gov: new Map(), govproject: new Map(), change: new Map() };
 
 function databaseStatus() {
   return {
@@ -2431,6 +3013,12 @@ async function dbLoad() {
       }
       payoutRecords.set(row.id, data);
     } else if (row.kind === 'user') knownUsers.set(row.id, data);
+    else if (row.kind === 'gov') govOrgs.set(row.id, data);
+    else if (row.kind === 'govproject') govProjects.set(row.id, data);
+    else if (row.kind === 'change') {
+      changeLog.set(row.id, data);
+      if (Number(data.seq) > changeSeq) changeSeq = Number(data.seq);
+    }
     else continue;
 
     if (dbSaved[row.kind]) {
@@ -2468,7 +3056,10 @@ async function dbFlush() {
     const groups = [
       ['payment', paymentRecords],
       ['payout', payoutRecords],
-      ['user', knownUsers]
+      ['user', knownUsers],
+      ['gov', govOrgs],
+      ['govproject', govProjects],
+      ['change', changeLog]
     ];
 
     for (const [kind, map] of groups) {
@@ -2528,6 +3119,7 @@ async function startPersistence() {
     if (await dbInit()) {
       try {
         await dbLoad();
+        syncGovCatalog();
         restoreProjectTotals();
         dbState.loaded = true;
       } catch (error) {
@@ -2601,6 +3193,10 @@ module.exports = {
   activityLog,
   requestPayout,
   finishPayment,
+  syncGovCatalog,
+  govOrgs,
+  govProjects,
+  changeLog,
   restoreProjectTotals,
   paymentsStorageReady,
   persistNow,
