@@ -267,6 +267,65 @@
     #stmtFrame { width: 100%; height: 62vh; border: 1px solid var(--bdr); border-radius: 10px; background: #fff; }
     footer { border-top: 1px solid var(--bdr); padding: 22px 18px; text-align: center; font-size: 12px; color: #c4b5fd; background: #06040e; }
     footer a { color: var(--gold2); text-decoration: none; font-weight: 700; }
+  
+    /* ---------- Government portal workspace ---------- */
+    .gov-stat span { font-size:12px; font-weight:700; color:var(--muted); }
+    .gov-pager { font-size:12px; }
+    body:not(.portal-gov) .gov-only { display:none !important; }
+    body.portal-gov nav.tabs .gov-link { display:block; background:transparent; color:#d9d2ff; border:0; text-align:left; padding:10px 13px; cursor:pointer; font-weight:700; font-size:12px; white-space:nowrap; }
+    body.portal-gov .tab[data-tab="t7"] { display:none !important; }
+    body.portal-gov nav.tabs .gov-org { display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; color:#fff; font-size:12px; padding:6px 10px; }
+    .gov-org:empty { display:none !important; }
+    .gov-flag { font-size:34px; line-height:1.2; }
+    body.portal-gov { background:#f1eff9; }
+    body.portal-gov main { --card:#ffffff; --card2:#f7f5fd; --text:#1f1538; --muted:#524d6b; --bdr:#e0dbf2; color:var(--text); }
+    body.portal-gov nav.tabs { --card:#24126b; --muted:#e6e1ff; --bdr:#3d2a96; }
+    body.portal-gov nav.tabs .tab.active { background:#2f7fd8; border-color:#2f7fd8; color:#fff; }
+    body.portal-gov main .trk-box, body.portal-gov main .gov-stat { box-shadow:0 6px 18px rgba(43,21,128,.07); }
+    body.portal-gov main .trk-funds { border-color:#e9c46a; }
+    body.portal-gov main input:not([type="date"]), body.portal-gov main select, body.portal-gov main textarea { background:#fff; color:#1f1538; border-color:#cfc6ee; }
+    body.portal-gov main .btn-sec { background:#eeeafc; color:#2b1580; border-color:#d5ccf5; }
+    body.portal-gov main .trk-ev { color:#3b3560; }
+    body.portal-gov main th { background:#efecfb; color:#2b1580; }
+    body.portal-gov main td, body.portal-gov main th { border-bottom-color:#e6e1f5; }
+    body.portal-gov main .tag { background:#efeafd; color:#3b2a8c; border-color:#d5ccf5; }
+    body.portal-gov main .tag-green { background:#e3f7ec; color:#0b6b3f; border-color:#a9e2c3; }
+    body.portal-gov main .tag-gold { background:#fff3d6; color:#805500; border-color:#efd28a; }
+    body.portal-gov main .tag-rose { background:#fde8ec; color:#a3123a; border-color:#f5b8c6; }
+    body.portal-gov main .hero { color:#fff; background:linear-gradient(120deg,#2b1580,#4c1d95 60%,#2f5fd0); }
+    body.portal-gov main .gov-bar { background:#e4e0f4; }
+    .gov-banner { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+    .gov-globe { flex:0 0 auto; width:130px; height:130px; }
+    .gov-quick { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; }
+    @media (min-width:700px) { .gov-quick { grid-template-columns:repeat(3,1fr); } }
+    body.portal-gov nav.tabs .gov-org { flex:0 0 auto; min-width:120px; }
+    .gov-quick button { background:#fff; color:#2b1580; border:1px solid #e0dbf2; border-radius:12px; padding:13px 8px; font-weight:800; font-size:12.5px; cursor:pointer; box-shadow:0 5px 14px rgba(43,21,128,.08); transition:transform .15s; }
+    .gov-quick button:hover, .gov-quick button:focus-visible { transform:translateY(-2px); border-color:#2f7fd8; }
+    .gov-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-top:14px; }
+    @media (min-width:1150px) { .gov-grid { grid-template-columns:minmax(0,1fr) 260px; } }
+    .gov-side .trk-box:first-child { margin-top:0; }
+    body.portal-gov main .gov-stat { background:#fff; border-top:3px solid #7c5cff; }
+    body.portal-gov main .gov-stat.k2 { border-top-color:#2f7fd8; } body.portal-gov main .gov-stat.k3 { border-top-color:#e8a317; } body.portal-gov main .gov-stat.k4 { border-top-color:#22a06b; }
+    body.portal-gov main .gov-wallet { background:linear-gradient(150deg,#2b1580,#4c1d95); color:#fff; --muted:#ddd6fe; }
+    .gov-kv { display:flex; justify-content:space-between; gap:8px; font-size:12.5px; margin:6px 0; }
+    .gov-bar.wide { display:block; width:100%; }
+    .gov-cardhead { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+    .gov-calwrap { position:relative; }
+    .gov-calbtn { background:#fff; color:#2b1580; border:2px solid #5b2fd4; border-radius:10px; padding:9px 14px; font-weight:800; font-size:12.5px; cursor:pointer; }
+    .gov-cal { position:absolute; right:0; top:calc(100% + 6px); z-index:20; width:260px; background:#fff; color:#1f1538; border:1px solid #cfc6ee; border-radius:14px; padding:10px; box-shadow:0 18px 40px rgba(20,8,70,.25); }
+    .gov-cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+    .gov-cal-head button, .gov-cal-grid button { background:transparent; border:0; color:#1f1538; cursor:pointer; border-radius:8px; padding:6px 0; min-width:28px; }
+    .gov-cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; }
+    .gov-cal-grid button.mid { background:#efeafd; } .gov-cal-grid button.sel { background:#5b2fd4; color:#fff; }
+    @media (max-width:640px) { .gov-cal { position:fixed; top:50%; left:50%; right:auto; transform:translate(-50%,-50%); } .gov-globe { display:none; } }
+    .gov-scroll { overflow-x:auto; }
+    .gov-detail td { background:#f7f5fd; } .gov-detail h4 { margin-top:8px; font-size:12px; }
+    .gov-pager { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .gov-history, .gov-steps { list-style:none; padding-left:0 !important; font-size:12px; }
+    .gov-steps li { color:var(--muted); } .gov-steps li.done { color:#0b6b3f; font-weight:700; }
+    .mt-modal { display:none; position:fixed; inset:0; z-index:90; background:rgba(5,3,15,.75); align-items:center; justify-content:center; padding:16px; }
+    .mt-box { background:#140d29; color:#fff; border:1px solid rgba(167,139,250,.4); border-radius:16px; padding:16px; width:min(420px,100%); max-height:80vh; display:flex; flex-direction:column; gap:8px; }
+    #mtList { overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
   </style>
 </head>
 <body>
@@ -293,6 +352,15 @@
 
   <main class="wrap">
     <div id="toast" role="status" aria-live="polite"></div>
+    <div id="mtModal" class="mt-modal" role="dialog" aria-modal="true" aria-label="Choose a language" translate="no">
+      <div class="mt-box">
+        <h3>Choose a language</h3>
+        <input id="mtSearch" type="search" placeholder="Search a language…" autocomplete="off">
+        <p id="mtNote"></p>
+        <div id="mtList"></div>
+        <button type="button" class="btn-sec" data-action="mtClose">Close</button>
+      </div>
+    </div>
     <div id="envHelp" class="route-box" style="display:none;"></div>
 
     <!-- Top Pioneer Summary Strip -->
@@ -329,6 +397,7 @@
 
     <!-- 7 Platform Modules -->
     <nav class="tabs" role="tablist" aria-label="Platform modules">
+      <div id="govSideOrg" class="gov-only gov-org"></div>
       <button class="tab active" role="tab" aria-selected="true" data-tab="t0" data-portal="both"><span data-i18n="c_tabTracker">Project Tracker</span></button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t8" data-portal="gov"><span data-i18n="c_tabReg">Register Project</span></button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t9" data-portal="gov"><span data-i18n="c_tabMgmt">Project Management</span></button>
@@ -342,6 +411,8 @@
       <button class="tab" role="tab" aria-selected="false" data-tab="t5" data-portal="pioneer"><span class="num">5. </span><span>My Contributions &amp; Records</span></button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t6" data-portal="pioneer"><span class="num">6. </span><span>Family Records (research demo)</span></button>
       <button class="tab" role="tab" aria-selected="false" data-tab="t7" data-portal="both"><span class="num">7. </span><span data-i18n="c_tabRules">Whitepaper &amp; Rules</span></button>
+      <button type="button" class="gov-only gov-link" data-tab="t7"><span data-i18n="o_support">Support &amp; Rules</span></button>
+      <button type="button" class="gov-only gov-link" data-action="logout"><span data-i18n="o_logout">Logout</span></button>
     </nav>
 
     <!-- TAB 1: REGISTERED COUNTRIES & REGISTRATION (STAGE 1) -->
@@ -954,14 +1025,13 @@
 /* Official production hosts. Keep the FULL hostnames; a shortened host (for example "onrender.com")
    points to a different site and breaks sign-in and payments. */
 const HOST_DEV_PORTAL = "appciviclegacy0989.pinet.com";            // Pi Developer Portal Mainnet app
-const HOST_APP_STUDIO = "apppiciviclegacy0618.pinet.com";            // Pi App Studio converted app
 const HOST_GITHUB = "dusengimana.github.io";                         // GitHub Pages frontend
 const HOST_RENDER = "dusengimana-github-io.onrender.com";            // Render backend + web host
 const MAINNET_BACKEND_URL = "https://dusengimana-github-io.onrender.com";
 const TESTNET_BACKEND_URL = "https://picivic-testnet-backend.onrender.com";
 /* Pi Testnet test application (separate Developer Portal app + separate backend + separate API key). */
-const TESTNET_HOSTS = ["picivic-testnet.github.io"];
-/* The Testnet app's own Pi Browser link ends with its app number (…1588.pinet.com). The Mainnet apps end with 0989 / 0618. */
+const TESTNET_HOSTS = ["picivic-testnet.github.io", "appciviclegacy1588.pinet.com"];
+/* The Testnet app's own Pi Browser link ends with its app number (…1588.pinet.com). The Mainnet app ends with 0989. */
 const TESTNET_PINET_SUFFIX = "1588.pinet.com";
 const IS_TESTNET_APP = (function () {
   const hn = (window.location.hostname || "").toLowerCase();
@@ -971,7 +1041,7 @@ const NET_NAME = IS_TESTNET_APP ? "Pi Testnet" : "Pi Mainnet";
 const NET_UPPER = IS_TESTNET_APP ? "TESTNET" : "MAINNET";
 const PI_UNIT = IS_TESTNET_APP ? "Test-Pi" : "Pi";   // what the Pioneer sees in Pi Wallet on this network
 const PAYMENT_BACKEND_URL = IS_TESTNET_APP ? TESTNET_BACKEND_URL : MAINNET_BACKEND_URL;
-const MAINNET_APP_URL = "https://apppiciviclegacy0618.pinet.com";
+const MAINNET_APP_URL = "https://appciviclegacy0989.pinet.com";
 const MAINNET_DEVPORTAL_URL = "https://appciviclegacy0989.pinet.com";
 const MAINNET_FRONTEND_URL = "https://dusengimana.github.io/";
 const PI_SDK_URL = "https://sdk.minepi.com/pi-sdk.js";
@@ -979,7 +1049,6 @@ const PI_SDK_URL = "https://sdk.minepi.com/pi-sdk.js";
 const MAINNET_HOSTS = [
   "appciviclegacy0989.pinet.com",
   "apppiciviclegacy0989.pinet.com",
-  "apppiciviclegacy0618.pinet.com",
   "dusengimana.github.io",
   "dusengimana-github-io.onrender.com"
 ];
@@ -1399,6 +1468,9 @@ const I18N_Y = {"en":{"g_curTitle":"Or set the amounts in your national currency
 Object.keys(I18N_Y).forEach(l => Object.assign(I18N[l], I18N_Y[l]));
 const I18N_Z = {"en":{"ret_title":"Reported returns","ret_note":"Returns are reported by the government. They may be zero and are not promised or guaranteed.","ret_none":"No return has been reported.","ret_form":"Report a return","ret_amount":"Amount ({u}), 0 is allowed","ret_period":"Period","ret_report":"Written report","ret_evidence":"Evidence reference (transaction id, text only)","ret_submit":"Submit report","rs_declared":"Reported, waiting for confirmation","rs_zero":"Reported: no return","rs_confirmed":"Confirmed, ready to share","rs_distributing":"Being shared","rs_partial":"Partly shared, some Pioneers not reached yet","rs_distributed":"Shared","rs_rejected":"Rejected","rs_needs_review":"Being checked","ret_confirm":"Confirm receipt","ret_reject":"Reject","ret_share":"Share by stake","ret_progress":"{s} of {n} shares sent, {p} pending","ret_off":"Sharing returns is switched off on Mainnet.","ret_shareConfirm":"Share this amount with the contributors in proportion to their contributions? Each share is sent one by one and cannot be undone."},"fr":{"ret_title":"Rendements déclarés","ret_note":"Les rendements sont déclarés par le gouvernement. Ils peuvent être nuls et ne sont ni promis ni garantis.","ret_none":"Aucun rendement n'a été déclaré.","ret_form":"Déclarer un rendement","ret_amount":"Montant ({u}), 0 est autorisé","ret_period":"Période","ret_report":"Rapport écrit","ret_evidence":"Référence de preuve (identifiant de transaction, texte seulement)","ret_submit":"Envoyer le rapport","rs_declared":"Déclaré, en attente de confirmation","rs_zero":"Déclaré : aucun rendement","rs_confirmed":"Confirmé, prêt à partager","rs_distributing":"Partage en cours","rs_partial":"Partagé en partie, certains Pioneers pas encore atteints","rs_distributed":"Partagé","rs_rejected":"Rejeté","rs_needs_review":"Vérification en cours","ret_confirm":"Confirmer la réception","ret_reject":"Rejeter","ret_share":"Partager selon la part","ret_progress":"{s} parts envoyées sur {n}, {p} en attente","ret_off":"Le partage des rendements est désactivé sur Mainnet.","ret_shareConfirm":"Partager ce montant avec les contributeurs en proportion de leurs contributions ? Chaque part est envoyée une à une et c'est irréversible."},"sw":{"ret_title":"Mapato yaliyoripotiwa","ret_note":"Mapato huripotiwa na serikali. Yanaweza kuwa sifuri na hayaahidiwi wala kuhakikishwa.","ret_none":"Hakuna mapato yaliyoripotiwa.","ret_form":"Ripoti mapato","ret_amount":"Kiasi ({u}), 0 inaruhusiwa","ret_period":"Kipindi","ret_report":"Ripoti iliyoandikwa","ret_evidence":"Rejea ya ushahidi (kitambulisho cha muamala, maandishi tu)","ret_submit":"Wasilisha ripoti","rs_declared":"Imeripotiwa, inasubiri uthibitisho","rs_zero":"Imeripotiwa: hakuna mapato","rs_confirmed":"Imethibitishwa, tayari kugawiwa","rs_distributing":"Inagawiwa","rs_partial":"Imegawiwa sehemu, baadhi ya Pioneers bado hawajafikiwa","rs_distributed":"Imegawiwa","rs_rejected":"Imekataliwa","rs_needs_review":"Inakaguliwa","ret_confirm":"Thibitisha kupokea","ret_reject":"Kataa","ret_share":"Gawa kwa mchango","ret_progress":"Sehemu {s} kati ya {n} zimetumwa, {p} zinasubiri","ret_off":"Kugawa mapato kumezimwa kwenye Mainnet.","ret_shareConfirm":"Gawa kiasi hiki kwa wachangiaji kulingana na michango yao? Kila sehemu hutumwa moja baada ya nyingine na haiwezi kutenguliwa."},"rw":{"ret_title":"Inyungu zatangajwe","ret_note":"Inyungu zitangazwa na Leta. Zishobora kuba zero kandi nta cyizere cyangwa icyemezo cyazo.","ret_none":"Nta nyungu iratangazwa.","ret_form":"Tangaza inyungu","ret_amount":"Ingano ({u}), 0 biremewe","ret_period":"Igihe","ret_report":"Raporo yanditse","ret_evidence":"Icyemezo (transaction id, inyandiko gusa)","ret_submit":"Ohereza raporo","rs_declared":"Yatangajwe, itegereje kwemezwa","rs_zero":"Byatangajwe: nta nyungu","rs_confirmed":"Yemejwe, yiteguye kugabanywa","rs_distributing":"Iri kugabanywa","rs_partial":"Yagabanyijwe igice, hari Pioneers batarabona","rs_distributed":"Yagabanyijwe","rs_rejected":"Yanzwe","rs_needs_review":"Iri kugenzurwa","ret_confirm":"Emeza ko yakiriwe","ret_reject":"Anga","ret_share":"Gabanya hakurikijwe umusanzu","ret_progress":"{s} muri {n} zoherejwe, {p} zitegereje","ret_off":"Kugabanya inyungu byazimijwe kuri Mainnet.","ret_shareConfirm":"Kugabanya aya mafaranga abatanze umusanzu hakurikijwe ibyo batanze? Buri gice cyoherezwa kimwe kimwe kandi ntigishobora gusubizwa inyuma."}};
 Object.keys(I18N_Z).forEach(l => Object.assign(I18N[l], I18N_Z[l]));
+const I18N_O = {"en": {"o_support": "Support & Rules", "o_logout": "Logout", "o_history": "History", "o_view": "View", "o_today": "Today", "o_prev": "Previous month", "o_next": "Next month", "o_lastVisit": "Last visit on this device: {d} (UTC)", "o_kActive": "Active (funding open)", "o_kProgress": "In progress", "o_kDone": "Completed", "o_kRegistered": "Registered", "o_kFunded": "Fully funded", "o_kPending": "Pending approvals", "o_walletAdmin": "Approved receiving accounts: {n}", "o_sent": "Sent to government", "o_noBalance": "The app does not read a government wallet balance. This shows recorded transfers only.", "o_walletDetails": "View wallet details", "o_keyStats": "Key statistics", "o_contrib": "Verified contributions", "o_contributors": "Verified contributors (per project)", "o_milestones": "Milestones completed", "o_activation": "Account activation", "o_recent": "Recent activity", "o_stepReg": "Organisation registered", "o_stepReview": "Reviewed, agreement recorded", "o_stepAccept": "Agreement accepted in the app", "o_stepAccount": "Receiving account submitted", "o_stepApproval": "Approved by the platform administrator", "o_stepActive": "Active", "o_noAgreement": "No agreement is recorded yet.", "o_accepted": "Accepted by @{u} on {d}.", "o_acceptText": "Confirm that your organisation has read and signed this agreement. This is recorded with your Pi identity and the time.", "o_accept": "I accept the agreement", "o_acceptAdmin": "A government admin must accept it."}, "fr": {"o_support": "Aide et règles", "o_logout": "Déconnexion", "o_history": "Historique", "o_view": "Voir", "o_today": "Aujourd'hui", "o_prev": "Mois précédent", "o_next": "Mois suivant", "o_lastVisit": "Dernière visite sur cet appareil : {d} (UTC)", "o_kActive": "Actifs (financement ouvert)", "o_kProgress": "En cours", "o_kDone": "Terminés", "o_kRegistered": "Enregistrés", "o_kFunded": "Entièrement financés", "o_kPending": "Approbations en attente", "o_walletAdmin": "Comptes de réception approuvés : {n}", "o_sent": "Envoyé au gouvernement", "o_noBalance": "L'application ne lit pas le solde d'un portefeuille gouvernemental. Seuls les transferts enregistrés sont affichés.", "o_walletDetails": "Voir le portefeuille", "o_keyStats": "Statistiques clés", "o_contrib": "Contributions vérifiées", "o_contributors": "Contributeurs vérifiés (par projet)", "o_milestones": "Étapes terminées", "o_activation": "Activation du compte", "o_recent": "Activité récente", "o_stepReg": "Organisation enregistrée", "o_stepReview": "Examinée, accord enregistré", "o_stepAccept": "Accord accepté dans l'application", "o_stepAccount": "Compte de réception soumis", "o_stepApproval": "Approuvé par l'administrateur", "o_stepActive": "Actif", "o_noAgreement": "Aucun accord n'est encore enregistré.", "o_accepted": "Accepté par @{u} le {d}.", "o_acceptText": "Confirmez que votre organisation a lu et signé cet accord. La confirmation est enregistrée avec votre identité Pi et l'heure.", "o_accept": "J'accepte l'accord", "o_acceptAdmin": "Un administrateur gouvernemental doit l'accepter."}, "sw": {"o_support": "Msaada na kanuni", "o_logout": "Ondoka", "o_history": "Historia", "o_view": "Tazama", "o_today": "Leo", "o_prev": "Mwezi uliopita", "o_next": "Mwezi ujao", "o_lastVisit": "Ziara ya mwisho kwenye kifaa hiki: {d} (UTC)", "o_kActive": "Hai (ufadhili umefunguliwa)", "o_kProgress": "Inaendelea", "o_kDone": "Imekamilika", "o_kRegistered": "Zilizosajiliwa", "o_kFunded": "Zimefadhiliwa kikamilifu", "o_kPending": "Idhini zinazosubiri", "o_walletAdmin": "Akaunti za kupokea zilizoidhinishwa: {n}", "o_sent": "Zilizotumwa kwa serikali", "o_noBalance": "Programu haisomi salio la pochi ya serikali. Inaonyesha uhamisho uliorekodiwa tu.", "o_walletDetails": "Tazama maelezo ya pochi", "o_keyStats": "Takwimu muhimu", "o_contrib": "Michango iliyothibitishwa", "o_contributors": "Wachangiaji waliothibitishwa (kwa mradi)", "o_milestones": "Hatua zilizokamilika", "o_activation": "Uanzishaji wa akaunti", "o_recent": "Shughuli za karibuni", "o_stepReg": "Shirika limesajiliwa", "o_stepReview": "Imekaguliwa, makubaliano yamerekodiwa", "o_stepAccept": "Makubaliano yamekubaliwa ndani ya programu", "o_stepAccount": "Akaunti ya kupokea imewasilishwa", "o_stepApproval": "Imeidhinishwa na msimamizi", "o_stepActive": "Hai", "o_noAgreement": "Bado hakuna makubaliano yaliyorekodiwa.", "o_accepted": "Yamekubaliwa na @{u} tarehe {d}.", "o_acceptText": "Thibitisha kwamba shirika lako limesoma na kusaini makubaliano haya. Hii inarekodiwa pamoja na utambulisho wako wa Pi na muda.", "o_accept": "Nakubali makubaliano", "o_acceptAdmin": "Msimamizi wa serikali lazima ayakubali."}, "rw": {"o_support": "Ubufasha n'amategeko", "o_logout": "Sohoka", "o_history": "Amateka", "o_view": "Reba", "o_today": "Uyu munsi", "o_prev": "Ukwezi gushize", "o_next": "Ukwezi gukurikira", "o_lastVisit": "Uheruka gusura kuri iki gikoresho: {d} (UTC)", "o_kActive": "Irakora (inkunga irafunguye)", "o_kProgress": "Irimo gukorwa", "o_kDone": "Yarangiye", "o_kRegistered": "Yanditswe", "o_kFunded": "Yabonye inkunga yose", "o_kPending": "Ibitegereje kwemezwa", "o_walletAdmin": "Konti zakira zemejwe: {n}", "o_sent": "Ayoherejwe kuri Leta", "o_noBalance": "Porogaramu ntisoma amafaranga ari muri wallet ya Leta. Herekanwa gusa ayoherejwe yanditswe.", "o_walletDetails": "Reba ibya wallet", "o_keyStats": "Imibare y'ingenzi", "o_contrib": "Imisanzu yagenzuwe", "o_contributors": "Abatanze umusanzu (kuri buri mushinga)", "o_milestones": "Intambwe zarangiye", "o_activation": "Gukora konti", "o_recent": "Ibiheruka gukorwa", "o_stepReg": "Urwego rwanditswe", "o_stepReview": "Rwagenzuwe, amasezerano yanditswe", "o_stepAccept": "Amasezerano yemewe muri porogaramu", "o_stepAccount": "Konti yakira yatanzwe", "o_stepApproval": "Yemejwe n'umuyobozi wa platform", "o_stepActive": "Irakora", "o_noAgreement": "Nta masezerano arandikwa.", "o_accepted": "Yemewe na @{u} ku wa {d}.", "o_acceptText": "Emeza ko urwego rwawe rwasomye kandi rwasinye aya masezerano. Byandikwa hamwe n'umwirondoro wawe wa Pi n'isaha.", "o_accept": "Nemeye amasezerano", "o_acceptAdmin": "Umuyobozi wo muri Leta ni we ugomba kuyemera."}};
+Object.entries({"en": "Your organisation names one Pi account to receive funds. Civic Legacy reviews and approves it; a government never approves its own account. A transfer is requested only for a fully funded project and counts as paid only when it has a transaction ID. Until then the Pi stays in the app wallet controlled by the founder.", "fr": "Votre organisation désigne un compte Pi pour recevoir les fonds. Civic Legacy l'examine et l'approuve ; un gouvernement n'approuve jamais son propre compte. Un transfert n'est demandé que pour un projet entièrement financé et n'est considéré comme payé qu'avec un identifiant de transaction. Jusque-là, les Pi restent dans le portefeuille de l'application, contrôlé par le fondateur.", "sw": "Shirika lako linataja akaunti moja ya Pi ya kupokea fedha. Civic Legacy huikagua na kuiidhinisha; serikali haiidhinishi akaunti yake yenyewe. Uhamisho unaombwa tu kwa mradi uliofadhiliwa kikamilifu, na huhesabiwa kuwa umelipwa tu ukiwa na kitambulisho cha muamala. Hadi wakati huo Pi hubaki kwenye pochi ya programu inayosimamiwa na mwanzilishi.", "rw": "Urwego rwawe rutanga konti imwe ya Pi yo kwakira amafaranga. Civic Legacy irayigenzura ikayemeza; Leta ntiyiyemerera konti yayo. Kohereza bisabwa gusa ku mushinga wabonye inkunga yose, kandi bibarwa nk'ibyishyuwe gusa iyo bifite nimero ya transaction. Mbere y'ibyo Pi iguma muri wallet ya porogaramu igenzurwa n'uwayishinze."}).forEach(([l, v]) => { I18N_O[l].g_walletText = v; });
+Object.keys(I18N_O).forEach(l => Object.assign(I18N[l], I18N_O[l]));
 let uiLang = "en";
 try { const l = localStorage.getItem("picivic_lang"); if (l && LANGS[l]) uiLang = l; } catch (e) {}
 function tr(key, vars) {
@@ -1424,6 +1496,69 @@ function setLang(l) {
   applyStaticI18n();
   if ($("trkRoot")) renderTrackerList(trkCurrent.length || trkEmptyKept ? trkCurrent : [SAMPLE_TRACKER], trkNote);
   renderGov();
+}
+
+/* ---------- any other language: machine translation through our server (Google Cloud Translation) ---------- */
+const MT_RTL = ["ar", "fa", "he", "iw", "ur", "ps", "sd", "yi", "ug"];
+const mtDone = new WeakMap(), mtCache = new Map();
+let mtLang = "", mtBusy = false, mtAgain = false, mtTimer = null, mtList = null;
+function mtSkip(node) {
+  const p = node.parentElement;
+  if (!p || p.closest('script,style,textarea,code,canvas,[translate="no"],#userDisplay,#userSub,.trk-ev')) return true;
+  const t = node.nodeValue.trim();
+  /* Never send names, addresses, identifiers or plain numbers to the translation service. */
+  return t.length < 2 || t.length > 500 || !/\p{L}{2}/u.test(t) || /@\w|[A-Za-z0-9_-]{24,}/.test(t);
+}
+async function mtRun() {
+  if (!mtLang) return;
+  if (mtBusy) { mtAgain = true; return; }
+  mtBusy = true;
+  try {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if (mtDone.get(n) !== n.nodeValue && !mtSkip(n)) nodes.push(n);
+    let need = Array.from(new Set(nodes.map(n => n.nodeValue.trim()).filter(t => !mtCache.has(t))));
+    while (need.length) {
+      const batch = []; let size = 0;
+      while (need.length && batch.length < 80 && size + need[0].length <= 4500) { size += need[0].length; batch.push(need.shift()); }
+      const r = await fetch(PAYMENT_BACKEND_URL + "/api/i18n/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target: mtLang, texts: batch }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { notify((d && d.error) || "Translation is unavailable.", "t-err"); break; }
+      batch.forEach((t, i) => mtCache.set(t, d.translations[i]));
+    }
+    nodes.forEach(n => {
+      const t = n.nodeValue.trim(), out = mtCache.get(t);
+      if (out !== undefined) n.nodeValue = n.nodeValue.replace(t, () => out);
+      mtDone.set(n, n.nodeValue);
+    });
+  } catch (e) { notify("Translation is unavailable.", "t-err"); }
+  mtBusy = false;
+  if (mtAgain) { mtAgain = false; mtRun(); }
+}
+function mtStart(code) {
+  mtLang = code;
+  document.documentElement.lang = code;
+  document.documentElement.dir = MT_RTL.indexOf(code) >= 0 ? "rtl" : "ltr";
+  new MutationObserver(() => { clearTimeout(mtTimer); mtTimer = setTimeout(mtRun, 400); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  mtRun();
+}
+function mtStore(code) { try { code ? localStorage.setItem("picivic_mt", code) : localStorage.removeItem("picivic_mt"); } catch (e) {} }
+function mtFilter() {
+  const q = $("mtSearch").value.trim().toLowerCase();
+  $("mtList").innerHTML = (mtList || []).filter(l => !q || (l.name + " " + l.code).toLowerCase().indexOf(q) >= 0)
+    .map(l => '<button type="button" class="btn-sec" data-action="mtPick" data-code="' + escHtml(l.code) + '">' + escHtml(l.name) + '</button>').join("");
+}
+async function mtOpen() {
+  $("mtModal").style.display = "flex";
+  $("mtNote").textContent = "Loading languages…";
+  $("mtSearch").value = ""; $("mtList").innerHTML = ""; $("mtSearch").focus();
+  try {
+    if (!mtList) {
+      const d = await (await fetch(PAYMENT_BACKEND_URL + "/api/i18n/languages")).json();
+      if (d.enabled) mtList = d.languages;
+    }
+    $("mtNote").textContent = mtList ? "Machine translation by Google. The English text is the official version." : "More languages are not switched on yet. English, French, Kiswahili and Kinyarwanda are available.";
+    mtFilter();
+  } catch (e) { $("mtNote").textContent = "The language service cannot be reached. Please try again."; }
 }
 
 /* ---------- PORTALS: Pioneer portal and Government portal share the header, sign-in, tracker and rules ---------- */
@@ -1657,11 +1792,11 @@ function detectEnvironment() {
   const isFormerTestnet =
     FORMER_TESTNET_HOSTS.indexOf(host) >= 0 ||
     (host === "dusengimana.github.io" && path.startsWith("/picivic_heritage"));
-  const isMainnetOrigin = MAINNET_HOSTS.indexOf(host) >= 0 || /\.pinet\.com$/.test(host) || IS_TESTNET_APP;
+  const isLiveOrigin = MAINNET_HOSTS.indexOf(host) >= 0 || IS_TESTNET_APP;
 
   if (isFormerTestnet) runtimeEnv = "DISABLED";
-  // Inside Pi Browser the app is ALWAYS Mainnet — it never falls back to Demo.
-  else if (isMainnetOrigin || isPiBrowserUA()) runtimeEnv = "MAINNET";
+  // Only the listed addresses are live. Any other address is Demo, even inside Pi Browser.
+  else if (isLiveOrigin) runtimeEnv = "MAINNET";
   else runtimeEnv = "DEMO";
 
   if (badge) {
@@ -1670,7 +1805,7 @@ function detectEnvironment() {
     else if (runtimeEnv === "DISABLED") { badge.className = "env-badge env-testnet"; badge.textContent = "Environment: Testnet Disabled"; }
     else { badge.className = "env-badge env-demo"; badge.textContent = "Environment: Web Demo Mode (simulated)"; }
   }
-  console.log("[PiCivic Environment]", { host, path, piBrowser: isPiBrowserUA(), runtimeEnv });
+  console.log("[Civic Legacy Environment]", { host, path, piBrowser: isPiBrowserUA(), runtimeEnv });
 
   if (runtimeEnv === "DISABLED") {
     document.body.innerHTML = `
@@ -3980,6 +4115,7 @@ async function refreshGov() {
       if (l.ok) govState.admin = l.data;
     }
     govState.error = "";
+    if (!govState.visited) { govState.visited = true; try { govState.lastVisit = localStorage.getItem("picivic_gov_visit") || ""; localStorage.setItem("picivic_gov_visit", new Date().toISOString().slice(0, 16).replace("T", " ")); } catch (e) {} }
     if (!portalExplicit && ((govState.me && govState.me.member) || govState.admin)) setPortal("gov", false);
   } catch (e) { govState.error = String(e && e.message || e); }
   govState.loading = false; govState.loaded = true; renderGov();
@@ -4148,32 +4284,150 @@ function govInRange(p) {
   const f = govState.filter || {}; const d = new Date(p.updatedAt || p.createdAt || 0).toISOString().slice(0, 10);
   return (!f.from || d >= f.from) && (!f.to || d <= f.to);
 }
+/* ---------- Government overview ---------- */
+function govPortfolio() {
+  const me = govState.me, admin = govState.admin;
+  if (me && me.member && me.active) return (me.projects || []).map(p => Object.assign({ country: me.org.country }, p));
+  if (!admin) return [];
+  const countries = {}; (admin.orgs || []).forEach(o => { countries[o.id] = o.country; });
+  return (admin.projects || []).map(p => Object.assign({ country: countries[p.orgId] || "—" }, p));
+}
+function govActivity() {
+  const me = govState.me;
+  if (me && me.member) return me.activity || [];
+  return ((govState.admin && govState.admin.changes) || []).map(c => ({ at: c.at, action: c.action, role: c.by && c.by.role, entityId: c.entityId }));
+}
+const govDay = ms => ms ? new Date(ms).toISOString().slice(0, 10) : "—";
+function govProgress(p) {
+  const all = (p.milestones || []).filter(m => m.status !== "Cancelled");
+  const done = all.filter(m => m.status === "Completed").length;
+  return { all: all.length, done, pct: all.length ? Math.round(100 * done / all.length) : 0, completed: all.length > 0 && done === all.length, started: all.some(m => m.status === "In progress" || m.status === "Completed" || m.status === "Delayed") };
+}
+function govHistoryList(items, n) {
+  return items.length ? '<ul class="gov-history">' + items.slice(0, n).map(c => '<li><span class="m">' + escHtml(govDay(c.at)) + '</span> ' + escHtml(String(c.action).replace(/_/g, " ")) + (c.role ? ' <span class="tag">' + escHtml(c.role) + '</span>' : "") + '</li>').join("") + '</ul>' : '<p>' + escHtml(gt("none")) + '</p>';
+}
+function govDetailRow(p) {
+  const ms = (p.milestones || []).map(m => '<li>' + escHtml(m.title) + ' • ' + escHtml(m.status) + ' • ' + escHtml(m.planned || "") + '</li>').join("") || '<li>' + escHtml(gt("none2")) + '</li>';
+  const sp = (p.spending || []).map(r => '<li>' + escHtml(r.date) + ' • ' + escHtml(String(r.amount)) + ' ' + escHtml(PI_UNIT) + ' • ' + escHtml(r.purpose) + (r.evidence ? ' • <span class="trk-ev">' + escHtml(r.evidence) + '</span>' : "") + ' • ' + escHtml(r.verification ? gt("verifiedBy") + r.verification.by : gt("notVerified2")) + '</li>').join("") || '<li>' + escHtml(gt("none2")) + '</li>';
+  return '<tr class="gov-detail"><td colspan="7"><p>' + escHtml(p.sector || "") + (p.description ? ' — ' + escHtml(p.description) : "") + '</p><p>' + escHtml(gt("pTarget")) + ': ' + escHtml(String(p.target)) + ' ' + escHtml(PI_UNIT) + ' • ' + escHtml(gt("pMin")) + ': ' + escHtml(String(p.minStake)) + ' • ' + escHtml(gt("pMax")) + ': ' + escHtml(String(p.maxCap)) + '</p>' +
+    '<h4>' + escHtml(gt("milestones")) + '</h4><ul>' + ms + '</ul><h4>' + escHtml(gt("spending")) + '</h4><ul>' + sp + '</ul><h4>' + escHtml(tr("o_history")) + '</h4>' + govHistoryList(govActivity().filter(c => c.entityId === p.id), 10) + '</td></tr>';
+}
+function govCalendarHtml() {
+  const f = govState.filter || {};
+  const label = f.from ? f.from + " → " + (f.to || "…") : tr("g_dateRange");
+  let pop = "";
+  if (govState.cal) {
+    const [y, m] = govState.cal.split("-").map(Number);
+    const first = new Date(Date.UTC(y, m - 1, 1)), lead = (first.getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    let cells = "";
+    for (let i = 0; i < lead; i++) cells += "<span></span>";
+    for (let d = 1; d <= days; d++) {
+      const iso = govState.cal + "-" + String(d).padStart(2, "0");
+      const sel = iso === f.from || iso === f.to, mid = f.from && f.to && iso > f.from && iso < f.to;
+      cells += '<button type="button" class="' + (sel ? "sel" : mid ? "mid" : "") + '" data-action="govCalPick" data-d="' + iso + '" aria-label="' + iso + '" aria-pressed="' + !!sel + '">' + d + '</button>';
+    }
+    let title = govState.cal;
+    try { title = new Intl.DateTimeFormat(uiLang, { month: "long", year: "numeric", timeZone: "UTC" }).format(first); } catch (e) {}
+    pop = '<div class="gov-cal" role="dialog" aria-label="' + escHtml(tr("g_dateRange")) + '"><div class="gov-cal-head"><button type="button" data-action="govCalMove" data-n="-1" aria-label="' + escHtml(tr("o_prev")) + '">‹</button><b>' + escHtml(title) + '</b><button type="button" data-action="govCalMove" data-n="1" aria-label="' + escHtml(tr("o_next")) + '">›</button></div>' +
+      '<div class="gov-cal-grid">' + cells + '</div><div class="gov-actions"><button class="btn-sec" data-action="govCalToday">' + escHtml(tr("o_today")) + '</button><button class="btn-sec" data-action="govClearFilter">' + escHtml(tr("g_clear")) + '</button></div></div>';
+  }
+  return '<div class="gov-calwrap"><button type="button" class="gov-calbtn" data-action="govCalToggle" aria-expanded="' + !!govState.cal + '"><span aria-hidden="true">📅</span> ' + escHtml(label) + '</button>' + pop + '</div>';
+}
+function govStepsHtml(org) {
+  const a = org.agreement, rc = org.receiver;
+  const steps = [["o_stepReg", true], ["o_stepReview", !!a], ["o_stepAccept", !!(a && a.acceptedAt)], ["o_stepAccount", !!rc && rc.status !== "rejected"], ["o_stepApproval", !!rc && rc.status === "approved"], ["o_stepActive", org.status === "active" && !!rc && rc.status === "approved"]];
+  return '<ol class="gov-steps">' + steps.map(s => '<li class="' + (s[1] ? "done" : "") + '"><span aria-hidden="true">' + (s[1] ? "✓" : "○") + '</span> ' + escHtml(tr(s[0])) + '</li>').join("") + '</ol>';
+}
+function govAgreementHtml(me) {
+  const a = me.org.agreement;
+  if (!a) return '<div class="trk-box"><h3>' + escHtml(gt("agreement")) + '</h3><p>' + escHtml(tr("o_noAgreement")) + '</p></div>';
+  return '<div class="trk-box"><h3>' + escHtml(gt("agreement")) + ': ' + escHtml(a.ref) + ' • ' + escHtml(a.signedOn) + '</h3>' +
+    (a.acceptedAt ? '<p>' + escHtml(tr("o_accepted", { u: a.acceptedBy, d: govDay(a.acceptedAt) })) + '</p>'
+      : '<p>' + escHtml(tr("o_acceptText")) + '</p>' + (me.role === "admin" && me.active ? '<div class="gov-actions"><button class="btn-gold" data-action="govAcceptAgreement" data-ref="' + escHtml(a.ref) + '">' + escHtml(tr("o_accept")) + '</button></div>' : '<p class="m">' + escHtml(tr("o_acceptAdmin")) + '</p>')) + '</div>';
+}
 function govWelcomeHtml() {
   const g = govGate(); const me = govState.me;
-  const title = me && me.member ? tr("g_welcome", { org: me.org.name }) : (govState.admin ? tr("g_welcomeAdmin") : gt("title"));
-  const act = me && me.member ? me.active : !!govState.admin;
-  let html = '<div class="hero"><span class="eye">' + escHtml(IS_TESTNET_APP ? "Pi Testnet • DEMO" : "Pi Mainnet") + '</span><h2>' + escHtml(title) + '</h2><p>' + escHtml(tr("g_welcomeSub")) + '</p>' +
-    (g ? "" : '<p><strong>' + escHtml(tr("g_portalStatus")) + ':</strong> <span class="tag ' + (act ? "tag-green" : "tag-rose") + '">' + escHtml(act ? tr("g_active") : tr("g_inactive")) + '</span></p>') + '</div>';
+  const member = me && me.member;
+  const title = member ? tr("g_welcome", { org: me.org.name }) : (govState.admin ? tr("g_welcomeAdmin") : gt("title"));
+  const act = member ? me.active : !!govState.admin;
+  let html = '<div class="hero gov-banner"><div><span class="eye">' + escHtml(IS_TESTNET_APP ? "Pi Testnet • DEMO" : "Pi Mainnet") + '</span><h2>' + escHtml(title) + '</h2><p>' + escHtml(tr("g_welcomeSub")) + '</p>' +
+    (g ? "" : '<p><strong>' + escHtml(tr("g_portalStatus")) + ':</strong> <span class="tag ' + (act ? "tag-green" : "tag-rose") + '">' + escHtml(act ? tr("g_active") : tr("g_inactive")) + '</span>' + (govState.lastVisit ? ' • ' + escHtml(tr("o_lastVisit", { d: govState.lastVisit })) : "") + '</p>') +
+    '</div><canvas class="gov-globe" width="150" height="150" aria-hidden="true"></canvas></div>';
+  html += '<div class="gov-quick">' + [["t0", "c_tabTracker"], ["t8", "c_tabReg"], ["t9", "c_tabMgmt"], ["t10", "c_tabInvest"], ["t11", "c_tabWallet"], ["t12", "c_tabAdmin"]].map(x => '<button type="button" data-tab="' + x[0] + '">' + escHtml(tr(x[1])) + '</button>').join("") + '</div>';
   if (g) return html + g;
-  const all = govAllProjects(); const shown = all.filter(govInRange);
-  const cnt = st => all.filter(p => p.status === st).length;
-  const f = govState.filter || {};
-  const rows = shown.map((p, i) => { const fu = govFundingOf(p);
-    return '<tr><td>' + (i + 1) + '</td><td>' + escHtml(p.title) + '</td><td>' + govStatusTag(p.status) + '</td><td><span class="gov-bar"><i style="width:' + fu.pct + '%"></i></span>' + fu.pct + '%</td><td>' + escHtml(new Date(p.updatedAt || p.createdAt || 0).toISOString().slice(0, 10)) + '</td><td><button class="btn-sec" data-action="govViewProject">' + escHtml(tr("g_view")) + '</button></td></tr>'; }).join("");
-  html += '<div class="trk-box"><div class="gov-stats">' +
-    '<div class="gov-stat"><span>' + escHtml(tr("g_statTotal")) + '</span><b>' + all.length + '</b></div>' +
-    '<div class="gov-stat"><span>' + escHtml(tr("g_statApproved")) + '</span><b>' + cnt("approved") + '</b></div>' +
-    '<div class="gov-stat"><span>' + escHtml(tr("g_statReview")) + '</span><b>' + cnt("submitted") + '</b></div>' +
-    '<div class="gov-stat"><span>' + escHtml(tr("g_statDraft")) + '</span><b>' + (cnt("draft") + cnt("rejected")) + '</b></div></div></div>' +
-    '<div class="trk-box" data-form><h3>' + escHtml(tr("g_dateRange")) + '</h3><div class="gov-filter"><div><label>' + escHtml(tr("g_from")) + '</label><input data-f="from" type="date" value="' + escHtml(f.from || "") + '"></div><div><label>' + escHtml(tr("g_to")) + '</label><input data-f="to" type="date" value="' + escHtml(f.to || "") + '"></div>' +
-    '<button class="btn-gold" data-action="govApplyFilter">' + escHtml(tr("g_apply")) + '</button><button class="btn-sec" data-action="govClearFilter">' + escHtml(tr("g_clear")) + '</button></div>' +
-    (rows ? '<table class="gov-table"><thead><tr><th>#</th><th>' + escHtml(tr("g_colTitle")) + '</th><th>' + escHtml(tr("g_colStatus")) + '</th><th>' + escHtml(tr("g_colFunding")) + '</th><th>' + escHtml(tr("g_colUpdate")) + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p>' + escHtml(tr("g_noRows")) + '</p>') +
-    '<p class="m">' + escHtml(tr("g_showing", { n: shown.length, m: all.length })) + '</p></div>' +
-    '<div class="trk-box trk-funds"><h3>' + escHtml(tr("g_walletCard")) + '</h3><p>' + escHtml(tr("g_walletNotSet")) + '</p></div>';
+  if (!member && !govState.admin) return html + '<div class="trk-box"><p>' + escHtml(gt("notEnrolled")) + '</p></div>';
+
+  const all = govPortfolio(); const shown = all.filter(govInRange);
+  const approved = all.filter(p => p.status === "approved");
+  const sum = (list, fn) => Math.round(list.reduce((n, x) => n + (Number(fn(x)) || 0), 0) * 1e7) / 1e7;
+  const orgs = (govState.admin && govState.admin.orgs) || [];
+  const transfers = (govState.admin && govState.admin.transfers) || (member ? (me.projects || []).map(p => p.transfer).filter(Boolean) : []);
+  const pending = all.filter(p => p.status === "submitted").length + (govState.admin ? orgs.filter(o => o.receiver && o.receiver.status === "pending").length + transfers.filter(x => x.status === "requested").length : (member && me.org.receiver && me.org.receiver.status === "pending" ? 1 : 0));
+  const msAll = sum(all, p => govProgress(p).all), msDone = sum(all, p => govProgress(p).done);
+  const kpi = (k, v, cls) => '<div class="gov-stat ' + (cls || "") + '"><span>' + escHtml(tr(k)) + '</span><b>' + escHtml(String(v)) + '</b></div>';
+  html += '<div class="gov-grid"><div class="gov-main"><div class="gov-stats">' +
+    kpi("g_statTotal", all.length, "k1") + kpi("o_kActive", approved.filter(p => p.funding && p.funding.state === "open").length, "k2") +
+    kpi("o_kProgress", approved.filter(p => { const x = govProgress(p); return x.started && !x.completed; }).length, "k3") + kpi("o_kDone", approved.filter(p => govProgress(p).completed).length, "k4") +
+    kpi("o_kRegistered", all.length) + kpi("g_statApproved", approved.length) + kpi("o_kFunded", approved.filter(p => p.funding && p.funding.state === "full").length) + kpi("o_kPending", pending) + '</div>';
+
+  const size = 10, pages = Math.max(1, Math.ceil(shown.length / size));
+  const page = Math.min(govState.page || 0, pages - 1);
+  const rows = shown.slice(page * size, page * size + size).map((p, i) => { const fu = govFundingOf(p);
+    return '<tr><td>' + (page * size + i + 1) + '</td><td>' + escHtml(p.title) + '</td><td>' + escHtml(p.country) + '</td><td>' + govStatusTag(p.status) + '</td><td><span class="gov-bar"><i style="width:' + fu.pct + '%"></i></span>' + fu.pct + '%</td><td>' + escHtml(govDay(p.updatedAt || p.createdAt)) + '</td><td><button class="btn-sec" data-action="govViewProject" data-id="' + escHtml(p.id) + '" aria-expanded="' + (govState.view === p.id) + '">' + escHtml(tr("o_view")) + '</button></td></tr>' + (govState.view === p.id ? govDetailRow(p) : "");
+  }).join("");
+  html += '<div class="trk-box"><div class="gov-cardhead"><h3>' + escHtml(tr("c_tabTracker")) + '</h3>' + govCalendarHtml() + '</div>' +
+    (rows ? '<div class="gov-scroll"><table class="gov-table"><thead><tr><th>#</th><th>' + escHtml(tr("g_colTitle")) + '</th><th>' + escHtml(gt("country")) + '</th><th>' + escHtml(tr("g_colStatus")) + '</th><th>' + escHtml(tr("g_colFunding")) + '</th><th>' + escHtml(tr("g_colUpdate")) + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p>' + escHtml(tr("g_noRows")) + '</p>') +
+    '<div class="gov-pager"><span class="m">' + escHtml(tr("g_showing", { n: shown.length, m: all.length })) + '</span>' + (pages > 1 ? '<span><button class="btn-sec" data-action="govPage" data-n="' + (page - 1) + '"' + (page === 0 ? " disabled" : "") + '>‹</button> ' + (page + 1) + ' / ' + pages + ' <button class="btn-sec" data-action="govPage" data-n="' + (page + 1) + '"' + (page >= pages - 1 ? " disabled" : "") + '>›</button></span>' : "") + '</div></div></div>';
+
+  const rc = member ? me.org.receiver : null;
+  const paid = sum(transfers.filter(x => x.status === "paid"), x => x.amount);
+  const stat = (k, v) => '<div class="gov-kv"><span>' + escHtml(tr(k)) + '</span><b>' + escHtml(String(v)) + '</b></div>';
+  html += '<aside class="gov-side"><div class="trk-box gov-wallet"><h3>' + escHtml(tr("g_walletCard")) + '</h3>' +
+    (member ? '<p>' + escHtml(rc ? tr("w_" + rc.status) + " • @" + rc.username : tr("w_none")) + '</p>' : '<p>' + escHtml(tr("o_walletAdmin", { n: orgs.filter(o => o.receiver && o.receiver.status === "approved").length })) + '</p>') +
+    stat("o_sent", paid + " " + PI_UNIT) + '<p class="m">' + escHtml(tr("o_noBalance")) + '</p><button class="btn-sec" data-tab="t11">' + escHtml(tr("o_walletDetails")) + '</button></div>' +
+    '<div class="trk-box"><h3>' + escHtml(tr("o_keyStats")) + '</h3>' + stat("o_contrib", sum(all, p => p.funding && p.funding.raised) + " " + PI_UNIT) + stat("o_contributors", sum(all, p => p.funding && p.funding.contributors)) + stat("o_milestones", msDone + " / " + msAll) +
+    '<span class="gov-bar wide"><i style="width:' + (msAll ? Math.round(100 * msDone / msAll) : 0) + '%"></i></span></div>' +
+    (member ? '<div class="trk-box"><h3>' + escHtml(tr("o_activation")) + '</h3>' + govStepsHtml(me.org) + '</div>' : "") +
+    '<div class="trk-box"><h3>' + escHtml(tr("o_recent")) + '</h3>' + govHistoryList(govActivity(), 6) + '</div></aside></div>';
   return html;
 }
+/* A light 3D globe drawn on a 2D canvas: no library, still when the visitor prefers reduced motion. */
+let govGlobeRun = 0;
+function govGlobe() {
+  const c = document.querySelector(".gov-globe"); const run = ++govGlobeRun;
+  const x = c && c.getContext && c.getContext("2d"); if (!x) return;
+  const pts = []; for (let i = 0; i < 260; i++) { const y = 1 - 2 * (i + .5) / 260, r = Math.sqrt(1 - y * y), a = i * 2.39996; pts.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
+  const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let last = 0;
+  const draw = t => {
+    if (run !== govGlobeRun || !c.isConnected) return;
+    if (t - last > 50 || still) {
+      last = t; x.clearRect(0, 0, 150, 150);
+      const s = Math.sin(t / 5000), k = Math.cos(t / 5000);
+      pts.forEach(p => { const px = p[0] * k + p[2] * s, z = p[2] * k - p[0] * s; x.fillStyle = "rgba(196,181,253," + (.2 + .4 * (z + 1)) + ")"; x.beginPath(); x.arc(75 + px * 68, 75 + p[1] * 68, 1 + (z + 1) * .6, 0, 7); x.fill(); });
+    }
+    if (!still) requestAnimationFrame(draw);
+  };
+  draw(still ? 0 : performance.now());
+}
+function govFlag(country) {
+  try {
+    const names = new Intl.DisplayNames(["en"], { type: "region" }), want = String(country || "").trim().toLowerCase();
+    for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
+      const code = String.fromCharCode(a, b);
+      if (names.of(code).toLowerCase() === want) return String.fromCodePoint(127397 + a, 127397 + b);
+    }
+  } catch (e) {}
+  return "🏛️";
+}
+function govSideHtml() {
+  const me = govState.me;
+  if (!me || !me.member) return "";
+  return '<span class="gov-flag" aria-hidden="true">' + govFlag(me.org.country) + '</span><b>' + escHtml(me.org.country) + '</b><span>' + escHtml(me.org.name) + '</span>';
+}
 function renderGov() {
-  const w = $("govWelcome"); if (w) w.innerHTML = govWelcomeHtml();
+  const w = $("govWelcome"); if (w) { w.innerHTML = govWelcomeHtml(); govGlobe(); }
+  const so = $("govSideOrg"); if (so) so.innerHTML = govSideHtml();
   const me = govState.me, gate = govGate();
   const member = me && me.member;
   // 8 Register Project
@@ -4190,7 +4444,7 @@ function renderGov() {
   // 9 Project Management
   let r9 = govHead("g_mgmtTitle", "g_mgmtIntro") + gate;
   if (!gate) {
-    if (member && me.active) r9 += (me.projects || []).filter(govInRange).map(p => govProjectCard(p, me.role)).join("") || '<div class="trk-box"><p>' + escHtml(gt("none2")) + '</p></div>';
+    if (member && me.active) r9 += (me.projects || []).filter(govInRange).map(p => govProjectCard(p, me.role) + '<div class="trk-box"><h3>' + escHtml(tr("o_history")) + ': ' + escHtml(p.title) + '</h3>' + govHistoryList((me.activity || []).filter(c => c.entityId === p.id), 8) + '</div>').join("") || '<div class="trk-box"><p>' + escHtml(gt("none2")) + '</p></div>';
     else r9 += '<div class="trk-box"><p>' + escHtml(member ? gt("orgInactive") : (govState.admin ? tr("g_adminNoMember") : gt("notEnrolled"))) + '</p></div>';
   }
   if ($("govRoot9")) $("govRoot9").innerHTML = r9;
@@ -4209,9 +4463,10 @@ function renderGov() {
   if (!gate) {
     if (member) {
       const rc = me.org.receiver;
-      r11 += '<div class="trk-box trk-funds"><h3>' + escHtml(tr("w_receiver")) + '</h3><p>' + escHtml(tr("w_receiverText")) + '</p>' +
+      const accepted = !!(me.org.agreement && me.org.agreement.acceptedAt);
+      r11 += govAgreementHtml(me) + '<div class="trk-box">' + govStepsHtml(me.org) + '</div><div class="trk-box trk-funds"><h3>' + escHtml(tr("w_receiver")) + '</h3><p>' + escHtml(tr("w_receiverText")) + '</p>' +
         '<p><strong>' + escHtml(tr("w_status")) + ':</strong> ' + escHtml(rc ? tr("w_" + rc.status) : tr("w_none")) + (rc ? ' • @' + escHtml(rc.username) : '') + (rc && rc.note ? ' • ' + escHtml(rc.note) : '') + '</p>' +
-        (me.role === "admin" && me.active ? '<div data-form><div class="gov-form">' + govField(tr("w_username"), "username", "") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govSubmitReceiver">' + escHtml(tr("w_submit")) + '</button></div></div>' : '<p class="m">' + escHtml(tr("w_onlyAdmin")) + '</p>') + '</div>';
+        (me.role === "admin" && me.active && accepted ? '<div data-form><div class="gov-form">' + govField(tr("w_username"), "username", "") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govSubmitReceiver">' + escHtml(tr("w_submit")) + '</button></div></div>' : '<p class="m">' + escHtml(tr("w_onlyAdmin")) + '</p>') + '</div>';
     } else if (!govState.admin) r11 += '<div class="trk-box"><p>' + escHtml(gt("notEnrolled")) + '</p></div>';
     if (govState.admin) {
       const pend = (govState.admin.orgs || []).filter(o => o.receiver && o.receiver.status === "pending").map(o =>
@@ -4229,7 +4484,15 @@ function renderGov() {
 const govMeProject = id => ((govState.me && govState.me.projects) || []).find(x => x.id === id);
 Object.assign(ACTIONS, {
   govRefresh: () => refreshGov(),
-  govViewProject: () => openTab("t9"),
+  govViewProject: (el) => { govState.view = govState.view === el.dataset.id ? null : el.dataset.id; renderGov(); },
+  govPage: (el) => { govState.page = Number(el.dataset.n) || 0; renderGov(); },
+  govCalToggle: () => { govState.cal = govState.cal ? null : (govState.filter.from || new Date().toISOString()).slice(0, 7); renderGov(); },
+  govCalMove: (el) => { const [y, m] = govState.cal.split("-").map(Number); govState.cal = new Date(Date.UTC(y, m - 1 + Number(el.dataset.n), 1)).toISOString().slice(0, 7); renderGov(); },
+  govCalPick: (el) => { const d = el.dataset.d, f = govState.filter || {}; if (!f.from || f.to) govState.filter = { from: d, to: "" }; else { govState.filter = d < f.from ? { from: d, to: f.from } : { from: f.from, to: d }; govState.cal = null; } govState.page = 0; renderGov(); },
+  govCalToday: () => { const d = new Date().toISOString().slice(0, 10); govState.filter = { from: d, to: d }; govState.cal = null; govState.page = 0; renderGov(); },
+  govAcceptAgreement: async (el) => { if (await uiConfirm({ tag: gt("agreement"), title: tr("o_accept"), html: escHtml(tr("o_acceptText")) })) govSend("/api/gov/agreement/accept", { agreementRef: el.dataset.ref }); },
+  mtClose: () => { $("mtModal").style.display = "none"; const ls = $("langSel"); if (ls) ls.value = mtLang ? "__other" : uiLang; },
+  mtPick: (el) => { mtStore(el.dataset.code); setLang("en"); location.reload(); },
   govSubmitReceiver: (el) => { const v = govFormValues(el); govSend("/api/gov/receiver", { username: v.username }); },
   govApproveReceiver: (el) => govSend("/api/admin/gov", { action: "approve_receiver", orgId: el.dataset.oid }),
   govRejectReceiver: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "reject_receiver", orgId: el.dataset.oid, reason: v.reason }); },
@@ -4241,8 +4504,7 @@ Object.assign(ACTIONS, {
   govRejectReturn: (el) => govSend("/api/admin/gov", { action: "reject_return", returnId: el.dataset.id }),
   govShareReturn: async (el) => { if (await uiConfirm({ tag: gt("adminTitle"), title: tr("ret_share"), html: escHtml(tr("ret_shareConfirm")) })) govSend("/api/admin/gov", { action: "distribute_return", returnId: el.dataset.id }); },
   govSetRate: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "set_rate", currency: v.currency, localPerPi: v.localPerPi, asOf: v.asOf, source: v.source }); },
-  govApplyFilter: (el) => { const v = govFormValues(el); govState.filter = { from: v.from || "", to: v.to || "" }; renderGov(); },
-  govClearFilter: () => { govState.filter = {}; renderGov(); },
+  govClearFilter: () => { govState.filter = {}; govState.cal = null; govState.page = 0; renderGov(); },
   govOpenFunding: (el) => govSend("/api/admin/gov", { action: "open_funding", projectId: el.dataset.id }),
   govCloseFunding: (el) => govSend("/api/admin/gov", { action: "close_funding", projectId: el.dataset.id }),
   govCancelEdit: () => { govState.edit.project = null; renderGov(); },
@@ -4269,7 +4531,19 @@ window.addEventListener("DOMContentLoaded", async () => {
   if (detectEnvironment() === false || runtimeEnv === "DISABLED") return;
 
   loadState();
-  { const ls = $("langSel"); if (ls) { ls.innerHTML = Object.keys(LANGS).map(k => '<option value="' + k + '">' + LANGS[k] + '</option>').join(""); ls.value = uiLang; ls.addEventListener("change", () => setLang(ls.value)); }
+  { let saved = ""; try { saved = localStorage.getItem("picivic_mt") || ""; } catch (e) {}
+    if (saved) uiLang = "en";
+    const ls = $("langSel"); if (ls) {
+      ls.innerHTML = Object.keys(LANGS).map(k => '<option value="' + k + '">' + LANGS[k] + '</option>').join("") + '<option value="__other">🌍 Other language…</option>';
+      ls.setAttribute("translate", "no");
+      ls.value = saved ? "__other" : uiLang;
+      ls.addEventListener("change", () => {
+        if (ls.value === "__other") { mtOpen(); return; }
+        const reload = !!mtLang; mtStore(""); setLang(ls.value); if (reload) location.reload();
+      });
+    }
+    $("mtSearch").addEventListener("input", mtFilter);
+    if (saved) setTimeout(() => mtStart(saved), 0);
     const ps = $("portalSel"); if (ps) ps.addEventListener("change", () => setPortal(ps.value, true));
     applyStaticI18n(); applyPortal(); }
   if (isRealMainnet()) clearSampleData();
@@ -4328,7 +4602,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   if (runtimeEnv === "MAINNET") {
     const ok = await ensurePiSdk();
-    if (ok) { initPiSdk(); console.log("[PiCivic] " + NET_NAME + " SDK initialized."); }
+    if (ok) { initPiSdk(); console.log("[Civic Legacy] " + NET_NAME + " SDK initialized."); }
     else {
       showEnvHelp("sdk");
       notify(NET_NAME + " SDK is unavailable here. Open the app in Pi Browser, or retry.", "t-err");
