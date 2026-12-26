@@ -61,12 +61,17 @@ const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(await tabs() === "t0,t1,t2,t3,t4,t5,t6,t7", "C1 Pioneer portal tabs: tracker, 1-6, rules (no government workspace) got " + await tabs());
   ok(await vis(t.page, ".metrics.pioneer-only"), "C2 pioneer summary strip visible");
   await t.page.selectOption("#portalSel", "gov"); await t.page.waitForTimeout(300);
-  ok(await tabs() === "t0,t7,t8", "C3 Government portal tabs: tracker, rules, workspace got " + await tabs());
+  ok(await tabs() === "t0,t8,t9,t10,t11,t12,t7", "C3 Government portal tabs: tracker, 5 workspace sections, rules got " + await tabs());
   ok(!(await vis(t.page, ".metrics.pioneer-only")) && await t.page.evaluate(() => document.body.classList.contains("portal-gov")), "C4 gov portal hides pioneer strip, own look (portal-gov)");
-  ok(await t.page.evaluate(() => document.querySelector(".panel.active").id) === "t8", "C5 switching opens the government workspace automatically");
+  ok(await t.page.evaluate(() => document.querySelector(".panel.active").id) === "t0" && await vis(t.page, "#govWelcome"), "C5 switching opens the Project Tracker with the government welcome and statistics");
+  const labels = await t.page.$$eval(".tab", ts => ts.filter(x => getComputedStyle(x).display !== "none").map(x => x.innerText.trim()));
+  ok(labels.join("|") === "Project Tracker|Register Project|Project Management|Investment & Funding|Wallet Management|Government Administration|Whitepaper & Rules", "C5b government tabs are unnumbered and named: " + labels.join("|"));
+  ok(await t.page.evaluate(() => getComputedStyle(document.querySelector("#govWelcome input[type=date], #actFrom")).backgroundColor) === "rgb(255, 255, 255)", "C5c date inputs are white (calendar button clearly visible)");
   await t.page.selectOption("#portalSel", "pioneer"); await t.page.waitForTimeout(300);
   ok(await t.page.evaluate(() => document.querySelector(".panel.active").id) === "t0" && await vis(t.page, ".metrics.pioneer-only"), "C6 back to Pioneer: tracker opens, strip back");
-  await t.page.evaluate(() => openTab("t8")); 
+  ok(!(await t.page.$("#t1 #regBox")) && !/Register New Country/.test(await t.page.textContent("#t1")), "C6b Pioneer Registered Countries has no project-registration form");
+  ok((await t.page.$$eval(".tab", ts => ts.filter(x => getComputedStyle(x).display !== "none").map(x => x.innerText.trim()))).join("|").includes("7. Whitepaper & Rules"), "C6c Pioneer keeps its numbering");
+  await t.page.evaluate(() => openTab("t8"));
   ok(await t.page.evaluate(() => document.querySelector(".panel.active").id) !== "t8", "C7 a government tab cannot be opened from the Pioneer portal");
   ok(t.errs.length === 0, "C8 no page errors " + t.errs.join("|"));
   // 4 auto switch
@@ -81,13 +86,17 @@ const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   t = await mk(TEST, { browser, adminStatus: { admin: true }, adminList: adm });
   await t.page.click("#authBtn"); await t.page.waitForTimeout(1000);
   await t.page.selectOption("#portalSel", "gov"); await t.page.waitForTimeout(300);
+  await t.page.click('.tab[data-tab="t10"]'); await t.page.waitForTimeout(300);
   await t.page.click("[data-action='govOpenFunding'][data-id='gp_1']"); await t.page.waitForTimeout(300);
   ok(t.reqs.some(r => r.body.action === "open_funding" && r.body.projectId === "gp_1"), "E1 'Open funding' sends open_funding for the project");
   await t.page.click("[data-action='govCloseFunding'][data-id='gp_2']"); await t.page.waitForTimeout(300);
   ok(t.reqs.some(r => r.body.action === "close_funding" && r.body.projectId === "gp_2"), "E2 'Close funding' sends close_funding");
   ok(!(await t.page.$("[data-action='govCloseFunding'][data-id='gp_1']")) && !(await t.page.$("[data-action='govOpenFunding'][data-id='gp_2']")), "E3 each project shows only the button that fits its state");
   await t.page.selectOption("#langSel", "rw"); await t.page.waitForTimeout(200);
-  ok(/Urubuga rwa Leta/.test(await t.page.textContent("#govRoot")), "E4 portal text follows the language dropdown");
+  ok(/Inkunga/.test(await t.page.textContent("#govRoot10")) && /Gucunga wallet/.test(await t.page.textContent("#govRoot11")), "E4 portal text follows the language dropdown");
+  await t.page.selectOption("#langSel", "en");
+  await t.page.click('.tab[data-tab="t8"]'); await t.page.waitForTimeout(200);
+  ok(await vis(t.page, "#regBox"), "E5 the registration form (demo, Testnet) is in the Government portal");
   // 6 server project becomes payable (Testnet)
   t = await mk(TEST, { browser, tracker: [mkProj("gp_1", "open"), mkProj("gp_2", "closed", { funding: { state: "closed", raised: 0, target: 1000 } })] });
   ok(await t.page.evaluate(() => assets.some(a => a.id === "gp_1" && a.status === "FUNDING" && a.target === 1000 && a.minStake === 10 && a.maxCap === 250)), "F1 an OPEN government project becomes a payable asset");
