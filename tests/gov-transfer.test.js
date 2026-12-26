@@ -59,7 +59,7 @@ test('approval fixes the Pi target with the rate of that day, then it is frozen'
   assert.strictEqual(a.body.project.target, 50);
   assert.strictEqual(a.body.project.rate.localPerPi, 5000);
   /* money terms stay frozen */
-  const edit = await post('/api/gov/project', 'g1', { id: pid, title: 'Well 2', currency: 'RWF', targetLocal: 1, minLocal: 1, maxLocal: 1 });
+  const edit = await post('/api/gov/project', 'g2', { id: pid, title: 'Well 2', currency: 'RWF', targetLocal: 1, minLocal: 1, maxLocal: 1 });
   assert.strictEqual(edit.body.project.target, 50);
   const tr = (await t.call('GET', '/api/tracker')).body.projects[0];
   assert.strictEqual(tr.currency, 'RWF'); assert.strictEqual(tr.targetLocal, 250000); assert.strictEqual(tr.settlement.state, 'none');
