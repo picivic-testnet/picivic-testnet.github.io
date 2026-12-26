@@ -28,7 +28,7 @@ function loadServer(opts) {
   const routes = new Map();
   let counter = 0;
   /* Fake PostgreSQL: rows to load at startup, every write recorded, writes can be made to fail. */
-  const db = { rows: o.dbRows.slice(), writes: [], failWrites: false, queries: 0 };
+  const db = { rows: o.dbRows.slice(), writes: [], failWrites: false, queries: 0, files: new Map() };
   class FakePool {
     on() {}
     async query(sql, params) {
@@ -38,6 +38,12 @@ function loadServer(opts) {
         db.writes.push({ kind: params[1], id: params[2], data: JSON.parse(params[3]) });
         return { rows: [] };
       }
+      if (/INSERT INTO picivic_files/.test(sql)) {
+        if (db.failWrites) throw new Error('simulated database failure');
+        db.files.set(params[1], JSON.parse(params[3]));
+        return { rows: [] };
+      }
+      if (/FROM picivic_files/.test(sql)) return { rows: db.files.has(params[1]) ? [{ data: db.files.get(params[1]) }] : [] };
       if (/FROM picivic_records/.test(sql)) return { rows: db.rows };
       if (/INSERT INTO picivic_(votes|checkins)/.test(sql)) {
         if (db.failWrites) throw new Error('simulated database failure');
@@ -103,6 +109,7 @@ function loadServer(opts) {
 
   const serverFile = process.env.SERVER_FILE || 'server.js';
   const server = require(path.join(__dirname, '..', serverFile));
+  server.testHooks.legacyAgreement = true; /* older tests record agreements directly */
 
   function addPayment(p) {
     const id = 'pay_' + (++counter);
