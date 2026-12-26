@@ -16,7 +16,7 @@ function loadServer(opts) {
   process.env.PI_API_KEY = 'test-key-not-real';
   process.env.NETWORK = o.network;
   if (o.database) process.env.DATABASE_URL = 'postgres://user:pw@localhost/fakedb'; else delete process.env.DATABASE_URL;
-  delete process.env.PI_WALLET_SEED;
+  if (o.seed) process.env.PI_WALLET_SEED = o.seed; else delete process.env.PI_WALLET_SEED;
   if (o.catalog) process.env.PROJECT_CATALOG_JSON = JSON.stringify(o.catalog); else delete process.env.PROJECT_CATALOG_JSON;
   if (o.publicDir) process.env.PUBLIC_DIR = o.publicDir; else delete process.env.PUBLIC_DIR;
   if (o.pilot) process.env.PILOT_AUTO_REFUND = 'true'; else delete process.env.PILOT_AUTO_REFUND;
