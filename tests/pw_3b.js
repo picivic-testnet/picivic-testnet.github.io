@@ -36,7 +36,7 @@ async function mk(browser, cfg) {
   await page.goto("https://" + HOST + "/"); await page.waitForTimeout(700);
   return { page, errs, reqs };
 }
-const open = async (p, signin) => { if (signin) { await p.click("#authBtn"); await p.waitForTimeout(900); } await p.click('.tab[data-tab="t8"]'); await p.waitForTimeout(500); };
+const open = async (p, signin) => { if (signin) { await p.click("#authBtn"); await p.waitForTimeout(900); } await p.selectOption("#portalSel", "gov"); await p.waitForTimeout(500); };
 const gtxt = p => p.textContent("#govRoot");
 (async () => {
   const browser = await chromium.launch();
@@ -116,7 +116,7 @@ const gtxt = p => p.textContent("#govRoot");
   ok(t.reqs.some(r => r.body.action === "approve_project" && r.body.projectId === "gp_1"), "F6 approve needs a confirmation, then is sent");
   ok(!!(await t.page.$("#govRoot [data-action='govVerify']")), "F7 an unverified spending row of an approved project can be verified (admin only)");
   // 7 Kinyarwanda toggle
-  await t.page.click("#govRoot [data-action='govLang'][data-lang='rw']"); await t.page.waitForTimeout(150);
+  await t.page.selectOption("#langSel", "rw"); await t.page.waitForTimeout(150);
   g = await gtxt(t.page);
   ok(/Urubuga rwa Leta/.test(g) && /Konsole y'umuyobozi/.test(g) && /Si ugenzura rya Pi Network/.test(g), "G1 Kinyarwanda labels and the 'not Pi verification' note");
   ok(t.errs.length === 0, "G2 no page errors " + t.errs.join("|"));
