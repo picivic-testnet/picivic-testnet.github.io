@@ -98,9 +98,12 @@
     .gov-form label { font-size:11px; color:var(--muted); display:block; margin-bottom:2px; }
     .gov-form input, .gov-form select, .gov-form textarea { width:100%; padding:8px; border-radius:8px; border:1px solid var(--bdr); background:#0d0820; color:#fff; font-size:13px; }
     .gov-wide { grid-column: 1 / -1; }
-    .gov-lang { display:inline-flex; gap:4px; }
-    .gov-lang button { padding:4px 10px; border-radius:8px; border:1px solid var(--bdr); background:rgba(255,255,255,.06); color:#fff; cursor:pointer; font-size:12px; }
-    .gov-lang button.on { background: var(--purple); }
+    .sel-ctl { padding:7px 10px; border-radius:10px; border:1px solid var(--bdr); background:rgba(255,255,255,.08); color:#fff; font-size:12px; font-weight:700; cursor:pointer; max-width:190px; }
+    .sel-ctl option { color:#111; }
+    body.portal-gov header { border-bottom:3px solid #2f7fd8; }
+    body.portal-gov .tab.active { background:#2f7fd8; border-color:#2f7fd8; color:#fff; }
+    body.portal-gov #portalSel { border-color:#2f7fd8; }
+    .fund-line { margin:6px 0 0; font-size:12px; font-weight:700; }
     .gov-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
     .hero { background: linear-gradient(135deg, #2e1065 0%, #170b33 100%); border: 1px solid var(--bdr); border-radius: 16px; padding: 20px; }
     .eye { font-size: 11px; font-weight: 800; color: var(--gold2); text-transform: uppercase; letter-spacing: .8px; display: block; margin-bottom: 6px; }
@@ -260,6 +263,8 @@
       </div>
 
       <div class="controls">
+        <select id="portalSel" class="sel-ctl" aria-label="Portal"><option value="pioneer">Pioneer portal</option><option value="gov">Government portal</option></select>
+        <select id="langSel" class="sel-ctl" aria-label="Language"></select>
         <span id="envBadge" class="env-badge env-demo">Detecting Environment...</span>
         <button id="authBtn" data-action="connect" class="btn-gold">Connect to Pi Wallet</button>
         <button id="logoutBtn" data-action="logout" class="btn-sec" style="display:none;">Logout</button>
@@ -272,7 +277,7 @@
     <div id="envHelp" class="route-box" style="display:none;"></div>
 
     <!-- Top Pioneer Summary Strip -->
-    <div class="metrics">
+    <div class="metrics pioneer-only">
       <div class="m-card">
         <div class="m-lbl">Pioneer Identity &amp; Session</div>
         <div id="userDisplay" class="m-val">Guest / Initializing...</div>
@@ -305,22 +310,22 @@
 
     <!-- 7 Platform Modules -->
     <nav class="tabs" role="tablist" aria-label="Platform modules">
-      <button class="tab active" role="tab" aria-selected="true" data-tab="t0">Project Tracker</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t1">1. Registered Countries</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t2">2. Budget Vote &amp; Routing</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t3">3. Civic Asset and Fund</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t4">4. Daily Ad Check-In</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t5">5. My Contributions &amp; Records</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t6">6. Family Records (research demo)</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t7">7. Whitepaper &amp; Rules</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t8">Government portal</button>
+      <button class="tab active" role="tab" aria-selected="true" data-tab="t0" data-portal="both" data-i18n="c_tabTracker">Project Tracker</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t1" data-portal="pioneer">1. Registered Countries</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t2" data-portal="pioneer">2. Budget Vote &amp; Routing</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t3" data-portal="pioneer">3. Civic Asset and Fund</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t4" data-portal="pioneer">4. Daily Ad Check-In</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t5" data-portal="pioneer">5. My Contributions &amp; Records</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t6" data-portal="pioneer">6. Family Records (research demo)</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t7" data-portal="both">7. Whitepaper &amp; Rules</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t8" data-portal="gov" data-i18n="c_tabWorkspace">Government workspace</button>
     </nav>
 
     <!-- TAB 1: REGISTERED COUNTRIES & REGISTRATION (STAGE 1) -->
     <section id="t0" class="panel active" role="tabpanel">
       <div class="hero">
-        <span class="eye">Public project tracker &bull; free to view &bull; no sign-in needed</span>
-        <h2>Project Tracker</h2>
+        <span class="eye" data-i18n="t_eye">Public project tracker &bull; free to view &bull; no sign-in needed</span>
+        <h2 data-i18n="t_h2">Project Tracker</h2>
         <p id="trkIntro">Dated milestones and spending records for a project, so anyone can check progress. <span class="trk-sample">SAMPLE DATA</span> &mdash; the project below is an example only. It is not a real project, and no real money or real Pi was spent on it.</p>
       </div>
       <div id="trkRoot"></div>
@@ -1354,6 +1359,63 @@ function goHome() {
   openTab("t1");
 }
 
+/* ---------- LANGUAGES (default English; the user chooses; nothing is auto-detected) ---------- */
+const LANGS = { en: "English", fr: "Fran\u00e7ais", sw: "Kiswahili", rw: "Kinyarwanda" };
+const I18N = {"en":{"g_title":"Government portal","g_intro":"Governments that signed an agreement with Civic Legacy register their projects, milestones and spending here. Every project is reviewed before it appears in the public Project Tracker.","g_notVerified":"Checked by Civic Legacy from a signed agreement. This is not a verification by Pi Network. Pi sign-in only shows which Pioneer account is signing in.","g_testnetBanner":"TESTNET DEMO: test-Pi has no real value. The government, agreement and records here are a SAMPLE and agreements are PROPOSALS.","g_demoMode":"Demo mode: the portal needs a real server. Open the app in Pi Browser and sign in.","g_signIn":"Connect your Pi wallet to see your role.","g_loading":"Loading...","g_notEnrolled":"This Pi account is not enrolled as a government member. A government is enrolled by Civic Legacy after the agreement is signed. Ask Civic Legacy to enrol your Pi username.","g_refresh":"Refresh","g_org":"Organisation","g_role":"Your role","g_status":"Status","g_agreement":"Agreement","g_roleAdmin":"Government admin","g_roleStaff":"Government staff","g_orgInactive":"Your organisation is not active (agreement not recorded, or suspended).","g_newProject":"New project","g_editProject":"Edit project","g_pTitle":"Project title","g_pSector":"Sector","g_pDesc":"Description","g_pTarget":"Target","g_pMin":"Minimum per person","g_pMax":"Maximum per person (max 25% of target)","g_save":"Save","g_cancel":"Cancel","g_edit":"Edit","g_submit":"Submit for review","g_submitAdminOnly":"Only a government admin can submit a project for review.","g_frozen":"Approved: the money terms are frozen. Only the wording can change.","g_waiting":"Submitted: waiting for review.","g_rejected":"Rejected","g_milestones":"Milestones","g_mTitle":"Milestone","g_planned":"Planned date","g_actual":"Actual date","g_addMilestone":"Add or update milestone","g_spending":"Spending","g_sDate":"Date","g_sAmount":"Amount","g_sPurpose":"Purpose","g_sEvidence":"Evidence (text or reference)","g_addSpending":"Add or correct spending","g_verifiedBy":"Independently verified by","g_notVerified2":"Not independently verified","g_locked":"verified: locked","g_adminTitle":"Platform admin console","g_createOrg":"Enrol a government (application)","g_orgName":"Organisation name","g_country":"Country","g_agreementRef":"Agreement reference","g_signedOn":"Signed on (YYYY-MM-DD)","g_recordAgreement":"Record signed agreement (activates)","g_suspend":"Suspend","g_reactivate":"Reactivate","g_addMember":"Add member","g_piUser":"Pi username","g_roleLbl":"Role","g_remove":"Remove","g_approve":"Approve (public)","g_reject":"Reject","g_reason":"Reason","g_toReview":"Projects waiting for review","g_none":"None","g_verify":"Mark as independently verified","g_vBy":"Checked by (person)","g_vOrg":"Organisation","g_vNote":"Note","g_verifyWarn":"Only use this when someone really checked the record.","g_changes":"Recent changes","g_saved":"Saved.","g_failed":"Not done: ","g_boundYes":"Pi account linked","g_boundNo":"waiting for first sign-in","g_confirmSuspend":"Suspend this organisation? Its members lose access and its projects leave the public tracker.","g_confirmApprove":"Approve this project? It becomes public in the Project Tracker.","g_none2":"No projects yet.","c_portal":"Portal","c_pioneer":"Pioneer portal","c_gov":"Government portal","c_lang":"Language","c_tabTracker":"Project Tracker","c_tabWorkspace":"Government workspace","t_eye":"Public project tracker • free to view • no sign-in needed","t_h2":"Project Tracker","t_intro_sample":"Dated milestones and spending records for a project, so anyone can check progress.","t_intro_sample2":"the project below is an example only. It is not a real project, and no real money or real Pi was spent on it.","t_intro_real":"Dated milestones and spending records for projects registered by governments that signed an agreement with Civic Legacy. Only reviewed projects appear here.","t_milestones":"Milestones","t_spending":"Spending","t_planned":"Planned","t_actual":"Actual","t_notyet":"not yet","t_late":"{n} days late","t_early":"{n} days early","t_ontime":"on time","t_purpose":"Purpose","t_evidence":"Evidence (copy and check yourself)","t_copy":"Copy","t_copied":"Copied","t_verifier":"Verifier","t_verified":"Independently verified","t_notverified":"Not independently verified","t_by":"by","t_on":"on","t_total":"Total recorded","t_evnote":"Evidence is shown as text so you can check it yourself; the app does not open outside sites. \"Independently verified\" appears only when a named person or organisation has really checked the record.","t_gov":"Government","t_agreed":"Agreement signed","t_history":"Change history","t_target":"Target","t_asof":"Data as of","t_nomil":"No milestones recorded yet.","t_nospend":"No spending recorded yet.","t_sample":"SAMPLE DATA","t_testnetdemo":"TESTNET DEMO • Test-Pi, no real value","t_noproject":"No project yet","t_empty_default":"No government project is registered yet.","t_empty_main":"No government project is registered yet. A project appears here only after a government has signed an agreement with Civic Legacy and the project has been reviewed. This page shows real projects only; no sample data is shown on Mainnet.","t_loading":"Loading the project list...","t_loaderr":"The project list could not be loaded right now. Please try again in a moment. No sample data is shown on Mainnet.","t_risks":"Risks and how a project can fail","t_risk1":"The funding target may not be reached. Then the project may not start.","t_risk2":"A project can be cancelled, delayed or cost more than planned. This app has no automatic refund for contributors.","t_risk3":"The app wallet is one wallet controlled by one person. It could be lost, hacked or misused. There is no escrow and no multi-signature.","t_risk4":"Returns may be zero. Nothing is promised or guaranteed: no income, no yield, no inherited returns.","t_risk5":"Contributing does not give you legal ownership of any pump, pipe or land. Any legal arrangement would need separate review.","t_risk6":"No government agreement exists in this sample. Any government role shown in this app is a proposal only.","t_risk7":"Pi value can change, and servers and records can fail or be lost.","st_Completed":"Completed","st_In progress":"In progress","st_Not started":"Not started","st_Delayed":"Delayed","st_Cancelled":"Cancelled","f_title":"Who controls the funds, and what to expect","f_lead_demo":"Demo mode: no payments are possible here. This is what would apply on Testnet:","f_lead_paused":"Today: contributions are DISABLED on Mainnet. No Pi is taken from your wallet. You can view and vote only.","f_lead_testnet":"Today (Testnet): Test-Pi you send goes to the app wallet, which is controlled by the founder (Pi username @duseismael). It is not held by a government, an escrow or an independent custodian.","f_lead_main":"Today: Pi you send goes to the app wallet, which is controlled by the founder (@duseismael). It is not held by a government, an escrow or an independent custodian.","f_who":"Who controls the funds: the founder, through one app wallet. Nothing is locked or released automatically.","f_expect":"What you can expect: a record of your contribution and the progress and spending reports on this page. Nothing else is promised.","f_refund_on":"Testnet only: the operator has switched on automatic return of Test-Pi for this pilot. This is a pilot setting, not a promise about Mainnet.","f_refund_off":"Your contribution is not refundable through this app. If the project fails, the app does not automatically return it.","f_rev":"Revenue sharing is NOT approved. Any sharing screen in this app is a simulation to show an idea. It needs separate review by Pi before any real use.","f_limits":"Sample limits shown for this example: target {t}, minimum {m}, maximum per person {x} ({u}).","t_funding":"Funding","fund_open":"Open: {raised} of {target} {unit} raised","fund_closed":"Not open for contributions","fund_full":"Target reached","fund_paused":"Open, but contributions are paused on Mainnet","g_openFunding":"Open funding","g_closeFunding":"Close funding","g_fundingState":"Funding"},"fr":{"c_portal":"Portail","c_pioneer":"Portail Pioneer","c_gov":"Portail gouvernement","c_lang":"Langue","c_tabTracker":"Suivi des projets","c_tabWorkspace":"Espace gouvernement","t_eye":"Suivi public des projets • consultation gratuite • sans connexion","t_h2":"Suivi des projets","t_intro_sample":"Étapes datées et dépenses d'un projet, pour que chacun puisse vérifier l'avancement.","t_intro_sample2":"le projet ci-dessous n'est qu'un exemple. Ce n'est pas un vrai projet et aucun argent ni Pi réel n'a été dépensé.","t_intro_real":"Étapes datées et dépenses des projets enregistrés par des gouvernements ayant signé un accord avec Civic Legacy. Seuls les projets examinés apparaissent ici.","t_milestones":"Étapes","t_spending":"Dépenses","t_planned":"Prévu","t_actual":"Réel","t_notyet":"pas encore","t_late":"{n} jours de retard","t_early":"{n} jours d'avance","t_ontime":"dans les temps","t_purpose":"Objet","t_evidence":"Preuve (copiez et vérifiez vous-même)","t_copy":"Copier","t_copied":"Copié","t_verifier":"Vérificateur","t_verified":"Vérifié de façon indépendante","t_notverified":"Non vérifié de façon indépendante","t_by":"par","t_on":"le","t_total":"Total enregistré","t_evnote":"La preuve est affichée en texte pour que vous puissiez la vérifier; l'application n'ouvre pas de sites externes. « Vérifié de façon indépendante » n'apparaît que si une personne ou organisation nommée a réellement contrôlé l'enregistrement.","t_gov":"Gouvernement","t_agreed":"Accord signé","t_history":"Historique des modifications","t_target":"Objectif","t_asof":"Données au","t_nomil":"Aucune étape enregistrée.","t_nospend":"Aucune dépense enregistrée.","t_sample":"DONNÉES D'EXEMPLE","t_testnetdemo":"DÉMO TESTNET • Test-Pi, sans valeur réelle","t_noproject":"Aucun projet pour le moment","t_empty_default":"Aucun projet gouvernemental n'est encore enregistré.","t_empty_main":"Aucun projet gouvernemental n'est encore enregistré. Un projet n'apparaît ici qu'après la signature d'un accord entre un gouvernement et Civic Legacy et l'examen du projet. Cette page montre uniquement des projets réels; aucune donnée d'exemple n'est affichée sur Mainnet.","t_loading":"Chargement de la liste des projets...","t_loaderr":"La liste des projets n'a pas pu être chargée. Réessayez dans un instant. Aucune donnée d'exemple n'est affichée sur Mainnet.","t_risks":"Risques et façons dont un projet peut échouer","t_risk1":"L'objectif de financement peut ne pas être atteint. Le projet peut alors ne pas démarrer.","t_risk2":"Un projet peut être annulé, retardé ou coûter plus cher que prévu. Cette application n'a aucun remboursement automatique pour les contributeurs.","t_risk3":"Le portefeuille de l'application est un seul portefeuille contrôlé par une seule personne. Il peut être perdu, piraté ou mal utilisé. Il n'y a ni séquestre ni multisignature.","t_risk4":"Les retours peuvent être nuls. Rien n'est promis ni garanti : ni revenu, ni rendement, ni rendement hérité.","t_risk5":"Contribuer ne vous donne aucune propriété légale sur une pompe, un tuyau ou un terrain. Tout arrangement juridique nécessiterait un examen séparé.","t_risk6":"Aucun accord gouvernemental n'existe dans cet exemple. Tout rôle gouvernemental affiché dans l'application n'est qu'une proposition.","t_risk7":"La valeur du Pi peut changer, et les serveurs et les enregistrements peuvent tomber en panne ou être perdus.","st_Completed":"Terminé","st_In progress":"En cours","st_Not started":"Pas commencé","st_Delayed":"En retard","st_Cancelled":"Annulé","f_title":"Qui contrôle les fonds et à quoi s'attendre","f_lead_demo":"Mode démo : aucun paiement n'est possible ici. Voici ce qui s'appliquerait sur Testnet :","f_lead_paused":"Aujourd'hui : les contributions sont DÉSACTIVÉES sur Mainnet. Aucun Pi n'est prélevé de votre portefeuille. Vous pouvez seulement consulter et voter.","f_lead_testnet":"Aujourd'hui (Testnet) : les Test-Pi que vous envoyez vont au portefeuille de l'application, contrôlé par le fondateur (nom Pi @duseismael). Il n'est détenu ni par un gouvernement, ni par un séquestre, ni par un dépositaire indépendant.","f_lead_main":"Aujourd'hui : les Pi que vous envoyez vont au portefeuille de l'application, contrôlé par le fondateur (@duseismael). Il n'est détenu ni par un gouvernement, ni par un séquestre, ni par un dépositaire indépendant.","f_who":"Qui contrôle les fonds : le fondateur, via un seul portefeuille d'application. Rien n'est bloqué ni libéré automatiquement.","f_expect":"Ce à quoi vous pouvez vous attendre : un enregistrement de votre contribution et les rapports d'avancement et de dépenses sur cette page. Rien d'autre n'est promis.","f_refund_on":"Testnet uniquement : l'opérateur a activé le retour automatique des Test-Pi pour ce pilote. C'est un réglage du pilote, pas une promesse pour Mainnet.","f_refund_off":"Votre contribution n'est pas remboursable via cette application. Si le projet échoue, l'application ne la rend pas automatiquement.","f_rev":"Le partage des revenus n'est PAS approuvé. Tout écran de partage dans l'application est une simulation pour illustrer une idée. Il nécessite un examen séparé par Pi avant tout usage réel.","f_limits":"Limites d'exemple pour ce cas : objectif {t}, minimum {m}, maximum par personne {x} ({u}).","t_funding":"Financement","fund_open":"Ouvert : {raised} sur {target} {unit} collectés","fund_closed":"Fermé aux contributions","fund_full":"Objectif atteint","fund_paused":"Ouvert, mais les contributions sont suspendues sur Mainnet","g_openFunding":"Ouvrir le financement","g_closeFunding":"Fermer le financement","g_fundingState":"Financement","g_title":"Portail gouvernement","g_intro":"Les gouvernements ayant signé un accord avec Civic Legacy enregistrent ici leurs projets, étapes et dépenses. Chaque projet est examiné avant d'apparaître dans le suivi public des projets.","g_notVerified":"Contrôlé par Civic Legacy à partir d'un accord signé. Ce n'est pas une vérification par Pi Network. La connexion Pi montre seulement quel compte Pioneer se connecte.","g_testnetBanner":"DÉMO TESTNET : le test-Pi n'a aucune valeur réelle. Le gouvernement, l'accord et les données ici sont un EXEMPLE et les accords sont des PROPOSITIONS.","g_demoMode":"Mode démo : le portail nécessite un vrai serveur. Ouvrez l'application dans Pi Browser et connectez-vous.","g_signIn":"Connectez votre portefeuille Pi pour voir votre rôle.","g_loading":"Chargement...","g_notEnrolled":"Ce compte Pi n'est pas enregistré comme membre d'un gouvernement. Un gouvernement est enregistré par Civic Legacy après la signature de l'accord. Demandez à Civic Legacy d'enregistrer votre nom d'utilisateur Pi.","g_refresh":"Actualiser","g_org":"Organisation","g_role":"Votre rôle","g_status":"Statut","g_agreement":"Accord","g_roleAdmin":"Administrateur du gouvernement","g_roleStaff":"Agent du gouvernement","g_orgInactive":"Votre organisation n'est pas active (accord non enregistré ou suspendue).","g_newProject":"Nouveau projet","g_editProject":"Modifier le projet","g_pTitle":"Titre du projet","g_pSector":"Secteur","g_pDesc":"Description","g_pTarget":"Objectif","g_pMin":"Minimum par personne","g_pMax":"Maximum par personne (max 25 % de l'objectif)","g_save":"Enregistrer","g_cancel":"Annuler","g_edit":"Modifier","g_submit":"Soumettre pour examen","g_submitAdminOnly":"Seul un administrateur du gouvernement peut soumettre un projet pour examen.","g_frozen":"Approuvé : les montants sont figés. Seul le texte peut changer.","g_waiting":"Soumis : en attente d'examen.","g_rejected":"Rejeté","g_milestones":"Étapes","g_mTitle":"Étape","g_planned":"Date prévue","g_actual":"Date réelle","g_addMilestone":"Ajouter ou mettre à jour une étape","g_spending":"Dépenses","g_sDate":"Date","g_sAmount":"Montant","g_sPurpose":"Objet","g_sEvidence":"Preuve (texte ou référence)","g_addSpending":"Ajouter ou corriger une dépense","g_verifiedBy":"Vérifié de façon indépendante par ","g_notVerified2":"Non vérifié de façon indépendante","g_locked":"vérifié : verrouillé","g_adminTitle":"Console de l'administrateur de la plateforme","g_createOrg":"Enregistrer un gouvernement (demande)","g_orgName":"Nom de l'organisation","g_country":"Pays","g_agreementRef":"Référence de l'accord","g_signedOn":"Signé le (AAAA-MM-JJ)","g_recordAgreement":"Enregistrer l'accord signé (active)","g_suspend":"Suspendre","g_reactivate":"Réactiver","g_addMember":"Ajouter un membre","g_piUser":"Nom d'utilisateur Pi","g_roleLbl":"Rôle","g_remove":"Retirer","g_approve":"Approuver (public)","g_reject":"Rejeter","g_reason":"Motif","g_toReview":"Projets en attente d'examen","g_none":"Aucun","g_verify":"Marquer comme vérifié de façon indépendante","g_vBy":"Contrôlé par (personne)","g_vOrg":"Organisation","g_vNote":"Note","g_verifyWarn":"N'utilisez ceci que si quelqu'un a réellement contrôlé l'enregistrement.","g_changes":"Modifications récentes","g_saved":"Enregistré.","g_failed":"Non effectué : ","g_boundYes":"compte Pi lié","g_boundNo":"en attente de la première connexion","g_confirmSuspend":"Suspendre cette organisation ? Ses membres perdent l'accès et ses projets quittent le suivi public.","g_confirmApprove":"Approuver ce projet ? Il devient public dans le suivi des projets.","g_none2":"Aucun projet pour le moment."},"sw":{"c_portal":"Lango","c_pioneer":"Lango la Pioneer","c_gov":"Lango la Serikali","c_lang":"Lugha","c_tabTracker":"Ufuatiliaji wa Miradi","c_tabWorkspace":"Eneo la kazi la Serikali","t_eye":"Ufuatiliaji wa miradi kwa umma • bure kuangalia • bila kuingia","t_h2":"Ufuatiliaji wa Miradi","t_intro_sample":"Hatua zenye tarehe na rekodi za matumizi ya mradi, ili kila mtu aweze kukagua maendeleo.","t_intro_sample2":"mradi ulio hapa chini ni mfano tu. Si mradi halisi, na hakuna pesa halisi wala Pi halisi iliyotumika.","t_intro_real":"Hatua zenye tarehe na rekodi za matumizi ya miradi iliyosajiliwa na serikali zilizosaini makubaliano na Civic Legacy. Miradi iliyokaguliwa pekee ndiyo huonekana hapa.","t_milestones":"Hatua muhimu","t_spending":"Matumizi","t_planned":"Iliyopangwa","t_actual":"Halisi","t_notyet":"bado","t_late":"siku {n} za kuchelewa","t_early":"siku {n} mapema","t_ontime":"kwa wakati","t_purpose":"Kusudi","t_evidence":"Ushahidi (nakili na uhakiki mwenyewe)","t_copy":"Nakili","t_copied":"Imenakiliwa","t_verifier":"Mkaguzi","t_verified":"Imehakikiwa kwa kujitegemea","t_notverified":"Haijahakikiwa kwa kujitegemea","t_by":"na","t_on":"tarehe","t_total":"Jumla iliyorekodiwa","t_evnote":"Ushahidi unaonyeshwa kama maandishi ili uweze kuukagua mwenyewe; programu haifungui tovuti za nje. \"Imehakikiwa kwa kujitegemea\" huonekana tu pale mtu au shirika lililotajwa limekagua rekodi kweli.","t_gov":"Serikali","t_agreed":"Makubaliano yamesainiwa","t_history":"Historia ya mabadiliko","t_target":"Lengo","t_asof":"Data ya tarehe","t_nomil":"Hakuna hatua zilizorekodiwa bado.","t_nospend":"Hakuna matumizi yaliyorekodiwa bado.","t_sample":"DATA YA MFANO","t_testnetdemo":"MAONYESHO YA TESTNET • Test-Pi, haina thamani halisi","t_noproject":"Bado hakuna mradi","t_empty_default":"Bado hakuna mradi wa serikali uliosajiliwa.","t_empty_main":"Bado hakuna mradi wa serikali uliosajiliwa. Mradi huonekana hapa tu baada ya serikali kusaini makubaliano na Civic Legacy na mradi kukaguliwa. Ukurasa huu unaonyesha miradi halisi pekee; hakuna data ya mfano kwenye Mainnet.","t_loading":"Inapakia orodha ya miradi...","t_loaderr":"Orodha ya miradi haikuweza kupakiwa sasa. Tafadhali jaribu tena baadaye kidogo. Hakuna data ya mfano kwenye Mainnet.","t_risks":"Hatari na jinsi mradi unavyoweza kushindwa","t_risk1":"Lengo la ufadhili linaweza lisifikiwe. Hapo mradi unaweza usianze.","t_risk2":"Mradi unaweza kufutwa, kuchelewa au kugharimu zaidi ya ilivyopangwa. Programu hii haina marejesho ya kiotomatiki kwa wachangiaji.","t_risk3":"Pochi ya programu ni pochi moja inayodhibitiwa na mtu mmoja. Inaweza kupotea, kudukuliwa au kutumiwa vibaya. Hakuna escrow wala saini nyingi.","t_risk4":"Faida inaweza kuwa sifuri. Hakuna kinachoahidiwa wala kuhakikishwa: hakuna kipato, hakuna mapato, hakuna faida za urithi.","t_risk5":"Kuchangia hakukupi umiliki wa kisheria wa pampu, bomba au ardhi yoyote. Mpangilio wowote wa kisheria ungehitaji ukaguzi tofauti.","t_risk6":"Hakuna makubaliano ya serikali katika mfano huu. Jukumu lolote la serikali linaloonyeshwa katika programu ni pendekezo tu.","t_risk7":"Thamani ya Pi inaweza kubadilika, na seva na rekodi zinaweza kuharibika au kupotea.","st_Completed":"Imekamilika","st_In progress":"Inaendelea","st_Not started":"Haijaanza","st_Delayed":"Imechelewa","st_Cancelled":"Imefutwa","f_title":"Nani anadhibiti fedha, na nini cha kutarajia","f_lead_demo":"Hali ya maonyesho: hakuna malipo yanayowezekana hapa. Haya ndiyo yangetumika kwenye Testnet:","f_lead_paused":"Leo: michango IMEZIMWA kwenye Mainnet. Hakuna Pi inayochukuliwa kwenye pochi yako. Unaweza kutazama na kupiga kura tu.","f_lead_testnet":"Leo (Testnet): Test-Pi unazotuma huenda kwenye pochi ya programu, inayodhibitiwa na mwanzilishi (jina la Pi @duseismael). Haishikiliwi na serikali, escrow wala mlinzi huru.","f_lead_main":"Leo: Pi unazotuma huenda kwenye pochi ya programu, inayodhibitiwa na mwanzilishi (@duseismael). Haishikiliwi na serikali, escrow wala mlinzi huru.","f_who":"Nani anadhibiti fedha: mwanzilishi, kupitia pochi moja ya programu. Hakuna kinachofungwa au kutolewa kiotomatiki.","f_expect":"Unachoweza kutarajia: rekodi ya mchango wako na ripoti za maendeleo na matumizi kwenye ukurasa huu. Hakuna kingine kinachoahidiwa.","f_refund_on":"Testnet pekee: mwendeshaji ameweka marejesho ya kiotomatiki ya Test-Pi kwa jaribio hili. Ni mpangilio wa jaribio, si ahadi kwa Mainnet.","f_refund_off":"Mchango wako hauwezi kurejeshwa kupitia programu hii. Mradi ukishindwa, programu haurudishi kiotomatiki.","f_rev":"Ugawaji wa mapato HAUJAIDHINISHWA. Skrini yoyote ya ugawaji katika programu hii ni uigaji wa kuonyesha wazo. Inahitaji ukaguzi tofauti wa Pi kabla ya matumizi halisi.","f_limits":"Mipaka ya mfano kwa mfano huu: lengo {t}, kiwango cha chini {m}, kiwango cha juu kwa kila mtu {x} ({u}).","t_funding":"Ufadhili","fund_open":"Wazi: {raised} kati ya {target} {unit} zimekusanywa","fund_closed":"Haikubali michango","fund_full":"Lengo limefikiwa","fund_paused":"Wazi, lakini michango imesitishwa kwenye Mainnet","g_openFunding":"Fungua ufadhili","g_closeFunding":"Funga ufadhili","g_fundingState":"Ufadhili","g_title":"Lango la Serikali","g_intro":"Serikali zilizosaini makubaliano na Civic Legacy husajili miradi yao, hatua muhimu na matumizi hapa. Kila mradi hukaguliwa kabla ya kuonekana kwenye Ufuatiliaji wa Miradi wa umma.","g_notVerified":"Imekaguliwa na Civic Legacy kutokana na makubaliano yaliyosainiwa. Huu si uhakiki wa Pi Network. Kuingia kwa Pi kunaonyesha tu akaunti ya Pioneer inayoingia.","g_testnetBanner":"MAONYESHO YA TESTNET: test-Pi haina thamani halisi. Serikali, makubaliano na rekodi hapa ni MFANO, na makubaliano ni MAPENDEKEZO.","g_demoMode":"Hali ya maonyesho: lango linahitaji seva halisi. Fungua programu kwenye Pi Browser na uingie.","g_signIn":"Unganisha pochi yako ya Pi ili uone jukumu lako.","g_loading":"Inapakia...","g_notEnrolled":"Akaunti hii ya Pi haijasajiliwa kama mwanachama wa serikali. Serikali husajiliwa na Civic Legacy baada ya makubaliano kusainiwa. Waombe Civic Legacy wasajili jina lako la mtumiaji la Pi.","g_refresh":"Onyesha upya","g_org":"Shirika","g_role":"Jukumu lako","g_status":"Hali","g_agreement":"Makubaliano","g_roleAdmin":"Msimamizi wa Serikali","g_roleStaff":"Mfanyakazi wa Serikali","g_orgInactive":"Shirika lako halifanyi kazi (makubaliano hayajarekodiwa, au limesimamishwa).","g_newProject":"Mradi mpya","g_editProject":"Hariri mradi","g_pTitle":"Jina la mradi","g_pSector":"Sekta","g_pDesc":"Maelezo","g_pTarget":"Lengo","g_pMin":"Kiwango cha chini kwa kila mtu","g_pMax":"Kiwango cha juu kwa kila mtu (hadi 25% ya lengo)","g_save":"Hifadhi","g_cancel":"Ghairi","g_edit":"Hariri","g_submit":"Wasilisha kwa ukaguzi","g_submitAdminOnly":"Ni msimamizi wa serikali pekee anayeweza kuwasilisha mradi kwa ukaguzi.","g_frozen":"Umeidhinishwa: kiasi cha fedha kimefungwa. Maneno pekee yanaweza kubadilika.","g_waiting":"Umewasilishwa: unasubiri ukaguzi.","g_rejected":"Umekataliwa","g_milestones":"Hatua muhimu","g_mTitle":"Hatua","g_planned":"Tarehe iliyopangwa","g_actual":"Tarehe halisi","g_addMilestone":"Ongeza au sasisha hatua","g_spending":"Matumizi","g_sDate":"Tarehe","g_sAmount":"Kiasi","g_sPurpose":"Kusudi","g_sEvidence":"Ushahidi (maandishi au kumbukumbu)","g_addSpending":"Ongeza au sahihisha matumizi","g_verifiedBy":"Imehakikiwa kwa kujitegemea na ","g_notVerified2":"Haijahakikiwa kwa kujitegemea","g_locked":"imehakikiwa: imefungwa","g_adminTitle":"Kiweko cha msimamizi wa jukwaa","g_createOrg":"Sajili serikali (ombi)","g_orgName":"Jina la shirika","g_country":"Nchi","g_agreementRef":"Namba ya makubaliano","g_signedOn":"Yalisainiwa tarehe (YYYY-MM-DD)","g_recordAgreement":"Rekodi makubaliano yaliyosainiwa (huamsha)","g_suspend":"Simamisha","g_reactivate":"Washa tena","g_addMember":"Ongeza mwanachama","g_piUser":"Jina la mtumiaji la Pi","g_roleLbl":"Jukumu","g_remove":"Ondoa","g_approve":"Idhinisha (umma)","g_reject":"Kataa","g_reason":"Sababu","g_toReview":"Miradi inayosubiri ukaguzi","g_none":"Hakuna","g_verify":"Weka alama kuwa imehakikiwa kwa kujitegemea","g_vBy":"Imekaguliwa na (mtu)","g_vOrg":"Shirika","g_vNote":"Maelezo","g_verifyWarn":"Tumia hii tu pale mtu amekagua rekodi kweli.","g_changes":"Mabadiliko ya hivi karibuni","g_saved":"Imehifadhiwa.","g_failed":"Haikufanyika: ","g_boundYes":"akaunti ya Pi imeunganishwa","g_boundNo":"inasubiri kuingia kwa mara ya kwanza","g_confirmSuspend":"Simamisha shirika hili? Wanachama wake hupoteza ufikiaji na miradi yake huondoka kwenye ufuatiliaji wa umma.","g_confirmApprove":"Idhinisha mradi huu? Utakuwa wa umma kwenye Ufuatiliaji wa Miradi.","g_none2":"Bado hakuna miradi."},"rw":{"g_title":"Urubuga rwa Leta","g_intro":"Leta zasinye amasezerano na Civic Legacy zandikira hano imishinga yazo, intambwe z'ingenzi n'amafaranga yakoreshejwe. Buri mushinga ugenzurwa mbere yo kugaragara mu Project Tracker rusange.","g_notVerified":"Bigenzurwa na Civic Legacy hashingiwe ku masezerano yasinywe. Si ugenzura rya Pi Network. Kwinjira na Pi bigaragaza gusa konti ya Pioneer winjira.","g_testnetBanner":"TESTNET DEMO: test-Pi nta gaciro nyakuri ifite. Leta, amasezerano n'inyandiko biri hano ni IGITEGEREZO, kandi amasezerano ni IGITEKEREZO (proposal).","g_demoMode":"Demo: urubuga rukenera server nyakuri. Fungura app muri Pi Browser winjire.","g_signIn":"Ihuze na Pi wallet kugira ngo ubone uruhare rwawe.","g_loading":"Birimo gutegurwa...","g_notEnrolled":"Iyi konti ya Pi ntiyanditswe nk'umunyamuryango wa Leta. Leta yandikwa na Civic Legacy nyuma yo gusinya amasezerano. Saba Civic Legacy kwandika Pi username yawe.","g_refresh":"Ongera ushyire","g_org":"Ikigo","g_role":"Uruhare rwawe","g_status":"Imiterere","g_agreement":"Amasezerano","g_roleAdmin":"Umuyobozi wa Leta","g_roleStaff":"Umukozi wa Leta","g_orgInactive":"Ikigo cyawe nticyemewe (amasezerano ataranditswe, cyangwa cyahagaritswe).","g_newProject":"Umushinga mushya","g_editProject":"Hindura umushinga","g_pTitle":"Umutwe w'umushinga","g_pSector":"Urwego","g_pDesc":"Ibisobanuro","g_pTarget":"Intego","g_pMin":"Hasi cyane kuri buri muntu","g_pMax":"Hejuru kuri buri muntu (ntirenze 25% by'intego)","g_save":"Bika","g_cancel":"Reka","g_edit":"Hindura","g_submit":"Ohereza kugenzurwa","g_submitAdminOnly":"Umuyobozi wa Leta gusa ni we woherereza umushinga kugenzurwa.","g_frozen":"Wemejwe: amafaranga ntiyongera guhindurwa. Ibisobanuro gusa ni byo bihinduka.","g_waiting":"Wohererejwe: utegereje kugenzurwa.","g_rejected":"Wanzwe","g_milestones":"Intambwe z'ingenzi","g_mTitle":"Intambwe","g_planned":"Itariki iteganyijwe","g_actual":"Itariki yabaye","g_addMilestone":"Ongeraho cyangwa uvugurure intambwe","g_spending":"Amafaranga yakoreshejwe","g_sDate":"Itariki","g_sAmount":"Amafaranga","g_sPurpose":"Icyo yakoreshejwe","g_sEvidence":"Gihamya (inyandiko cyangwa nomero)","g_addSpending":"Ongeraho cyangwa ukosore","g_verifiedBy":"Yagenzuwe n'undi muntu: ","g_notVerified2":"Ntiyagenzuwe n'undi muntu","g_locked":"yagenzuwe: ntihindurwa","g_adminTitle":"Konsole y'umuyobozi wa platform","g_createOrg":"Andika Leta (ubusabe)","g_orgName":"Izina ry'ikigo","g_country":"Igihugu","g_agreementRef":"Nomero y'amasezerano","g_signedOn":"Yasinywe ku (YYYY-MM-DD)","g_recordAgreement":"Andika amasezerano yasinywe (yemeza)","g_suspend":"Hagarika","g_reactivate":"Ongera ufungure","g_addMember":"Ongeramo umunyamuryango","g_piUser":"Pi username","g_roleLbl":"Uruhare","g_remove":"Kuramo","g_approve":"Emeza (rusange)","g_reject":"Anga","g_reason":"Impamvu","g_toReview":"Imishinga itegereje kugenzurwa","g_none":"Nta n'umwe","g_verify":"Emeza ko yagenzuwe n'undi muntu","g_vBy":"Wagenzuye (umuntu)","g_vOrg":"Ikigo","g_vNote":"Icyitonderwa","g_verifyWarn":"Koresha ibi gusa iyo hari umuntu wagenzuye koko.","g_changes":"Impinduka za vuba","g_saved":"Byabitswe.","g_failed":"Ntibyakozwe: ","g_boundYes":"Konti ya Pi yahujwe","g_boundNo":"itegereje kwinjira bwa mbere","g_confirmSuspend":"Guhagarika iki kigo? Abanyamuryango bacyo ntibakongera kwinjira kandi imishinga yacyo ivanwa mu tracker rusange.","g_confirmApprove":"Kwemeza uyu mushinga? Uragaragara mu Project Tracker rusange.","g_none2":"Nta mushinga uraboneka.","c_portal":"Urubuga","c_pioneer":"Urubuga rwa Pioneer","c_gov":"Urubuga rwa Leta","c_lang":"Ururimi","c_tabTracker":"Gukurikirana imishinga","c_tabWorkspace":"Aho Leta ikorera","t_eye":"Gukurikirana imishinga kuri bose • kubireba ni ubuntu • nta kwinjira bisabwa","t_h2":"Gukurikirana imishinga","t_intro_sample":"Intambwe zifite amatariki n'inyandiko z'amafaranga yakoreshejwe ku mushinga, kugira ngo buri wese abashe kureba aho ugeze.","t_intro_sample2":"umushinga uri hasi ni urugero gusa. Si umushinga nyakuri, kandi nta mafaranga cyangwa Pi nyakuri yakoreshejwe.","t_intro_real":"Intambwe zifite amatariki n'inyandiko z'amafaranga yakoreshejwe ku mishinga yanditswe na leta zasinye amasezerano na Civic Legacy. Imishinga yagenzuwe gusa ni yo igaragara hano.","t_milestones":"Intambwe z'ingenzi","t_spending":"Amafaranga yakoreshejwe","t_planned":"Iteganyijwe","t_actual":"Yabaye","t_notyet":"ntiragera","t_late":"iminsi {n} yo gutinda","t_early":"iminsi {n} mbere y'igihe","t_ontime":"mu gihe","t_purpose":"Icyo yakoreshejwe","t_evidence":"Gihamya (yandukure ugenzure wowe ubwawe)","t_copy":"Andukura","t_copied":"Byandukuwe","t_verifier":"Ugenzura","t_verified":"Yagenzuwe n'undi muntu wigenga","t_notverified":"Ntiyagenzuwe n'undi muntu wigenga","t_by":"na","t_on":"ku wa","t_total":"Igiteranyo cyanditswe","t_evnote":"Gihamya igaragara nk'inyandiko kugira ngo uyigenzurire wowe ubwawe; app ntifungura imbuga zo hanze. \"Yagenzuwe n'undi muntu wigenga\" igaragara gusa iyo umuntu cyangwa ikigo cyavuzwe cyagenzuye inyandiko koko.","t_gov":"Leta","t_agreed":"Amasezerano yasinywe","t_history":"Amateka y'impinduka","t_target":"Intego","t_asof":"Amakuru yo ku wa","t_nomil":"Nta ntambwe iranditswe.","t_nospend":"Nta mafaranga yakoreshejwe aranditswe.","t_sample":"AMAKURU Y'URUGERO","t_testnetdemo":"TESTNET DEMO • Test-Pi, nta gaciro nyakuri","t_noproject":"Nta mushinga uraboneka","t_empty_default":"Nta mushinga wa leta uraboneka.","t_empty_main":"Nta mushinga wa leta uraboneka. Umushinga ugaragara hano gusa nyuma y'uko leta isinya amasezerano na Civic Legacy kandi umushinga ukagenzurwa. Uru rupapuro rugaragaza imishinga nyakuri gusa; nta makuru y'urugero agaragara kuri Mainnet.","t_loading":"Urutonde rw'imishinga rurimo gutegurwa...","t_loaderr":"Urutonde rw'imishinga ntirwabonetse ubu. Ongera ugerageze nyuma gato. Nta makuru y'urugero agaragara kuri Mainnet.","t_risks":"Ingaruka n'uburyo umushinga ushobora gutsindwa","t_risk1":"Intego y'amafaranga ishobora kutagerwaho. Icyo gihe umushinga ushobora kudatangira.","t_risk2":"Umushinga ushobora guhagarikwa, gutinda cyangwa gutwara amafaranga arenze ayateganyijwe. Iyi app nta kugaruza byikora ifite ku batanze.","t_risk3":"Wallet ya app ni imwe, igenzurwa n'umuntu umwe. Ishobora gutakara, kwibwa cyangwa gukoreshwa nabi. Nta escrow cyangwa multi-signature bihari.","t_risk4":"Inyungu zishobora kuba zero. Nta cyizezwa: nta musaruro, nta nyungu, nta nyungu zo kuzungurwa.","t_risk5":"Gutanga ntibiguha nyirubwite mu mategeko ku ipompo, imiyoboro cyangwa ubutaka. Ibijyanye n'amategeko byose byakenera isuzuma ryihariye.","t_risk6":"Nta masezerano ya leta ari muri uru rugero. Uruhare urwo ari rwo rwose rwa leta rugaragara muri app ni igitekerezo (proposal) gusa.","t_risk7":"Agaciro ka Pi gashobora guhinduka, kandi seriveri n'inyandiko bishobora kwangirika cyangwa gutakara.","st_Completed":"Yarangiye","st_In progress":"Irakomeje","st_Not started":"Ntiratangira","st_Delayed":"Yatinze","st_Cancelled":"Yahagaritswe","f_title":"Ukuntu amafaranga agenzurwa n'ibyo witeze","f_lead_demo":"Demo: nta kwishyura bishoboka hano. Ibi ni byo byakurikizwa kuri Testnet:","f_lead_paused":"Uyu munsi: gutanga BYAHAGARITSWE kuri Mainnet. Nta Pi ikurwa muri wallet yawe. Ushobora kureba no gutora gusa.","f_lead_testnet":"Uyu munsi (Testnet): Test-Pi wohereje ijya muri wallet ya app, igenzurwa n'uwayishinze (Pi username @duseismael). Ntabwo ibitswe na leta, escrow cyangwa undi urinda wigenga.","f_lead_main":"Uyu munsi: Pi wohereje ijya muri wallet ya app, igenzurwa n'uwayishinze (@duseismael). Ntabwo ibitswe na leta, escrow cyangwa undi urinda wigenga.","f_who":"Ugenzura amafaranga: uwayishinze, akoresheje wallet imwe ya app. Nta kintu gifungwa cyangwa gisohoka cyikoresha.","f_expect":"Ibyo witeze: inyandiko y'ibyo watanze na raporo z'aho umushinga ugeze n'amafaranga yakoreshejwe kuri uru rupapuro. Nta kindi cyizezwa.","f_refund_on":"Testnet gusa: umukoresha yafunguye kugaruza Test-Pi byikora muri iki kigeragezo. Ni igenamiterere ry'ikigeragezo, si isezerano kuri Mainnet.","f_refund_off":"Ibyo watanze ntibisubizwa binyuze muri iyi app. Umushinga nupfa, app ntisubiza amafaranga byikora.","f_rev":"Gusaranganya inyungu ntibyemewe. Ecran iyo ari yo yose yo gusaranganya muri iyi app ni simulation yo kwerekana igitekerezo. Ikeneye isuzuma ryihariye rya Pi mbere yo gukoreshwa nyakuri.","f_limits":"Imbago z'urugero: intego {t}, hasi cyane {m}, hejuru kuri buri muntu {x} ({u}).","t_funding":"Gutanga amafaranga","fund_open":"Birafunguye: {raised} kuri {target} {unit} yabonetse","fund_closed":"Ntibyakira impano","fund_full":"Intego yagezweho","fund_paused":"Birafunguye, ariko gutanga byahagaritswe kuri Mainnet","g_openFunding":"Fungura gutanga","g_closeFunding":"Funga gutanga","g_fundingState":"Gutanga amafaranga"}};
+let uiLang = "en";
+try { const l = localStorage.getItem("picivic_lang"); if (l && LANGS[l]) uiLang = l; } catch (e) {}
+function tr(key, vars) {
+  let v = (I18N[uiLang] && I18N[uiLang][key]);
+  if (v === undefined) v = I18N.en[key];
+  if (v === undefined) return key;
+  if (vars) Object.keys(vars).forEach(k => { v = v.split("{" + k + "}").join(String(vars[k])); });
+  return v;
+}
+function applyStaticI18n() {
+  document.documentElement.lang = uiLang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tr(el.getAttribute("data-i18n")); });
+  const ps = $("portalSel");
+  if (ps) { ps.options[0].textContent = tr("c_pioneer"); ps.options[1].textContent = tr("c_gov"); ps.setAttribute("aria-label", tr("c_portal")); ps.title = tr("c_portal"); }
+  const ls = $("langSel");
+  if (ls) { ls.setAttribute("aria-label", tr("c_lang")); ls.title = tr("c_lang"); }
+}
+function setLang(l) {
+  if (!LANGS[l]) l = "en";
+  uiLang = l;
+  try { localStorage.setItem("picivic_lang", l); } catch (e) {}
+  const ls = $("langSel"); if (ls) ls.value = l;
+  applyStaticI18n();
+  if ($("trkRoot")) renderTrackerList(trkCurrent.length || trkEmptyKept ? trkCurrent : [SAMPLE_TRACKER], trkNote);
+  renderGov();
+}
+
+/* ---------- PORTALS: Pioneer portal and Government portal share the header, sign-in, tracker and rules ---------- */
+let portal = "pioneer";
+let portalExplicit = false;
+try { const p = localStorage.getItem("picivic_portal"); if (p === "gov" || p === "pioneer") { portal = p; portalExplicit = true; } } catch (e) {}
+function tabAllowed(id) {
+  const btn = document.querySelector('.tab[data-tab="' + id + '"]');
+  const want = btn ? btn.getAttribute("data-portal") : "pioneer";
+  if (id === "t6" && heirsHidden()) return false;
+  return want === "both" || want === portal;
+}
+function applyPortal() {
+  document.body.classList.toggle("portal-gov", portal === "gov");
+  document.body.classList.toggle("portal-pioneer", portal !== "gov");
+  const ps = $("portalSel"); if (ps) ps.value = portal;
+  document.querySelectorAll(".tab").forEach(t => { t.style.display = tabAllowed(t.getAttribute("data-tab")) ? "" : "none"; });
+  document.querySelectorAll(".pioneer-only").forEach(el => { el.style.display = portal === "gov" ? "none" : ""; });
+  const cur = document.querySelector(".panel.active");
+  if (cur && !tabAllowed(cur.id)) openTab(portal === "gov" ? "t8" : "t0");
+}
+function setPortal(p, explicit) {
+  portal = p === "gov" ? "gov" : "pioneer";
+  if (explicit) { portalExplicit = true; try { localStorage.setItem("picivic_portal", portal); } catch (e) {} }
+  applyPortal();
+  if (portal === "gov") openTab("t8");
+  else if (document.querySelector(".panel.active") && document.querySelector(".panel.active").id === "t8") openTab("t0");
+}
+
 /* ---------- PROJECT TRACKER (public, read-only; SAMPLE DATA) ---------- */
 /* The renderer takes a plain object, so a server-fed tracker can replace the sample later. */
 const SAMPLE_TRACKER = {
@@ -1376,33 +1438,21 @@ const SAMPLE_TRACKER = {
     { date: "2026-12-05", amount: 8, purpose: "Community meeting costs (sample)", evidence: "https://example.org/sample/receipt-002", verification: null }
   ]
 };
-const TRK_RISKS = [
-  "The funding target may not be reached. Then the project may not start.",
-  "A project can be cancelled, delayed or cost more than planned. This app has no automatic refund for contributors.",
-  "The app wallet is one wallet controlled by one person. It could be lost, hacked or misused. There is no escrow and no multi-signature.",
-  "Returns may be zero. Nothing is promised or guaranteed: no income, no yield, no inherited returns.",
-  "Contributing does not give you legal ownership of any pump, pipe or land. Any legal arrangement would need separate review.",
-  "No government agreement exists in this sample. Any government role shown in this app is a proposal only.",
-  "Pi value can change, and servers and records can fail or be lost."
-];
+const TRK_RISK_KEYS = ["t_risk1", "t_risk2", "t_risk3", "t_risk4", "t_risk5", "t_risk6", "t_risk7"];
+const trStatus = st => (I18N.en["st_" + st] ? tr("st_" + st) : String(st));
 function trkFundsHtml() {
   const env = effectiveEnv();
   let lead, items = [];
-  if (env === "DEMO") {
-    lead = "Demo mode: no payments are possible here. This is what would apply on Testnet:";
-  } else if (contributionsPaused()) {
-    lead = "Today: contributions are DISABLED on Mainnet. No Pi is taken from your wallet. You can view and vote only.";
-  } else if (IS_TESTNET_APP) {
-    lead = "Today (Testnet): Test-Pi you send goes to the app wallet, which is controlled by the founder (Pi username @duseismael). It is not held by a government, an escrow or an independent custodian.";
-  } else {
-    lead = "Today: Pi you send goes to the app wallet, which is controlled by the founder (@duseismael). It is not held by a government, an escrow or an independent custodian.";
-  }
-  items.push("Who controls the funds: the founder, through one app wallet. Nothing is locked or released automatically.");
-  items.push("What you can expect: a record of your contribution and the progress and spending reports on this page. Nothing else is promised.");
-  items.push(serverConfig.pilotAutoRefund ? "Testnet only: the operator has switched on automatic return of Test-Pi for this pilot. This is a pilot setting, not a promise about Mainnet." : "Your contribution is not refundable through this app. If the project fails, the app does not automatically return it.");
-  items.push("Revenue sharing is NOT approved. Any sharing screen in this app is a simulation to show an idea. It needs separate review by Pi before any real use.");
-  items.push("Sample limits shown for this example: target " + SAMPLE_TRACKER.target + ", minimum " + SAMPLE_TRACKER.minStake + ", maximum per person " + SAMPLE_TRACKER.maxPerPerson + " (" + SAMPLE_TRACKER.unit + ").");
-  return '<h3>Who controls the funds, and what to expect</h3><p style="margin-bottom:8px"><strong>' + escHtml(lead) + '</strong></p><ul>' + items.map(i => '<li>' + escHtml(i) + '</li>').join("") + '</ul>';
+  if (env === "DEMO") lead = tr("f_lead_demo");
+  else if (contributionsPaused()) lead = tr("f_lead_paused");
+  else if (IS_TESTNET_APP) lead = tr("f_lead_testnet");
+  else lead = tr("f_lead_main");
+  items.push(tr("f_who"));
+  items.push(tr("f_expect"));
+  items.push(serverConfig.pilotAutoRefund ? tr("f_refund_on") : tr("f_refund_off"));
+  items.push(tr("f_rev"));
+  items.push(tr("f_limits", { t: SAMPLE_TRACKER.target, m: SAMPLE_TRACKER.minStake, x: SAMPLE_TRACKER.maxPerPerson, u: SAMPLE_TRACKER.unit }));
+  return '<h3>' + escHtml(tr("f_title")) + '</h3><p style="margin-bottom:8px"><strong>' + escHtml(lead) + '</strong></p><ul>' + items.map(i => '<li>' + escHtml(i) + '</li>').join("") + '</ul>';
 }
 function trkDaysLate(planned, actual) {
   if (!planned || !actual) return 0;
@@ -1412,56 +1462,64 @@ function trackerProjectHtml(t, pi) {
   const tagFor = st => st === "Completed" ? "tag-green" : (st === "In progress" ? "tag-gold" : (st === "Delayed" || st === "Cancelled" ? "tag-rose" : "tag"));
   const ms = (t.milestones || []).map(m => {
     const late = trkDaysLate(m.planned, m.actual);
-    const lateTxt = m.actual ? (late > 0 ? " (" + late + " days late)" : late < 0 ? " (" + (-late) + " days early)" : " (on time)") : "";
-    return '<div class="trk-row" data-ms><div class="t">' + escHtml(m.title) + ' <span class="tag ' + tagFor(m.status) + '">' + escHtml(m.status) + '</span></div>' +
-      '<div class="m">Planned: ' + escHtml(m.planned || "—") + ' &bull; Actual: ' + escHtml(m.actual || "not yet") + escHtml(lateTxt) + '</div></div>';
-  }).join("") || '<p>No milestones recorded yet.</p>';
+    const lateTxt = m.actual ? (late > 0 ? " (" + tr("t_late", { n: late }) + ")" : late < 0 ? " (" + tr("t_early", { n: -late }) + ")" : " (" + tr("t_ontime") + ")") : "";
+    return '<div class="trk-row" data-ms><div class="t">' + escHtml(m.title) + ' <span class="tag ' + tagFor(m.status) + '">' + escHtml(trStatus(m.status)) + '</span></div>' +
+      '<div class="m">' + escHtml(tr("t_planned")) + ': ' + escHtml(m.planned || "—") + ' &bull; ' + escHtml(tr("t_actual")) + ': ' + escHtml(m.actual || tr("t_notyet")) + escHtml(lateTxt) + '</div></div>';
+  }).join("") || '<p>' + escHtml(tr("t_nomil")) + '</p>';
   let total = 0;
   const sp = (t.spending || []).map((r, i) => {
     total += Number(r.amount) || 0;
     const v = r.verification;
     const ver = (v && v.by && v.date)
-      ? '<span class="tag tag-green">Independently verified</span> <span class="m">by ' + escHtml(v.by) + (v.org ? ' (' + escHtml(v.org) + ')' : '') + ' on ' + escHtml(v.date) + '</span>'
-      : '<span class="tag tag-rose">Not independently verified</span>';
+      ? '<span class="tag tag-green">' + escHtml(tr("t_verified")) + '</span> <span class="m">' + escHtml(tr("t_by")) + ' ' + escHtml(v.by) + (v.org ? ' (' + escHtml(v.org) + ')' : '') + ' ' + escHtml(tr("t_on")) + ' ' + escHtml(v.date) + '</span>'
+      : '<span class="tag tag-rose">' + escHtml(tr("t_notverified")) + '</span>';
     return '<div class="trk-row" data-sp><div class="t">' + escHtml(r.date) + ' &bull; ' + escHtml(String(r.amount)) + ' ' + escHtml(t.unit || "") + '</div>' +
-      '<div class="m">Purpose: ' + escHtml(r.purpose) + '</div>' +
-      '<div class="m">Evidence (copy and check yourself): <span class="trk-ev">' + escHtml(r.evidence || "none") + '</span> <button class="trk-copy" type="button" data-p="' + pi + '" data-copy="' + i + '">Copy</button></div>' +
-      '<div class="m">Verifier: ' + ver + '</div></div>';
+      '<div class="m">' + escHtml(tr("t_purpose")) + ': ' + escHtml(r.purpose) + '</div>' +
+      '<div class="m">' + escHtml(tr("t_evidence")) + ': <span class="trk-ev">' + escHtml(r.evidence || "—") + '</span> <button class="trk-copy" type="button" data-p="' + pi + '" data-copy="' + i + '">' + escHtml(tr("t_copy")) + '</button></div>' +
+      '<div class="m">' + escHtml(tr("t_verifier")) + ': ' + ver + '</div></div>';
   }).join("");
   const org = t.org
-    ? '<p style="margin-top:6px"><strong>Government:</strong> ' + escHtml(t.org.name) + ' (' + escHtml(t.org.country) + '). Agreement signed ' + escHtml(t.org.agreementSignedOn || "—") + '. ' + escHtml(t.org.checkedBy || "") + '</p>'
+    ? '<p style="margin-top:6px"><strong>' + escHtml(tr("t_gov")) + ':</strong> ' + escHtml(t.org.name) + ' (' + escHtml(t.org.country) + '). ' + escHtml(tr("t_agreed")) + ' ' + escHtml(t.org.agreementSignedOn || "—") + '. ' + escHtml(t.org.checkedBy || "") + '</p>'
     : "";
-  const demoTag = t.sample ? ' <span class="trk-sample">SAMPLE DATA</span>' : (t.demoNetwork ? ' <span class="trk-sample">TESTNET DEMO &bull; Test-Pi, no real value</span>' : "");
+  const fi = t.funding;
+  const fundLine = fi && fi.state && fi.state !== "none"
+    ? '<p class="fund-line" data-funding="' + escHtml(fi.state) + '">' + escHtml(tr("t_funding")) + ': ' + escHtml(
+        fi.state === "open" ? (fi.acceptingNow === false ? tr("fund_paused") : tr("fund_open", { raised: fi.raised, target: fi.target, unit: t.unit || "" })) :
+        fi.state === "full" ? tr("fund_full") : tr("fund_closed")) + '</p>'
+    : "";
+  const demoTag = t.sample ? ' <span class="trk-sample">' + escHtml(tr("t_sample")) + '</span>' : (t.demoNetwork ? ' <span class="trk-sample">' + escHtml(tr("t_testnetdemo")).replace(" • ", " &bull; ") + '</span>' : "");
   const hist = (t.history || []).slice(0, 10).map(h => '<li>' + escHtml(new Date(h.at).toISOString().slice(0, 10)) + ' &bull; ' + escHtml(String(h.action).replace(/_/g, " ")) + ' &bull; ' + escHtml(h.by) + '</li>').join("");
   return '<div class="trk-box"><h3>' + escHtml(t.name) + demoTag + '</h3>' +
-    '<p>' + escHtml(t.place || "") + ' &bull; Data as of ' + escHtml(t.asOf || "—") + (t.target ? ' &bull; Target ' + escHtml(String(t.target)) + ' ' + escHtml(t.unit || "") : "") + '</p>' + org + '</div>' +
-    '<div class="trk-box"><h3>Milestones</h3><div class="trk-ms">' + ms + '</div></div>' +
-    '<div class="trk-box"><h3>Spending</h3><p style="margin-bottom:8px">Total recorded: ' + total + ' ' + escHtml(t.unit || "") + '. Evidence is shown as text so you can check it yourself; the app does not open outside sites. "Independently verified" appears only when a named person or organisation has really checked the record.</p><div class="trk-ms">' + (sp || '<p>No spending recorded yet.</p>') + '</div></div>' +
-    (hist ? '<div class="trk-box"><h3>Change history</h3><ul>' + hist + '</ul></div>' : "");
+    '<p>' + escHtml(t.place || "") + ' &bull; ' + escHtml(tr("t_asof")) + ' ' + escHtml(t.asOf || "—") + (t.target ? ' &bull; ' + escHtml(tr("t_target")) + ' ' + escHtml(String(t.target)) + ' ' + escHtml(t.unit || "") : "") + '</p>' + fundLine + org + '</div>' +
+    '<div class="trk-box"><h3>' + escHtml(tr("t_milestones")) + '</h3><div class="trk-ms">' + ms + '</div></div>' +
+    '<div class="trk-box"><h3>' + escHtml(tr("t_spending")) + '</h3><p style="margin-bottom:8px">' + escHtml(tr("t_total")) + ': ' + total + ' ' + escHtml(t.unit || "") + '. ' + escHtml(tr("t_evnote")) + '</p><div class="trk-ms">' + (sp || '<p>' + escHtml(tr("t_nospend")) + '</p>') + '</div></div>' +
+    (hist ? '<div class="trk-box"><h3>' + escHtml(tr("t_history")) + '</h3><ul>' + hist + '</ul></div>' : "");
 }
 let trkCurrent = [];
+let trkNote = "";
+let trkEmptyKept = false;
 function renderTrackerList(list, emptyNote) {
   const root = $("trkRoot"); if (!root) return;
   trkCurrent = list || [];
+  trkNote = emptyNote || ""; trkEmptyKept = true;
   const intro = $("trkIntro");
   if (intro) intro.innerHTML = trkCurrent.some(x => x.sample)
-    ? 'Dated milestones and spending records for a project, so anyone can check progress. <span class="trk-sample">SAMPLE DATA</span> &mdash; the project below is an example only. It is not a real project, and no real money or real Pi was spent on it.'
-    : 'Dated milestones and spending records for projects registered by governments that signed an agreement with Civic Legacy. Only reviewed projects appear here.';
+    ? escHtml(tr("t_intro_sample")) + ' <span class="trk-sample">' + escHtml(tr("t_sample")) + '</span> &mdash; ' + escHtml(tr("t_intro_sample2"))
+    : escHtml(tr("t_intro_real"));
   root.innerHTML =
     '<div class="trk-box trk-funds" id="trkFunds">' + trkFundsHtml() + '</div>' +
-    (trkCurrent.length ? trkCurrent.map((t, i) => trackerProjectHtml(t, i)).join("") : '<div class="trk-box"><h3>No project yet</h3><p>' + escHtml(emptyNote || "No government project is registered yet.") + '</p></div>') +
-    '<div class="trk-box trk-risk"><h3>Risks and how a project can fail</h3><ul>' + TRK_RISKS.map(r => '<li>' + escHtml(r) + '</li>').join("") + '</ul></div>';
+    (trkCurrent.length ? trkCurrent.map((t, i) => trackerProjectHtml(t, i)).join("") : '<div class="trk-box"><h3>' + escHtml(tr("t_noproject")) + '</h3><p>' + escHtml(emptyNote ? tr(emptyNote) : tr("t_empty_default")) + '</p></div>') +
+    '<div class="trk-box trk-risk"><h3>' + escHtml(tr("t_risks")) + '</h3><ul>' + TRK_RISK_KEYS.map(k => '<li>' + escHtml(tr(k)) + '</li>').join("") + '</ul></div>';
   root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
     const pr = trkCurrent[Number(b.getAttribute("data-p"))] || {};
     const text = ((pr.spending || [])[Number(b.getAttribute("data-copy"))] || {}).evidence || "";
-    try { navigator.clipboard.writeText(text).then(() => notify("Copied", "t-ok"), () => notify(text, "t-info")); } catch (e) { notify(text, "t-info"); }
+    try { navigator.clipboard.writeText(text).then(() => notify(tr("t_copied"), "t-ok"), () => notify(text, "t-info")); } catch (e) { notify(text, "t-info"); }
   }));
 }
 function renderTracker(t) { renderTrackerList([t || SAMPLE_TRACKER]); }
-const TRK_EMPTY_MAINNET = "No government project is registered yet. A project appears here only after a government has signed an agreement with Civic Legacy and the project has been reviewed. This page shows real projects only; no sample data is shown on Mainnet.";
 function serverProjectToTracker(sp, network, asOf) {
   return {
-    sample: false, demoNetwork: network === "testnet", name: sp.title, place: (sp.org ? sp.org.name + " • " + sp.org.country : "") + (sp.sector ? " • " + sp.sector : ""),
+    sample: false, id: sp.id, sector: sp.sector, funding: sp.funding || null, demoNetwork: network === "testnet", name: sp.title, place: (sp.org ? sp.org.name + " • " + sp.org.country : "") + (sp.sector ? " • " + sp.sector : ""),
     unit: network === "testnet" ? "Test-Pi" : "Pi", target: sp.target, asOf: asOf,
     milestones: sp.milestones || [], spending: sp.spending || [], org: sp.org, history: sp.history || []
   };
@@ -1474,12 +1532,37 @@ async function loadTracker() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
     const list = (d.projects || []).map(p => serverProjectToTracker(p, d.network, d.asOf));
+    mergeOpenProjects(d.projects || [], d.network);
     if (list.length) renderTrackerList(list);
-    else renderTrackerList(realMainnet ? [] : [SAMPLE_TRACKER], realMainnet ? TRK_EMPTY_MAINNET : "");
+    else renderTrackerList(realMainnet ? [] : [SAMPLE_TRACKER], realMainnet ? "t_empty_main" : "");
   } catch (e) {
     console.warn("[TRACKER]", e && e.message);
-    renderTrackerList(realMainnet ? [] : [SAMPLE_TRACKER], realMainnet ? "The project list could not be loaded right now. Please try again in a moment. No sample data is shown on Mainnet." : "");
+    renderTrackerList(realMainnet ? [] : [SAMPLE_TRACKER], realMainnet ? "t_loaderr" : "");
   }
+}
+/* Projects a government opened for funding (approved by Civic Legacy) become payable assets. The server still checks every payment. */
+function mergeOpenProjects(projects, network) {
+  let changed = false;
+  projects.forEach(sp => {
+    const f = sp.funding;
+    if (!f || (f.state !== "open" && f.state !== "full") || !sp.org) return;
+    if (!registeredCountries.some(c => c.country === sp.org.country)) {
+      registeredCountries.push({ country: sp.org.country, ministry: sp.org.name, status: "Government agreement recorded by Civic Legacy (not verified by Pi Network)", announcedCount: 1, projects: [sp.title] });
+      changed = true;
+    }
+    const full = f.state === "full";
+    let a = assets.find(x => x.id === sp.id);
+    if (!a) {
+      a = { id: sp.id, gov: true, country: sp.org.country, sector: sp.sector || "", title: sp.title, apyPct: 0, minStake: sp.minStake, maxCap: sp.maxCap, raised: 0, target: sp.target, status: "FUNDING", investors: 0,
+        ad: { title: sp.title, text: (sp.description || "").slice(0, 200), pool: 0, users: 0 } };
+      assets.push(a); changed = true;
+    }
+    a.target = Number(sp.target); a.minStake = Number(sp.minStake); a.maxCap = Number(sp.maxCap);
+    a.raised = Math.min(a.target, Number(f.raised) || 0);
+    a.status = full ? "OPERATIONAL" : "FUNDING";
+  });
+  if (changed) { try { activeCountry = resolveUserCountry(null); } catch (e) {} }
+  try { renderAll(); } catch (e) {}
 }
 function isRealMainnet() { return runtimeEnv === "MAINNET" && !IS_TESTNET_APP; }
 /* Mainnet shows REAL records only: remove the built-in sample countries, votes, projects and notices. */
@@ -1493,13 +1576,13 @@ function renderTrackerFunds() { const b = $("trkFunds"); if (b) b.innerHTML = tr
 function heirsHidden() { return effectiveEnv() === "MAINNET" && !IS_TESTNET_APP; }
 function applyHeirVisibility() {
   const hide = heirsHidden();
-  const tb = document.querySelector('.tab[data-tab="t6"]'); if (tb) tb.style.display = hide ? "none" : "";
   ["claimsBox", "heritageBox5"].forEach(id => { const el = $(id); if (el && el.parentElement) el.parentElement.style.display = hide ? "none" : ""; });
   const t6 = $("t6");
   if (hide && t6 && t6.classList.contains("active")) openTab("t0");
+  applyPortal();
 }
 function openTab(id) {
-  if (id === "t6" && heirsHidden()) id = "t0";
+  if (!tabAllowed(id)) id = portal === "gov" ? "t8" : "t0";
   document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".tab").forEach(t => { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
   const panel = $(id);
@@ -3826,52 +3909,7 @@ const ACTIONS = {
 
 /* ---------- GOVERNMENT PORTAL (tab 8): enrolled governments + platform admin console ---------- */
 /* Roles are decided by the SERVER. This page only shows what the server allows and sends the forms. */
-let govLang = "en";
-try { govLang = localStorage.getItem("picivic_gov_lang") === "rw" ? "rw" : "en"; } catch (e) {}
-const GT = {
-  title: ["Government portal", "Urubuga rwa Leta"],
-  intro: ["Governments that signed an agreement with Civic Legacy register their projects, milestones and spending here. Every project is reviewed before it appears in the public Project Tracker.", "Leta zasinye amasezerano na Civic Legacy zandikira hano imishinga yazo, intambwe z'ingenzi n'amafaranga yakoreshejwe. Buri mushinga ugenzurwa mbere yo kugaragara mu Project Tracker rusange."],
-  notVerified: ["Checked by Civic Legacy from a signed agreement. This is not a verification by Pi Network. Pi sign-in only shows which Pioneer account is signing in.", "Bigenzurwa na Civic Legacy hashingiwe ku masezerano yasinywe. Si ugenzura rya Pi Network. Kwinjira na Pi bigaragaza gusa konti ya Pioneer winjira."],
-  testnetBanner: ["TESTNET DEMO: test-Pi has no real value. The government, agreement and records here are a SAMPLE and agreements are PROPOSALS.", "TESTNET DEMO: test-Pi nta gaciro nyakuri ifite. Leta, amasezerano n'inyandiko biri hano ni IGITEGEREZO, kandi amasezerano ni IGITEKEREZO (proposal)."],
-  demoMode: ["Demo mode: the portal needs a real server. Open the app in Pi Browser and sign in.", "Demo: urubuga rukenera server nyakuri. Fungura app muri Pi Browser winjire."],
-  signIn: ["Connect your Pi wallet to see your role.", "Ihuze na Pi wallet kugira ngo ubone uruhare rwawe."],
-  loading: ["Loading...", "Birimo gutegurwa..."],
-  notEnrolled: ["This Pi account is not enrolled as a government member. A government is enrolled by Civic Legacy after the agreement is signed. Ask Civic Legacy to enrol your Pi username.", "Iyi konti ya Pi ntiyanditswe nk'umunyamuryango wa Leta. Leta yandikwa na Civic Legacy nyuma yo gusinya amasezerano. Saba Civic Legacy kwandika Pi username yawe."],
-  refresh: ["Refresh", "Ongera ushyire"],
-  org: ["Organisation", "Ikigo"], role: ["Your role", "Uruhare rwawe"], status: ["Status", "Imiterere"],
-  agreement: ["Agreement", "Amasezerano"], roleAdmin: ["Government admin", "Umuyobozi wa Leta"], roleStaff: ["Government staff", "Umukozi wa Leta"],
-  orgInactive: ["Your organisation is not active (agreement not recorded, or suspended).", "Ikigo cyawe nticyemewe (amasezerano ataranditswe, cyangwa cyahagaritswe)."],
-  newProject: ["New project", "Umushinga mushya"], editProject: ["Edit project", "Hindura umushinga"],
-  pTitle: ["Project title", "Umutwe w'umushinga"], pSector: ["Sector", "Urwego"], pDesc: ["Description", "Ibisobanuro"],
-  pTarget: ["Target", "Intego"], pMin: ["Minimum per person", "Hasi cyane kuri buri muntu"], pMax: ["Maximum per person (max 25% of target)", "Hejuru kuri buri muntu (ntirenze 25% by'intego)"],
-  save: ["Save", "Bika"], cancel: ["Cancel", "Reka"], edit: ["Edit", "Hindura"], submit: ["Submit for review", "Ohereza kugenzurwa"],
-  submitAdminOnly: ["Only a government admin can submit a project for review.", "Umuyobozi wa Leta gusa ni we woherereza umushinga kugenzurwa."],
-  frozen: ["Approved: the money terms are frozen. Only the wording can change.", "Wemejwe: amafaranga ntiyongera guhindurwa. Ibisobanuro gusa ni byo bihinduka."],
-  waiting: ["Submitted: waiting for review.", "Wohererejwe: utegereje kugenzurwa."],
-  rejected: ["Rejected", "Wanzwe"],
-  milestones: ["Milestones", "Intambwe z'ingenzi"], mTitle: ["Milestone", "Intambwe"], planned: ["Planned date", "Itariki iteganyijwe"], actual: ["Actual date", "Itariki yabaye"],
-  addMilestone: ["Add or update milestone", "Ongeraho cyangwa uvugurure intambwe"],
-  spending: ["Spending", "Amafaranga yakoreshejwe"], sDate: ["Date", "Itariki"], sAmount: ["Amount", "Amafaranga"], sPurpose: ["Purpose", "Icyo yakoreshejwe"],
-  sEvidence: ["Evidence (text or reference)", "Gihamya (inyandiko cyangwa nomero)"], addSpending: ["Add or correct spending", "Ongeraho cyangwa ukosore"],
-  verifiedBy: ["Independently verified by", "Yagenzuwe n'undi muntu: "], notVerified2: ["Not independently verified", "Ntiyagenzuwe n'undi muntu"],
-  locked: ["verified: locked", "yagenzuwe: ntihindurwa"],
-  adminTitle: ["Platform admin console", "Konsole y'umuyobozi wa platform"],
-  createOrg: ["Enrol a government (application)", "Andika Leta (ubusabe)"], orgName: ["Organisation name", "Izina ry'ikigo"], country: ["Country", "Igihugu"],
-  agreementRef: ["Agreement reference", "Nomero y'amasezerano"], signedOn: ["Signed on (YYYY-MM-DD)", "Yasinywe ku (YYYY-MM-DD)"],
-  recordAgreement: ["Record signed agreement (activates)", "Andika amasezerano yasinywe (yemeza)"],
-  suspend: ["Suspend", "Hagarika"], reactivate: ["Reactivate", "Ongera ufungure"],
-  addMember: ["Add member", "Ongeramo umunyamuryango"], piUser: ["Pi username", "Pi username"], roleLbl: ["Role", "Uruhare"],
-  remove: ["Remove", "Kuramo"], approve: ["Approve (public)", "Emeza (rusange)"], reject: ["Reject", "Anga"], reason: ["Reason", "Impamvu"],
-  toReview: ["Projects waiting for review", "Imishinga itegereje kugenzurwa"], none: ["None", "Nta n'umwe"],
-  verify: ["Mark as independently verified", "Emeza ko yagenzuwe n'undi muntu"], vBy: ["Checked by (person)", "Wagenzuye (umuntu)"], vOrg: ["Organisation", "Ikigo"], vNote: ["Note", "Icyitonderwa"],
-  verifyWarn: ["Only use this when someone really checked the record.", "Koresha ibi gusa iyo hari umuntu wagenzuye koko."],
-  changes: ["Recent changes", "Impinduka za vuba"], saved: ["Saved.", "Byabitswe."], failed: ["Not done: ", "Ntibyakozwe: "],
-  boundYes: ["Pi account linked", "Konti ya Pi yahujwe"], boundNo: ["waiting for first sign-in", "itegereje kwinjira bwa mbere"],
-  confirmSuspend: ["Suspend this organisation? Its members lose access and its projects leave the public tracker.", "Guhagarika iki kigo? Abanyamuryango bacyo ntibakongera kwinjira kandi imishinga yacyo ivanwa mu tracker rusange."],
-  confirmApprove: ["Approve this project? It becomes public in the Project Tracker.", "Kwemeza uyu mushinga? Uragaragara mu Project Tracker rusange."],
-  none2: ["No projects yet.", "Nta mushinga uraboneka."]
-};
-function gt(k) { const v = GT[k]; return v ? v[govLang === "rw" ? 1 : 0] : k; }
+function gt(k) { return tr("g_" + k); }
 const govState = { loading: false, loaded: false, me: null, admin: null, error: "", edit: { project: null, milestone: null, spending: null } };
 
 async function govCall(path, body) {
@@ -3893,6 +3931,7 @@ async function refreshGov() {
       if (l.ok) govState.admin = l.data;
     }
     govState.error = "";
+    if (!portalExplicit && ((govState.me && govState.me.member) || govState.admin)) setPortal("gov", false);
   } catch (e) { govState.error = String(e && e.message || e); }
   govState.loading = false; govState.loaded = true; renderGov();
 }
@@ -3972,17 +4011,23 @@ function govAdminHtml(a) {
   const verify = (a.projects || []).filter(p => p.status === "approved").map(p => (p.spending || []).filter(r => !r.verification).map(r =>
     '<div class="trk-row" data-form><div class="t">' + escHtml(p.title) + ' • ' + escHtml(r.date) + ' • ' + escHtml(String(r.amount)) + ' • ' + escHtml(r.purpose) + '</div><div class="gov-form">' + govField(gt("vBy"), "by", "") + govField(gt("vOrg"), "org", "") + govField(gt("vNote"), "note", "") + '</div>' +
     '<div class="gov-actions"><button class="btn-sec" data-action="govVerify" data-pid="' + escHtml(p.id) + '" data-id="' + escHtml(r.id) + '">' + escHtml(gt("verify")) + '</button></div></div>').join("")).join("");
+  const fundingRows = (a.projects || []).filter(p => p.status === "approved").map(p => {
+    const st = (p.funding && p.funding.state) || "none";
+    const stTxt = st === "open" ? tr("fund_open", { raised: p.funding.raised, target: p.funding.target, unit: PI_UNIT }) : st === "full" ? tr("fund_full") : tr("fund_closed");
+    return '<div class="trk-row" data-fundrow="' + escHtml(p.id) + '"><div class="t">' + escHtml(p.title) + ' • ' + escHtml(String(p.target)) + ' ' + escHtml(PI_UNIT) + '</div><div class="m">' + escHtml(gt("fundingState")) + ': ' + escHtml(stTxt) + '</div>' +
+      '<div class="gov-actions">' + (st === "open" ? '<button class="btn-sec" data-action="govCloseFunding" data-id="' + escHtml(p.id) + '">' + escHtml(gt("closeFunding")) + '</button>' : (st === "full" ? "" : '<button class="btn-gold" data-action="govOpenFunding" data-id="' + escHtml(p.id) + '">' + escHtml(gt("openFunding")) + '</button>')) + '</div></div>';
+  }).join("");
   const ch = (a.changes || []).slice(0, 15).map(c => '<li>' + escHtml(new Date(c.at).toISOString().slice(0, 16).replace("T", " ")) + ' • ' + escHtml(String(c.action).replace(/_/g, " ")) + ' • ' + escHtml((c.by && c.by.role) || "") + '</li>').join("");
   return '<div class="trk-box trk-funds"><h3>' + escHtml(gt("adminTitle")) + '</h3>' +
     '<div data-form><h3 style="font-size:13px">' + escHtml(gt("createOrg")) + '</h3><div class="gov-form">' + govField(gt("orgName"), "name", "") + govField(gt("country"), "country", "") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govCreateOrg">' + escHtml(gt("save")) + '</button></div></div>' +
     '<div style="margin-top:10px" class="trk-ms">' + orgs + '</div>' +
     '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("toReview")) + '</h3><div class="trk-ms">' + review + '</div>' +
+    '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("fundingState")) + '</h3><div class="trk-ms">' + (fundingRows || '<p>' + escHtml(gt("none")) + '</p>') + '</div>' +
     '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("verify")) + '</h3><p>' + escHtml(gt("verifyWarn")) + '</p><div class="trk-ms">' + (verify || '<p>' + escHtml(gt("none")) + '</p>') + '</div>' +
     '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("changes")) + '</h3><ul>' + ch + '</ul></div>';
 }
 function renderGov() {
   const root = $("govRoot"); if (!root) return;
-  const lang = '<span class="gov-lang"><button data-action="govLang" data-lang="en" class="' + (govLang === "en" ? "on" : "") + '">EN</button><button data-action="govLang" data-lang="rw" class="' + (govLang === "rw" ? "on" : "") + '">RW</button></span>';
   let body = "";
   if (runtimeEnv !== "MAINNET") body = '<div class="trk-box"><p>' + escHtml(gt("demoMode")) + '</p></div>';
   else if (!verifiedUser || verifiedUser.demo || !piAccessToken) body = '<div class="trk-box"><p>' + escHtml(gt("signIn")) + '</p></div>';
@@ -3999,14 +4044,15 @@ function renderGov() {
     if (govState.admin) body += govAdminHtml(govState.admin);
     if (govState.error) body += '<div class="trk-box trk-risk"><p>' + escHtml(govState.error) + '</p></div>';
   }
-  root.innerHTML = '<div class="hero"><span class="eye">' + escHtml(IS_TESTNET_APP ? "Pi Testnet • DEMO" : "Pi Mainnet") + '</span><h2>' + escHtml(gt("title")) + ' ' + lang + '</h2><p>' + escHtml(gt("intro")) + '</p></div>' +
+  root.innerHTML = '<div class="hero"><span class="eye">' + escHtml(IS_TESTNET_APP ? "Pi Testnet • DEMO" : "Pi Mainnet") + '</span><h2>' + escHtml(gt("title")) + '</h2><p>' + escHtml(gt("intro")) + '</p></div>' +
     (IS_TESTNET_APP ? '<div class="trk-box trk-risk"><p><strong>' + escHtml(gt("testnetBanner")) + '</strong></p></div>' : "") +
     '<div class="trk-box"><p>' + escHtml(gt("notVerified")) + '</p><div class="gov-actions"><button class="btn-sec" data-action="govRefresh">' + escHtml(gt("refresh")) + '</button></div></div>' + body;
 }
 const govMeProject = id => ((govState.me && govState.me.projects) || []).find(x => x.id === id);
 Object.assign(ACTIONS, {
-  govLang: (el) => { govLang = el.dataset.lang === "rw" ? "rw" : "en"; try { localStorage.setItem("picivic_gov_lang", govLang); } catch (e) {} renderGov(); },
   govRefresh: () => refreshGov(),
+  govOpenFunding: (el) => govSend("/api/admin/gov", { action: "open_funding", projectId: el.dataset.id }),
+  govCloseFunding: (el) => govSend("/api/admin/gov", { action: "close_funding", projectId: el.dataset.id }),
   govCancelEdit: () => { govState.edit.project = null; renderGov(); },
   govEditProject: (el) => { govState.edit.project = govMeProject(el.dataset.id) || null; renderGov(); const f = $("govRoot").querySelector('[data-f="title"]'); if (f) f.scrollIntoView({ block: "center" }); },
   govSaveProject: (el) => { const v = govFormValues(el); govSend("/api/gov/project", { id: el.dataset.id || undefined, title: v.title, sector: v.sector, description: v.description, target: v.target, minStake: v.minStake, maxCap: v.maxCap }); },
@@ -4031,6 +4077,9 @@ window.addEventListener("DOMContentLoaded", async () => {
   if (detectEnvironment() === false || runtimeEnv === "DISABLED") return;
 
   loadState();
+  { const ls = $("langSel"); if (ls) { ls.innerHTML = Object.keys(LANGS).map(k => '<option value="' + k + '">' + LANGS[k] + '</option>').join(""); ls.value = uiLang; ls.addEventListener("change", () => setLang(ls.value)); }
+    const ps = $("portalSel"); if (ps) ps.addEventListener("change", () => setPortal(ps.value, true));
+    applyStaticI18n(); applyPortal(); if (portal === "gov") openTab("t8"); }
   if (isRealMainnet()) clearSampleData();
   setInterval(() => { if (settleDueBallots()) { renderAll(); notify("A voting period has ended. Votes were counted and the projects were routed.", "t-info"); } }, 60000);
   activeCountry = resolveUserCountry(null);
