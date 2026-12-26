@@ -78,3 +78,10 @@ test('opening and closing are written to the change history', async () => {
   const actions = Array.from(t.server.changeLog.values()).map(c => c.action);
   assert.ok(actions.includes('open_funding') && actions.includes('close_funding'));
 });
+
+test('a government member sees the funding state of their own projects', async () => {
+  const me = (await post('/api/gov/me', 'g1', {})).body;
+  const p = me.projects.find(x => x.id === pid);
+  assert.ok(p.funding && ['none', 'open', 'closed', 'full'].includes(p.funding.state));
+  assert.strictEqual(p.funding.target, 100);
+});
