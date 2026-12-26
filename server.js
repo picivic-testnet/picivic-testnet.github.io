@@ -77,6 +77,17 @@ const STAFF_USERNAMES = String(process.env.STAFF_PI_USERNAMES || '')
   .split(',')
   .map(name => name.trim().replace(/^@/, '').toLowerCase())
   .filter(Boolean);
+/*
+  ADMIN_PI_UIDS (recommended): comma-separated Pi uids of the platform admins, as returned by
+  /api/verify on THIS network's app. When set, sending and approving need a listed username AND uid.
+*/
+const ADMIN_UIDS = String(process.env.ADMIN_PI_UIDS || '')
+  .split(',')
+  .map(uid => uid.trim())
+  .filter(Boolean);
+if (!ADMIN_UIDS.length) {
+  console.warn('[SAFETY] ADMIN_PI_UIDS is not set: admins are recognised by Pi username only.');
+}
 /* The Developer Portal asks for A2U payments to this many different Pioneers on the Testnet app. */
 const A2U_UNIQUE_TARGET = 5;
 /*
@@ -497,7 +508,8 @@ function validatePayment(
   payment,
   user,
   requestedProjectId,
-  expectedPaymentId
+  expectedPaymentId,
+  options
 ) {
   const details = paymentDetails(payment);
 
@@ -561,7 +573,8 @@ function validatePayment(
     throw error;
   }
 
-  if (project.status !== 'FUNDING') {
+  /* fundsMoved: we approved it and the chain verified it, so closing funding cannot undo it. */
+  if (project.status !== 'FUNDING' && !(options && options.fundsMoved)) {
     const error = new Error(
       'This project is not accepting contributions.'
     );
@@ -612,6 +625,37 @@ function reservedAmounts(projectId, uid, exceptPaymentId) {
   }
 
   return { projectReserved, userReserved };
+}
+
+/*
+  Record for a payment whose funds have ALREADY moved. It is never refused; if it no longer
+  fits the limits (lost reservation, released reservation), it is flagged for the operator.
+*/
+function verifiedRecord(details, project) {
+  const reserved = reservedAmounts(project.id, details.uid, details.identifier);
+  const outsideLimits =
+    details.amount > project.target - project.raised - reserved.projectReserved + 1e-9 ||
+    details.amount > project.maxCap - reserved.userReserved + 1e-9;
+
+  const record = {
+    identifier: details.identifier,
+    uid: details.uid,
+    projectId: project.id,
+    amount: details.amount,
+    txid: details.txid,
+    status: 'approved',
+    reservedAt: Date.now()
+  };
+
+  if (outsideLimits) {
+    record.outsideLimits = true;
+    console.warn('[PAYMENT] verified payment outside the limits, operator must review:', record.identifier);
+    logActivity('payment_outside_limits', record.uid, usernameOf(record.uid),
+      `${record.amount} to ${record.projectId}`);
+  }
+
+  paymentRecords.set(record.identifier, record);
+  return record;
 }
 
 function reservePayment(details, project) {
@@ -668,7 +712,8 @@ function reservePayment(details, project) {
     projectId: project.id,
     amount: details.amount,
     txid: details.txid,
-    status: 'approving'
+    status: 'approving',
+    reservedAt: Date.now()
   };
 
   paymentRecords.set(
@@ -677,6 +722,43 @@ function reservePayment(details, project) {
   );
 
   return record;
+}
+
+/*
+  An approval that is never signed must not hold project capacity for ever. Before a new
+  approval, old unsigned reservations are checked with Pi and cancelled.
+*/
+const RESERVATION_TTL_MS = 30 * 60 * 1000;
+
+async function releaseStaleReservations(projectId, exceptPaymentId) {
+  const stale = Array.from(paymentRecords.values())
+    .filter(record =>
+      record.projectId === projectId &&
+      record.identifier !== exceptPaymentId &&
+      (record.status === 'approved' || record.status === 'approving') &&
+      Date.now() - (record.reservedAt || 0) >= RESERVATION_TTL_MS
+    )
+    .slice(0, 10);
+
+  for (const record of stale) {
+    await withPaymentLock(record.identifier, async () => {
+      if (paymentRecords.get(record.identifier) !== record || record.status === 'completed') return;
+
+      try {
+        const payment = await fetchPayment(record.identifier);
+        if (paymentDetails(payment).txid || paymentStatus(payment, 'developer_completed')) return;
+        /* Records saved before reservedAt existed: use the age Pi reports. */
+        if (!record.reservedAt && Date.now() - Date.parse(payment.created_at || '') < RESERVATION_TTL_MS) return;
+
+        if (!paymentStatus(payment, 'cancelled') && !paymentStatus(payment, 'user_cancelled')) {
+          await callPiApi('POST', `/payments/${encodeURIComponent(record.identifier)}/cancel`, {});
+        }
+        paymentRecords.delete(record.identifier);
+      } catch (error) {
+        console.warn('[RESERVATION] could not release', record.identifier, error.message);
+      }
+    });
+  }
 }
 
 async function withPaymentLock(paymentId, callback) {
@@ -854,11 +936,22 @@ async function finishPayment(
     }
   }
 
+  const fundsMoved =
+    paymentStatus(payment, 'developer_completed') ||
+    (
+      paymentStatus(payment, 'transaction_verified') &&
+      (
+        paymentStatus(payment, 'developer_approved') ||
+        Boolean(existing && existing.status === 'approved')
+      )
+    );
+
   const { project } = validatePayment(
     payment,
     user,
     requestedProjectId,
-    paymentId
+    paymentId,
+    { fundsMoved }
   );
 
   if (
@@ -924,7 +1017,9 @@ async function finishPayment(
     existing &&
     existing.status === 'approved'
       ? existing
-      : reservePayment(details, project);
+      : fundsMoved
+        ? verifiedRecord(details, project)
+        : reservePayment(details, project);
 
   /* Read BEFORE we call /complete ourselves: tells us if Pi had already completed it. */
   const alreadyCompletedOnPi = paymentStatus(payment, 'developer_completed');
@@ -1133,6 +1228,10 @@ app.post('/api/payments/approve', async (req, res) => {
   }
 
   try {
+    if (requestedProjectId) {
+      await releaseStaleReservations(requestedProjectId, paymentId);
+    }
+
     const result =
       await withPaymentLock(
         paymentId,
@@ -1534,7 +1633,8 @@ function isAdminUser(user) {
     user &&
     ADMIN_USERNAMES.includes(
       String(user.username || '').toLowerCase()
-    )
+    ) &&
+    (!ADMIN_UIDS.length || ADMIN_UIDS.includes(String(user.uid || '')))
   );
 }
 
@@ -1686,6 +1786,10 @@ async function settleIncompleteServerPayments() {
     const txid =
       payment.transaction && payment.transaction.txid;
 
+    /* Never cancel a transfer that may already be on the chain. */
+    if (!txid && Array.from(payoutRecords.values()).some(item =>
+      item.paymentIdentifier === id && item.status === 'needs_review')) continue;
+
     try {
       if (txid) {
         await callPiApi(
@@ -1758,6 +1862,18 @@ async function runPayout(record) {
 
       record.paymentIdentifier = identifier;
 
+      if (!(await persistNow())) {
+        try {
+          await callPiApi('POST', `/payments/${encodeURIComponent(identifier)}/cancel`, {});
+        } catch (cancelError) {
+          console.error('[A2U] cancel after save failure failed');
+        }
+        record.paymentIdentifier = null;
+        const error = new Error('The payout could not be saved first, so nothing was sent.');
+        error.notSent = true;
+        throw error;
+      }
+
       try {
         const ServerClass =
           (sdk.Horizon && sdk.Horizon.Server) || sdk.Server;
@@ -1785,6 +1901,7 @@ async function runPayout(record) {
 
         transaction.sign(keypair);
 
+        record.sentAt = Date.now();
         const result = await horizon.submitTransaction(transaction);
         record.txid = result.id || result.hash;
       } catch (error) {
@@ -1876,7 +1993,7 @@ function requestPayout(options) {
       if (
         record.kind === 'bonus' &&
         record.status !== 'failed' &&
-        utcDay(record.createdAt) === today
+        utcDay(record.countedAt || record.createdAt) === today
       ) {
         sentToday += record.amount;
       }
@@ -2145,6 +2262,8 @@ app.post('/api/admin/payout', async (req, res) => {
     });
   }
 
+  if (!paymentsStorageReady()) return storageUnavailable(res, 'sent');
+
   const uid =
     typeof req.body?.uid === 'string'
       ? req.body.uid.trim()
@@ -2182,6 +2301,63 @@ app.post('/api/admin/payout', async (req, res) => {
   }
 });
 
+/*
+  Operator closes a needs_review payout AFTER checking the app wallet on the Pi explorer.
+    { id, outcome: 'sent', txid }   -> completed on Pi with that txid (Pi checks it)
+    { id, outcome: 'not_sent' }     -> cancelled on Pi; it can then be retried
+*/
+app.post('/api/admin/payout/resolve', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+
+  const admin = await requirePiUser(req, res);
+  if (!admin) return;
+  if (!isAdminUser(admin)) return res.status(403).json({ resolved: false, error: 'Operator access only.' });
+  if (!paymentsStorageReady()) return storageUnavailable(res, 'resolved');
+
+  const record = payoutRecords.get(String(req.body?.id || ''));
+  const outcome = req.body?.outcome;
+  const txid = String(req.body?.txid || '').trim();
+
+  if (!record) return res.status(404).json({ resolved: false, error: 'Payout not found.' });
+  if (record.status !== 'needs_review') {
+    return res.status(409).json({ resolved: false, error: 'Only a needs_review payout can be resolved.' });
+  }
+
+  if (outcome === 'sent' && txid && txid.length <= 200) {
+    record.txid = txid;
+    record.status = 'queued';
+    await enqueuePayout(() => runPayout(record)).catch(() => {});
+    /* If Pi refuses the txid, go back to review instead of keeping an unproven txid. */
+    if (record.status !== 'completed') {
+      record.txid = null;
+      record.status = 'needs_review';
+    }
+  } else if (outcome === 'not_sent') {
+    /* The signed transaction stays valid for 3 minutes; wait until it cannot land any more. */
+    if (Date.now() - (record.sentAt || record.createdAt) < 5 * 60 * 1000) {
+      return res.status(409).json({ resolved: false, error: 'Wait 5 minutes after sending before deciding it was not sent.' });
+    }
+    record.status = 'queued';
+    try {
+      if (record.paymentIdentifier) {
+        await callPiApi('POST', `/payments/${encodeURIComponent(record.paymentIdentifier)}/cancel`, {});
+      }
+      record.paymentIdentifier = null;
+      record.status = 'failed';
+    } catch (error) {
+      record.status = 'needs_review';
+    }
+  } else {
+    return res.status(400).json({ resolved: false, error: "outcome must be 'sent' (with txid) or 'not_sent'." });
+  }
+
+  auditPayout('resolved_by_' + admin.username, record);
+  logActivity('payout_resolved', record.uid, admin.username, `${record.id} ${outcome} -> ${record.status}`);
+  const saved = await persistNow();
+  const resolved = record.status !== 'needs_review' && saved;
+  res.status(resolved ? 200 : 502).json({ resolved, payout: adminPayout(record) });
+});
+
 /* Operator retries a payout that failed before sending, or only needs its final "complete". */
 app.post('/api/admin/payout/retry', async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -2217,6 +2393,28 @@ app.post('/api/admin/payout/retry', async (req, res) => {
     });
   }
 
+  if (!paymentsStorageReady()) return storageUnavailable(res, 'sent');
+
+  if (record.kind === 'bonus' && record.status === 'failed') {
+    const today = utcDay();
+    const sentToday = Array.from(payoutRecords.values())
+      .filter(item =>
+        item.kind === 'bonus' &&
+        item.status !== 'failed' &&
+        utcDay(item.countedAt || item.createdAt) === today)
+      .reduce((sum, item) => sum + item.amount, 0);
+
+    if (sentToday + record.amount > DAILY_PAYOUT_CAP_PI + 1e-9) {
+      return res.status(429).json({
+        sent: false,
+        error: `Daily payout limit reached (${DAILY_PAYOUT_CAP_PI} Pi per UTC day).`
+      });
+    }
+    record.countedAt = Date.now();
+  }
+
+  /* Claimed before any await, so a second retry sees "queued" and is refused. */
+  record.status = 'queued';
   const done = enqueuePayout(() => runPayout(record));
   await done.catch(() => {});
 
@@ -2369,6 +2567,9 @@ function trackerProject(project) {
 
   return Object.assign(govProjectView(project), {
     rejectReason: undefined,
+    spending: project.spending.map(row => row.verification
+      ? Object.assign({}, row, { verification: Object.assign({}, row.verification, { recordedBy: undefined }) })
+      : row),
     funding: fundingInfo(project),
     settlement: (() => { const t = transferFor(project.id); return t ? { state: t.status, amount: t.amount, txid: t.status === 'paid' ? t.txid : null } : { state: 'none', amount: 0, txid: null }; })(),
     org: org
@@ -2472,8 +2673,10 @@ function syncGovCatalog() {
     const shouldBeOpen =
       project.funding === 'open' && project.status === 'approved' && org && org.status === 'active';
     let entry = projectCatalog.get(project.id);
+    const stored = Array.from(paymentRecords.values())
+      .filter(record => record.projectId === project.id);
 
-    if (!entry && shouldBeOpen) {
+    if (!entry && project.status === 'approved' && (shouldBeOpen || project.fundingOpenedAt || stored.length)) {
       entry = normalizeProject({
         id: project.id, target: project.target, raised: 0,
         minStake: project.minStake, maxCap: project.maxCap, status: 'FUNDING'
@@ -2481,6 +2684,9 @@ function syncGovCatalog() {
       if (!entry) continue;
       entry.gov = true;
       entry.baseRaised = 0;
+      entry.raised = r7(Math.min(entry.target, stored
+        .filter(record => record.status === 'completed' && !record.pilot)
+        .reduce((sum, record) => sum + Number(record.amount || 0), 0)));
       projectCatalog.set(entry.id, entry);
     }
 
@@ -2575,6 +2781,26 @@ async function requireGovMember(req, res, needAdmin) {
   };
 }
 
+function govStorageBlocked(res) {
+  if (paymentsStorageReady()) return false;
+  res.status(503).json({
+    code: 'STORAGE_UNAVAILABLE',
+    error: 'The secure database is not ready. Nothing was changed. Please try again later.'
+  });
+  return true;
+}
+
+/* Answers success only after the record is stored. */
+async function sendSaved(res, payload) {
+  if (!(await persistNow())) {
+    return res.status(503).json({
+      code: 'RECORD_NOT_SAVED',
+      error: 'The change could not be saved yet. Refresh and check before repeating it.'
+    });
+  }
+  return res.status(200).json(payload);
+}
+
 function ownProject(ctx, id) {
   const project = govProjects.get(String(id || ''));
   return project && project.orgId === ctx.org.id ? project : null;
@@ -2585,6 +2811,7 @@ app.post('/api/gov/project', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const ctx = await requireGovMember(req, res, false);
   if (!ctx) return;
+  if (govStorageBlocked(res)) return;
 
   const body = req.body || {};
   const title = cleanText(body.title, 120);
@@ -2602,6 +2829,10 @@ app.post('/api/gov/project', async (req, res) => {
 
     const before = govProjectView(project);
 
+    if (project.status === 'approved' && ctx.actor.role !== 'admin') {
+      return res.status(403).json({ error: 'Only a government admin can change an approved project.' });
+    }
+
     if (project.status === 'approved') {
       /* Approved: only title/description wording may change; money terms are frozen. */
       project.title = title;
@@ -2616,7 +2847,7 @@ app.post('/api/gov/project', async (req, res) => {
 
     project.updatedAt = Date.now();
     recordChange(ctx.actor, 'project_edited', 'project', project.id, before, govProjectView(project));
-    return res.status(200).json({ project: govProjectView(project) });
+    return sendSaved(res, { project: govProjectView(project) });
   }
 
   const terms = termsFromBody(body);
@@ -2646,7 +2877,7 @@ app.post('/api/gov/project', async (req, res) => {
   };
   govProjects.set(project.id, project);
   recordChange(ctx.actor, 'project_created', 'project', project.id, null, govProjectView(project));
-  res.status(200).json({ project: govProjectView(project) });
+  return sendSaved(res, { project: govProjectView(project) });
 });
 
 
@@ -2700,6 +2931,7 @@ app.post('/api/gov/project/submit', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const ctx = await requireGovMember(req, res, true);
   if (!ctx) return;
+  if (govStorageBlocked(res)) return;
 
   const project = ownProject(ctx, (req.body || {}).id);
   if (!project) return res.status(404).json({ error: 'Project not found in your organisation.' });
@@ -2711,13 +2943,14 @@ app.post('/api/gov/project/submit', async (req, res) => {
   project.status = 'submitted';
   project.updatedAt = Date.now();
   recordChange(ctx.actor, 'project_submitted', 'project', project.id, before, govProjectView(project));
-  res.status(200).json({ project: govProjectView(project) });
+  return sendSaved(res, { project: govProjectView(project) });
 });
 
 app.post('/api/gov/milestone', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const ctx = await requireGovMember(req, res, false);
   if (!ctx) return;
+  if (govStorageBlocked(res)) return;
 
   const body = req.body || {};
   const project = ownProject(ctx, body.projectId);
@@ -2748,7 +2981,7 @@ app.post('/api/gov/milestone', async (req, res) => {
 
   const entry = recordChange(ctx.actor, before ? 'milestone_edited' : 'milestone_added', 'milestone', milestone.id, before, milestone);
   entry.projectId = project.id;
-  res.status(200).json({ project: govProjectView(project) });
+  return sendSaved(res, { project: govProjectView(project) });
 });
 
 /* Spending is append-only: a row can be corrected until someone verifies it, never deleted. */
@@ -2756,6 +2989,7 @@ app.post('/api/gov/spending', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const ctx = await requireGovMember(req, res, false);
   if (!ctx) return;
+  if (govStorageBlocked(res)) return;
 
   const body = req.body || {};
   const project = ownProject(ctx, body.projectId);
@@ -2787,7 +3021,7 @@ app.post('/api/gov/spending', async (req, res) => {
 
   const entry = recordChange(ctx.actor, before ? 'spending_edited' : 'spending_added', 'spending', row.id, before, row);
   entry.projectId = project.id;
-  res.status(200).json({ project: govProjectView(project) });
+  return sendSaved(res, { project: govProjectView(project) });
 });
 
 /* ---- PLATFORM ADMIN: enrol governments, record agreements, approve projects, verify spending ---- */
@@ -2817,6 +3051,8 @@ app.post('/api/admin/gov', async (req, res) => {
     return res.status(403).json({ error: 'Only the platform admin can do this.' });
   }
 
+  if (govStorageBlocked(res)) return;
+
   const actor = { uid: user.uid, username: user.username, role: 'platform_admin' };
   const org = body.orgId ? govOrgs.get(String(body.orgId)) : null;
   const needOrg = () => {
@@ -2833,7 +3069,7 @@ app.post('/api/admin/gov', async (req, res) => {
     const created = { id: newGovId('go_'), name, country, status: 'applied', agreement: null, members: [], createdAt: Date.now() };
     govOrgs.set(created.id, created);
     recordChange(actor, 'org_created', 'org', created.id, null, created);
-    return res.status(200).json({ org: created });
+    return sendSaved(res, { org: created });
   }
 
   if (action === 'record_agreement') {
@@ -2846,7 +3082,7 @@ app.post('/api/admin/gov', async (req, res) => {
     org.agreement = { ref, signedOn, recordedBy: user.username, recordedAt: Date.now() };
     org.status = 'active';
     recordChange(actor, 'agreement_recorded', 'org', org.id, before, org);
-    return res.status(200).json({ org });
+    return sendSaved(res, { org });
   }
 
   if (action === 'suspend' || action === 'reactivate') {
@@ -2857,7 +3093,7 @@ app.post('/api/admin/gov', async (req, res) => {
     org.statusReason = cleanText(body.reason, 200);
     syncGovCatalog();
     recordChange(actor, 'org_' + action, 'org', org.id, before, org);
-    return res.status(200).json({ org });
+    return sendSaved(res, { org });
   }
 
   if (action === 'add_member') {
@@ -2871,7 +3107,7 @@ app.post('/api/admin/gov', async (req, res) => {
     const before = plainCopy(org);
     org.members.push({ username, role, uid: null, addedAt: Date.now() });
     recordChange(actor, 'member_added', 'org', org.id, before, org);
-    return res.status(200).json({ org });
+    return sendSaved(res, { org });
   }
 
   if (action === 'remove_member') {
@@ -2880,7 +3116,7 @@ app.post('/api/admin/gov', async (req, res) => {
     const before = plainCopy(org);
     org.members = org.members.filter(member => !sameName(member.username, username));
     recordChange(actor, 'member_removed', 'org', org.id, before, org);
-    return res.status(200).json({ org });
+    return sendSaved(res, { org });
   }
 
   if (action === 'approve_project' || action === 'reject_project') {
@@ -2902,7 +3138,7 @@ app.post('/api/admin/gov', async (req, res) => {
     project.rejectReason = action === 'reject_project' ? cleanText(body.reason, 300) : '';
     project.updatedAt = Date.now();
     recordChange(actor, action, 'project', project.id, before, govProjectView(project));
-    return res.status(200).json({ project: govProjectView(project) });
+    return sendSaved(res, { project: govProjectView(project) });
   }
 
 
@@ -3015,25 +3251,27 @@ app.post('/api/admin/gov', async (req, res) => {
     const before = govProjectView(project);
     before.funding = project.funding || 'closed';
     project.funding = action === 'open_funding' ? 'open' : 'closed';
+    if (action === 'open_funding') project.fundingOpenedAt = project.fundingOpenedAt || Date.now();
     project.updatedAt = Date.now();
     syncGovCatalog();
     const after = govProjectView(project);
     after.funding = project.funding;
     recordChange(actor, action, 'project', project.id, before, after);
-    return res.status(200).json({ project: govProjectView(project), funding: fundingInfo(project) });
+    return sendSaved(res, { project: govProjectView(project), funding: fundingInfo(project) });
   }
 
   if (action === 'verify_spending') {
     const project = govProjects.get(String(body.projectId || ''));
     const row = project && project.spending.find(item => item.id === body.spendingId);
     if (!row) return res.status(404).json({ error: 'Spending row not found.' });
+    if (row.verification) return res.status(409).json({ error: 'This row is already verified.' });
     const by = cleanText(body.by, 80);
     if (!by) return res.status(400).json({ error: 'Name the person or organisation that really checked this row.' });
     const before = plainCopy(row);
     row.verification = { by, org: cleanText(body.org, 80), note: cleanText(body.note, 200), date: utcDay(), recordedBy: user.username };
     const entry = recordChange(actor, 'spending_verified', 'spending', row.id, before, row);
     entry.projectId = project.id;
-    return res.status(200).json({ project: govProjectView(project) });
+    return sendSaved(res, { project: govProjectView(project) });
   }
 
   return res.status(400).json({ error: 'Unknown action.' });
@@ -3195,7 +3433,8 @@ function dbShortError(error) {
 function dbSslOption() {
   if (process.env.DATABASE_SSL === 'false') return false;
   if (/@(localhost|127\.0\.0\.1)[:/]/.test(DATABASE_URL)) return false;
-  return { rejectUnauthorized: false };
+  /* DATABASE_SSL=verify checks the server certificate. Test it on Testnet first. */
+  return { rejectUnauthorized: process.env.DATABASE_SSL === 'verify' };
 }
 
 async function dbInit() {
@@ -3258,7 +3497,7 @@ async function dbLoad() {
     if (row.kind === 'payment') paymentRecords.set(row.id, data);
     else if (row.kind === 'payout') {
       if (data.status === 'sending' || data.status === 'queued') {
-        data.status = 'needs_review';
+        data.status = data.txid ? 'needs_completion' : 'needs_review';
         data.error =
           'The server restarted while this payout was in progress. ' +
           'Check the app wallet before retrying.';
