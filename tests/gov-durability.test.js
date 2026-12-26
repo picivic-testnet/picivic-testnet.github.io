@@ -60,6 +60,7 @@ test('rate and receiver report success only after they are stored', async () => 
   await admin({ action: 'add_member', orgId, username: 'user_g1', role: 'staff' });
   await admin({ action: 'add_member', orgId, username: 'user_g2', role: 'admin' });
   await admin({ action: 'record_agreement', orgId, agreementRef: 'A1', signedOn: '2027-01-01' });
+  await post('/api/gov/agreement/accept', 'g2', { agreementRef: 'A1' });
   const rate = { action: 'set_rate', currency: 'RWF', localPerPi: 10, asOf: '2027-01-01' };
   assert.strictEqual((await failing(() => admin(rate))).statusCode, 503);
   assert.strictEqual((await admin(rate)).statusCode, 200);
@@ -68,6 +69,8 @@ test('rate and receiver report success only after they are stored', async () => 
   assert.strictEqual((await failing(submit)).statusCode, 503);
   assert.strictEqual((await submit()).statusCode, 200);
   assert.strictEqual((await failing(() => admin({ action: 'approve_receiver', orgId }))).statusCode, 503);
+  assert.strictEqual(t.server.govOrgs ? t.server.govOrgs.get(orgId).receiver.status : 'pending', 'pending', 'a decision that was not stored is rolled back');
+  assert.strictEqual((await admin({ action: 'approve_receiver', orgId })).statusCode, 200);
   assert.ok(t.db.writes.some(w => w.kind === 'rate'));
 });
 

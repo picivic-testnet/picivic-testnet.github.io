@@ -22,6 +22,7 @@ test('setup: a fully funded project whose funds were paid to the government', as
   await admin({ action: 'add_member', orgId, username: 'user_g1', role: 'staff' });
   await admin({ action: 'add_member', orgId, username: 'user_g2', role: 'admin' });
   await admin({ action: 'record_agreement', orgId, agreementRef: 'A', signedOn: '2027-01-01' });
+  await post('/api/gov/agreement/accept', 'g2', { agreementRef: 'A' });
   pid = (await post('/api/gov/project', 'g1', { title: 'Well', target: 100, minStake: 10, maxCap: 25 })).body.project.id;
   await post('/api/gov/project/submit', 'g2', { id: pid });
   await admin({ action: 'approve_project', projectId: pid });

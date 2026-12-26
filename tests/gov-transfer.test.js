@@ -25,6 +25,7 @@ async function setup() {
   await admin({ action: 'add_member', orgId, username: 'user_g1', role: 'staff' });
   await admin({ action: 'add_member', orgId, username: 'user_g2', role: 'admin' });
   await admin({ action: 'record_agreement', orgId, agreementRef: 'A1', signedOn: '2027-01-01' });
+  await post('/api/gov/agreement/accept', 'g2', { agreementRef: 'A1' });
 }
 
 test('only the platform admin sets an indicative rate; the input is checked', async () => {

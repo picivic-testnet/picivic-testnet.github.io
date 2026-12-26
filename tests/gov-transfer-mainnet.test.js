@@ -18,6 +18,7 @@ test('Mainnet: approving a transfer is refused while the switch is off, and noth
   const orgId = (await admin({ action: 'create_org', name: 'M', country: 'Rwanda' })).body.org.id;
   await admin({ action: 'add_member', orgId, username: 'user_g2', role: 'admin' });
   await admin({ action: 'record_agreement', orgId, agreementRef: 'A', signedOn: '2027-01-01' });
+  await post('/api/gov/agreement/accept', 'g2', { agreementRef: 'A' });
   const id = (await post('/api/gov/project', 'g2', { title: 'W', target: 100, minStake: 10, maxCap: 25 })).body.project.id;
   await post('/api/gov/project/submit', 'g2', { id });
   await admin({ action: 'approve_project', projectId: id });
