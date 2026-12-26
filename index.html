@@ -11,321 +11,244 @@
   <link rel="icon" type="image/png" href="data:image/png;base64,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" />
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
+    /* One light theme for every portal. */
     :root {
-      --bg: #080512;
-      --card: #140d29;
-      --card2: #1c1338;
-      --purple: #6d28d9;
-      --gold: #f59e0b;
-      --gold2: #fbbf24;
-      --green: #10b981;
-      --blue: #38bdf8;
-      --rose: #f43f5e;
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --bdr: rgba(167, 139, 250, 0.25);
+      --bg:#f3f5f9; --card:#ffffff; --card2:#f8fafc; --bdr:#d9e0ea;
+      --text:#14213d; --muted:#4d5c77; --navy:#0b2a55; --primary:#10468a; --soft:#eaf1fb;
+      --gold:#b8860b; --gold2:#7a5600; --green:#0f7b4a; --blue:#10468a; --rose:#b4233c;
+      --ok:#0f7b4a; --bad:#b4233c; --warn:#7a5600; --info:#10468a; --link:#10468a; --purple:#10468a;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.55; min-height: 100vh; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
+    body { background:var(--bg); color:var(--text); line-height:1.55; min-height:100vh; }
+    a { color:var(--link); }
 
-    /* Header */
-    header { position: sticky; top: 0; z-index: 50; background: rgba(11, 7, 24, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--bdr); padding: 13px 18px; }
-    .wrap { max-width: 1180px; margin: 0 auto; }
-    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, var(--gold), #d97706); color: #080512; font-weight: 900; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(245,158,11,.35); }
-    .logo-img { width: 42px; height: 42px; border-radius: 12px; display: block; box-shadow: 0 4px 14px rgba(245,158,11,.35); }
-    .brand h1 { font-size: 19px; font-weight: 800; line-height: 1.15; }
-    .brand p { font-size: 11px; color: var(--gold2); font-weight: 600; }
+    header { position:sticky; top:0; z-index:50; background:var(--navy); color:#fff; border-bottom:3px solid var(--gold); padding:11px 18px; }
+    .wrap { max-width:1400px; margin:0 auto; }
+    .top-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo-img { width:42px; height:42px; border-radius:8px; display:block; }
+    .brand h1 { font-size:19px; font-weight:800; line-height:1.15; }
+    .brand p { font-size:11px; color:#f1d58a; font-weight:600; }
+    .controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .env-badge { font-size:11px; font-weight:800; padding:5px 11px; border-radius:999px; border:1px solid; }
+    .env-mainnet { background:#e3f5ec; color:#0b6b3f; border-color:#8fd3b0; }
+    .env-testnet { background:#e5f0fd; color:#10468a; border-color:#a8c8f0; }
+    .env-demo { background:#fff3d6; color:#6e4d00; border-color:#e7c56b; }
 
-    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .env-badge { font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; border: 1px solid; }
-    .env-mainnet { background: rgba(16,185,129,.18); color: #6ee7b7; border-color: rgba(16,185,129,.45); }
-    .env-testnet { background: rgba(56,189,248,.18); color: #7dd3fc; border-color: rgba(56,189,248,.45); }
-    .env-demo { background: rgba(245,158,11,.18); color: #fcd34d; border-color: rgba(245,158,11,.45); }
+    .btn-gold, .btn-green, .btn-sec { display:inline-block; font-weight:700; font-size:12.5px; padding:9px 15px; border-radius:7px; cursor:pointer; text-decoration:none; border:1px solid transparent; }
+    .btn-gold { background:var(--primary); color:#fff; }
+    .btn-gold:hover { background:#0b376f; }
+    .btn-green { background:var(--green); color:#fff; }
+    .btn-sec { background:#fff; color:var(--primary); border-color:#b9c8de; }
+    .btn-sec:hover { background:var(--soft); }
+    header .btn-gold { background:#f1d58a; color:#0b2a55; }
+    button:disabled { cursor:not-allowed; opacity:.55; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:3px solid #e0a800; outline-offset:2px; }
+    .sel-ctl { padding:7px 10px; border-radius:7px; border:1px solid #b9c8de; background:#fff; color:var(--text); font-size:12px; font-weight:700; cursor:pointer; max-width:200px; width:auto; }
 
-    .btn-gold { background: linear-gradient(135deg, var(--gold), #d97706); color: #080512; font-weight: 800; font-size: 12.5px; padding: 9px 15px; border-radius: 10px; border: none; cursor: pointer; transition: .15s; }
-    .btn-gold:hover { opacity: .92; transform: translateY(-1px); }
-    .btn-gold:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-    .btn-sec { background: rgba(255,255,255,.08); color: #fff; font-weight: 600; font-size: 12px; padding: 8px 13px; border-radius: 10px; border: 1px solid var(--bdr); cursor: pointer; text-decoration: none; display: inline-block; }
-    .btn-sec:hover { background: rgba(255,255,255,.15); }
-    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #04130d; font-weight: 800; font-size: 12.5px; padding: 9px 15px; border-radius: 10px; border: none; cursor: pointer; }
+    /* Layout: menu on the left, content on the right */
+    main { padding:18px 18px 44px; display:flex; flex-direction:column; gap:14px; }
+    .content { display:flex; flex-direction:column; gap:16px; min-width:0; }
+    nav.tabs { display:flex; flex-direction:column; gap:2px; background:var(--card); border:1px solid var(--bdr); border-radius:10px; padding:8px; }
+    nav.tabs .tab, nav.tabs .gov-link { display:block; width:100%; text-align:left; background:none; border:0; border-left:4px solid transparent; border-radius:6px; padding:11px 12px; color:var(--text); font-size:13px; font-weight:700; cursor:pointer; }
+    nav.tabs .tab:hover, nav.tabs .gov-link:hover, .subnav button:hover { background:var(--soft); }
+    nav.tabs .tab.active { background:var(--primary); color:#fff; border-left-color:#e0a800; }
+    .subnav { display:flex; flex-direction:column; gap:1px; margin:2px 0 6px 14px; border-left:2px solid var(--bdr); padding-left:6px; }
+    .subnav button { text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer; overflow-wrap:anywhere; }
+    .subnav button.on { background:var(--soft); color:var(--primary); font-weight:800; }
+    .menu-btn { display:none; }
+    .sub-hidden { display:none !important; }
+    @media (min-width:960px) {
+      main.wrap { display:grid; grid-template-columns:264px minmax(0,1fr); gap:18px; align-items:start; }
+      nav.tabs { position:sticky; top:84px; max-height:calc(100vh - 100px); overflow-y:auto; }
+    }
+    @media (max-width:959px) {
+      .menu-btn { display:block; width:100%; }
+      nav.tabs:not(.open) .tab:not(.active), nav.tabs:not(.open) .gov-link, nav.tabs:not(.open) .gov-org { display:none !important; }
+    }
+    .panel { display:none; flex-direction:column; gap:16px; }
+    .panel.active { display:flex; }
+    .sub-sec { display:flex; flex-direction:column; gap:14px; }
+    .num { font-variant-numeric:tabular-nums; }
 
-    /* Main */
-    main { padding: 20px 18px 44px; display: flex; flex-direction: column; gap: 20px; }
-    #toast { display: none; padding: 13px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1px solid; }
-    .t-info { background: rgba(88,28,135,.45); border-color: #a855f7; color: #f3e8ff; }
-    .t-ok { background: rgba(6,78,59,.55); border-color: #10b981; color: #a7f3d0; }
-    .t-err { background: rgba(136,19,55,.55); border-color: #f43f5e; color: #fecdd3; }
+    #toast { display:none; position:fixed; left:12px; right:12px; bottom:14px; z-index:95; max-width:720px; margin:0 auto; padding:13px 16px; border-radius:8px; font-size:13px; font-weight:700; border:1px solid; cursor:pointer; box-shadow:0 10px 30px rgba(11,42,85,.2); }
+    .t-info { background:#eaf1fb; border-color:#10468a; color:#0b2a55; }
+    .t-ok { background:#e6f6ee; border-color:#0f7b4a; color:#0b5233; }
+    .t-err { background:#fdecef; border-color:#b4233c; color:#8c1a2e; }
 
-    /* Metrics Strip */
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .m-card { background: var(--card); border: 1px solid var(--bdr); border-radius: 14px; padding: 14px 16px; }
-    .m-lbl { font-size: 11px; color: #c4b5fd; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }
-    .m-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
-    .c-gold { color: var(--gold2); }
-    .c-green { color: #34d399; }
-    .c-blue { color: #38bdf8; }
-    .c-rose { color: #fda4af; }
+    .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+    .m-card, .gov-stat { background:var(--card); border:1px solid var(--bdr); border-top:3px solid var(--primary); border-radius:8px; padding:12px 14px; }
+    .m-lbl { font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.4px; }
+    .m-val { font-size:18px; font-weight:800; margin-top:4px; overflow-wrap:anywhere; }
+    .m-sub, .m-note { font-size:11.5px; color:var(--muted); margin-top:3px; overflow-wrap:anywhere; }
+    .c-gold { color:var(--gold2); } .c-green { color:var(--ok); } .c-blue { color:var(--info); } .c-rose { color:var(--bad); }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; border-bottom: 1px solid var(--bdr); }
-    .tab { background: var(--card); color: var(--muted); border: 1px solid var(--bdr); padding: 10px 13px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: .15s; }
-    .tab.active { background: linear-gradient(135deg, #5b21b6, #3b0764); color: var(--gold2); border-color: var(--gold); }
+    .hero { background:var(--card); border:1px solid var(--bdr); border-left:5px solid var(--navy); border-radius:8px; padding:18px 20px; }
+    .eye { font-size:11px; font-weight:800; color:var(--gold2); text-transform:uppercase; letter-spacing:.8px; display:block; margin-bottom:5px; }
+    .hero h2 { font-size:21px; font-weight:800; color:var(--navy); margin-bottom:5px; }
+    .hero p { font-size:13px; color:var(--muted); }
 
-    .panel { display: none; flex-direction: column; gap: 18px; }
-    .panel.active { display: flex; }
-
-    /* Hero / Banner */
-
-    /* ---- Project Tracker (tab 0) ---- */
-    .trk-sample { display:inline-block; background:#f43f5e; color:#fff; font-weight:900; font-size:12px; letter-spacing:.8px; padding:4px 10px; border-radius:6px; }
-    .trk-box { background: var(--card); border:1px solid var(--bdr); border-radius:16px; padding:16px; margin-top:14px; }
-    .trk-box h3 { font-size:15px; font-weight:800; margin-bottom:8px; }
-    .trk-box p, .trk-box li { font-size:12.5px; color:var(--muted); }
-    .trk-box ul { padding-left:18px; display:flex; flex-direction:column; gap:5px; }
-    .trk-funds { border-color: rgba(245,158,11,.55); }
-    .trk-risk { border-color: rgba(244,63,94,.45); }
-    .trk-ms { display:grid; grid-template-columns: 1fr; gap:8px; }
-    .trk-row { background: var(--card2); border:1px solid var(--bdr); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; }
+    .trk-box, .box, .wp-article, .card { background:var(--card); border:1px solid var(--bdr); border-radius:8px; padding:18px; box-shadow:0 1px 3px rgba(11,42,85,.06); }
+    .trk-box h3, .box h3, .card h3 { font-size:15.5px; font-weight:800; color:var(--navy); margin-bottom:8px; }
+    .box h4, .trk-box h4 { font-size:13px; color:var(--navy); margin:10px 0 4px; }
+    .box, .wp-article { display:flex; flex-direction:column; gap:14px; }
+    .trk-box p, .trk-box li, .card p { font-size:13px; color:var(--muted); }
+    .trk-box ul, .trk-box ol { padding-left:18px; display:flex; flex-direction:column; gap:5px; }
+    .trk-funds { border-top:3px solid var(--gold); }
+    .trk-risk { border-left:4px solid var(--rose); }
+    .trk-ms { display:grid; grid-template-columns:1fr; gap:8px; }
+    .trk-row { background:var(--card2); border:1px solid var(--bdr); border-radius:7px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; }
     .trk-row .t { font-weight:700; font-size:13px; }
-    .trk-row .m { font-size:12px; color:var(--muted); }
-    .trk-ev { font-family: monospace; font-size:11.5px; word-break:break-all; color:#e2e8f0; }
-    .trk-copy { font-size:11px; padding:3px 9px; border-radius:8px; border:1px solid var(--bdr); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; }
+    .trk-row .m, span.m, p.m { font-size:12px; color:var(--muted); }
+    .trk-ev { font-family:monospace; font-size:11.5px; word-break:break-all; color:var(--text); }
+    .trk-copy { font-size:11px; padding:3px 9px; border-radius:6px; border:1px solid var(--bdr); background:#fff; color:var(--primary); cursor:pointer; }
+    .trk-sample { display:inline-block; background:var(--rose); color:#fff; font-weight:800; font-size:12px; padding:3px 9px; border-radius:5px; }
 
-    /* ---- Government portal (tab 8) ---- */
-    .gov-form { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-top:8px; }
-    .gov-form label { font-size:11px; color:var(--muted); display:block; margin-bottom:2px; }
-    .gov-form input, .gov-form select, .gov-form textarea { width:100%; padding:8px; border-radius:8px; border:1px solid var(--bdr); background:#0d0820; color:#fff; font-size:13px; }
-    .gov-wide { grid-column: 1 / -1; }
-    .sel-ctl { padding:7px 10px; border-radius:10px; border:1px solid var(--bdr); background:rgba(255,255,255,.08); color:#fff; font-size:12px; font-weight:700; cursor:pointer; max-width:190px; }
-    .sel-ctl option { color:#111; }
-    body.portal-gov header { border-bottom:3px solid #2f7fd8; }
-    body.portal-gov .tab.active { background:#2f7fd8; border-color:#2f7fd8; color:#fff; }
-    body.portal-gov #portalSel { border-color:#2f7fd8; }
-    body.portal-gov .num { display:none; }
-    body.portal-gov header { background: linear-gradient(90deg,#1c0f55,#2b1580); }
-    .gov-only { display:none; }
-    body.portal-gov .gov-only { display:block; }
-    .gov-welcome { display:grid; grid-template-columns: 1fr; gap:12px; }
-    .gov-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
-    .gov-stat { background:rgba(255,255,255,.06); border:1px solid var(--bdr); border-radius:12px; padding:10px 12px; }
-    .gov-stat b { display:block; font-size:24px; }
-    .gov-table { width:100%; border-collapse:collapse; font-size:13px; }
-    .gov-table th, .gov-table td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--bdr); }
-    .gov-bar { display:inline-block; width:80px; height:8px; border-radius:6px; background:rgba(255,255,255,.15); vertical-align:middle; margin-right:6px; overflow:hidden; }
-    .gov-bar i { display:block; height:100%; background:#2fb36b; }
-    .gov-filter { display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; margin:8px 0; }
-    @media (min-width: 960px) {
-      body.portal-gov main.wrap { display:grid; grid-template-columns:240px minmax(0,1fr); column-gap:18px; align-items:start; }
-      body.portal-gov main.wrap > * { grid-column:2; }
-      body.portal-gov main.wrap > nav.tabs { grid-column:1; grid-row:1 / span 30; flex-direction:column; position:sticky; top:84px; overflow:visible; background:linear-gradient(180deg,#25136f,#150b3d); border:1px solid var(--bdr); border-radius:14px; padding:10px; }
-      body.portal-gov nav.tabs .tab { text-align:left; width:100%; }
-    }
-    .fund-line { margin:6px 0 0; font-size:12px; font-weight:700; }
-    .gov-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-    .hero { background: linear-gradient(135deg, #2e1065 0%, #170b33 100%); border: 1px solid var(--bdr); border-radius: 16px; padding: 20px; }
-    .eye { font-size: 11px; font-weight: 800; color: var(--gold2); text-transform: uppercase; letter-spacing: .8px; display: block; margin-bottom: 6px; }
-    .hero h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-    .hero p { font-size: 13px; color: #ddd6fe; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+    .card { display:flex; flex-direction:column; justify-content:space-between; gap:14px; }
+    .tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; background:var(--soft); color:var(--primary); border:1px solid #c4d6ef; }
+    .tag-gold { background:#fff3d6; color:#6e4d00; border-color:#e7c56b; }
+    .tag-green { background:#e3f5ec; color:#0b6b3f; border-color:#a3d9bd; }
+    .tag-blue { background:#e5f0fd; color:#10468a; border-color:#a8c8f0; }
+    .tag-rose { background:#fdecef; color:#9c1c33; border-color:#f1b6c1; }
+    .bar-bg { width:100%; height:9px; background:#e5eaf2; border-radius:999px; overflow:hidden; margin:6px 0 12px; }
+    .bar-fill { height:100%; background:var(--primary); }
+    .bar-full { background:var(--green); }
 
-    /* Grid & Cards */
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--bdr); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-    .card h3 { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 6px; }
-    .card p { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+    .f-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .field { display:flex; flex-direction:column; gap:5px; }
+    .field label, .gov-form label { font-size:12px; font-weight:700; color:var(--navy); display:block; margin-bottom:2px; }
+    select, input, textarea { background:#fff; border:1px solid #b9c5d8; color:var(--text); padding:9px 11px; border-radius:7px; font-size:13px; width:100%; }
+    input[type="date"] { color-scheme:light; min-height:40px; cursor:pointer; }
+    input[type="checkbox"], input[type="radio"] { width:auto; }
+    .gov-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:9px; margin-top:8px; }
+    .gov-wide { grid-column:1 / -1; }
+    .form-hint { font-size:11.5px; color:var(--muted); }
+    .gov-actions, .route-actions, .vote-row, .quick-row, .mini-btns { display:flex; flex-wrap:wrap; gap:8px; }
+    .gov-actions { margin-top:8px; }
 
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(139,92,246,.22); color: #ddd6fe; border: 1px solid rgba(139,92,246,.35); }
-    .tag-gold { background: rgba(245,158,11,.18); color: #fcd34d; border-color: rgba(245,158,11,.4); }
-    .tag-green { background: rgba(16,185,129,.18); color: #6ee7b7; border-color: rgba(16,185,129,.4); }
-    .tag-blue { background: rgba(56,189,248,.18); color: #7dd3fc; border-color: rgba(56,189,248,.4); }
-    .tag-rose { background: rgba(244,63,94,.18); color: #fda4af; border-color: rgba(244,63,94,.4); }
+    .tbl-wrap, .gov-scroll { overflow-x:auto; }
+    .tbl-wrap { background:var(--card); border:1px solid var(--bdr); border-radius:8px; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; text-align:left; }
+    th, td { padding:10px 12px; border-bottom:1px solid #e6ebf3; text-align:left; }
+    th { background:var(--soft); color:var(--navy); font-weight:800; }
+    th.num, td.num { text-align:right; white-space:nowrap; }
+    tr.total-row td { font-weight:800; background:#fff8e6; }
 
-    .bar-bg { width: 100%; height: 9px; background: #080512; border-radius: 999px; overflow: hidden; margin: 6px 0 12px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
-    .bar-full { background: linear-gradient(90deg, #10b981, #34d399); }
+    .wp-article h3 { color:var(--navy); font-size:17px; }
+    .wp-article p, .wp-article li { font-size:13.5px; }
+    .wp-article ul { padding-left:20px; display:flex; flex-direction:column; gap:6px; }
 
-    /* Forms & Tables */
-    .box { background: var(--card); border: 1px solid var(--bdr); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-    .f-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12px; font-weight: 700; color: #e9d5ff; }
-    select, input, textarea { background: #0c081c; border: 1px solid rgba(167,139,250,.45); color: #fff; padding: 9px 12px; border-radius: 10px; font-size: 13px; width: 100%; }
-    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--gold); }
-    .form-hint { font-size: 11.5px; color: #a5b4fc; }
+    .country-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; background:var(--card); border:1px solid var(--bdr); border-radius:8px; padding:10px 14px; }
+    .cb-label { font-size:11px; font-weight:800; color:var(--navy); text-transform:uppercase; letter-spacing:.6px; }
+    .cb-chips { display:flex; gap:7px; flex-wrap:wrap; }
+    .chip { background:#fff; color:var(--primary); border:1px solid #b9c8de; padding:7px 13px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; }
+    .chip.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .cb-hint { font-size:11.5px; color:var(--muted); margin-left:auto; }
 
-    .tbl-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--bdr); border-radius: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
-    th, td { padding: 11px 14px; border-bottom: 1px solid rgba(167,139,250,.15); }
-    th { background: rgba(88,28,135,.35); color: var(--gold2); font-weight: 700; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    tr.total-row td { font-weight: 800; background: rgba(245,158,11,.08); }
+    .stat-row { display:flex; flex-wrap:wrap; gap:6px; }
+    .mini-list { padding-left:18px; font-size:12px; display:flex; flex-direction:column; gap:4px; }
+    .empty-note { font-size:13px; color:var(--muted); }
+    .route-box { background:#fff6de; border:1px solid #e7c56b; border-radius:8px; padding:12px 14px; font-size:13px; color:#5c4100; font-weight:600; }
+    .route-actions.col { flex-direction:column; }
+    .route-actions.col button { width:100%; }
+    .route-notice { display:none; font-size:12px; color:#5c4100; background:#fff6de; border-radius:8px; padding:10px 12px; word-break:break-all; }
+    .ad-box { background:var(--soft); border:1px solid #c4d6ef; border-radius:8px; padding:10px 12px; }
+    .ad-box strong { color:var(--primary); font-size:13px; }
+    .ad-box span { display:block; font-size:12px; margin-top:2px; }
+    .vote-bar { display:flex; height:8px; border-radius:999px; overflow:hidden; background:#e5eaf2; margin:6px 0 4px; }
+    .vote-bar .vc { background:var(--green); }
+    .vote-bar .vs { background:var(--rose); }
+    .vote-row button { flex:1 1 140px; }
+    .bal-grid { display:flex; flex-direction:column; gap:6px; }
+    .bal { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--card2); border:1px solid var(--bdr); border-radius:7px; padding:8px 11px; font-size:12.5px; }
+    .bal span { color:var(--muted); }
+    .bal strong { color:var(--gold2); text-align:right; }
+    .limits { font-size:12.5px; background:var(--soft); border:1px solid #c4d6ef; border-radius:8px; padding:9px 11px; display:flex; flex-direction:column; gap:5px; }
+    .hint { font-size:12px; min-height:18px; }
+    .hint.ok { color:var(--ok); } .hint.bad { color:var(--bad); }
+    .heir-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 0; border-bottom:1px solid var(--bdr); }
+    #envHelp { margin-bottom:4px; }
 
-    /* Whitepaper Concept Wall */
-    .wp-article { background: var(--card); border: 1px solid var(--bdr); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
-    .wp-article h3 { color: var(--gold2); font-size: 17px; }
-    .wp-article p, .wp-article li { font-size: 13.5px; color: #e2e8f0; }
-    .wp-article ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
-
-    /* Country switcher */
-    .country-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--bdr); border-radius: 14px; padding: 10px 14px; }
-    .cb-label { font-size: 11px; font-weight: 800; color: var(--gold2); text-transform: uppercase; letter-spacing: .6px; }
-    .cb-chips { display: flex; gap: 7px; flex-wrap: wrap; }
-    .chip { background: rgba(255,255,255,.07); color: var(--muted); border: 1px solid var(--bdr); padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; transition: .15s; }
-    .chip:hover { background: rgba(255,255,255,.14); }
-    .chip.active { background: linear-gradient(135deg, var(--gold), #d97706); color: #080512; border-color: var(--gold); }
-    .cb-hint { font-size: 11.5px; color: #a5b4fc; margin-left: auto; }
-    .m-sub { font-size: 11px; color: #a5b4fc; margin-top: 2px; word-break: break-all; }
-    .m-note { font-size: 11px; color: #a5b4fc; margin-top: 3px; }
-    .stat-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .mini-list { padding-left: 18px; font-size: 12px; color: #e2e8f0; display: flex; flex-direction: column; gap: 4px; }
-    .empty-note { font-size: 13px; color: #94a3b8; }
-    .route-box { background: rgba(245,158,11,.10); border: 1px solid rgba(245,158,11,.45); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #fde68a; font-weight: 600; }
-    .route-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .route-actions.col { flex-direction: column; }
-    .route-actions.col button { width: 100%; }
-    .route-notice { display: none; font-size: 12px; color: #fcd34d; background: rgba(0,0,0,.25); border-radius: 10px; padding: 10px 12px; word-break: break-all; }
-    .route-notice a { color: #fbbf24; }
-
-    /* Ad preview + vote bar */
-    .ad-box { background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.35); border-radius: 12px; padding: 10px 12px; }
-    .ad-box strong { color: #7dd3fc; font-size: 13px; }
-    .ad-box span { display: block; font-size: 12px; color: #e2e8f0; margin-top: 2px; }
-    .vote-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: #080512; margin: 6px 0 4px; }
-    .vote-bar .vc { background: linear-gradient(90deg, #10b981, #34d399); }
-    .vote-bar .vs { background: linear-gradient(90deg, #f43f5e, #fb7185); }
-    .vote-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .vote-row button { flex: 1 1 140px; }
-
-    /* Investment modal extras */
-    .bal-grid { display: flex; flex-direction: column; gap: 6px; }
-    .bal { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: rgba(255,255,255,.05); border: 1px solid var(--bdr); border-radius: 10px; padding: 8px 11px; font-size: 12.5px; }
-    .bal span { color: var(--muted); }
-    .bal strong { color: var(--gold2); text-align: right; }
-    .limits { font-size: 12.5px; color: #e2e8f0; background: rgba(139,92,246,.12); border: 1px solid rgba(139,92,246,.35); border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; }
-    .mini-btns { display: flex; gap: 8px; }
-    .hint { font-size: 12px; min-height: 18px; }
-    .hint.ok { color: #6ee7b7; }
-    .hint.bad { color: #fda4af; }
-
-    /* Documents library & paper reader */
-    #docReader { display: none; flex-direction: column; gap: 14px; }
-    .doc-nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 840px; width: 100%; margin: 0 auto; }
-    .doc-nav .spacer { flex: 1; }
-    .doc-nav .btn-sec:disabled { opacity: .45; cursor: not-allowed; }
-    .doc-paper, .doc-paper * { font-family: Georgia, 'Times New Roman', serif; }
-    .doc-paper { background: #fbf8f1; color: #1b1530; border-radius: 6px; border-top: 6px solid var(--gold); padding: 46px 52px; width: 100%; max-width: 840px; margin: 0 auto; box-shadow: 0 18px 50px rgba(0,0,0,.55); line-height: 1.72; font-size: 15.5px; }
-    .doc-paper .doc-brand { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #92610a; border-bottom: 1px solid #e5dcc6; padding-bottom: 10px; margin-bottom: 22px; }
-    .doc-paper h1 { font-size: 29px; line-height: 1.25; color: #2e1065; margin-bottom: 8px; }
-    .doc-paper .doc-sub { font-size: 16px; color: #4c3a7a; font-style: italic; margin-bottom: 6px; }
-    .doc-paper .doc-meta { font-size: 12.5px; color: #6b6280; margin-bottom: 8px; }
-    .doc-paper .doc-body { margin-top: 22px; }
-    .doc-paper h2 { font-size: 21px; color: #2e1065; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #f0d28a; }
-    .doc-paper h3 { font-size: 17.5px; color: #4c1d95; margin: 22px 0 8px; }
-    .doc-paper h4 { font-size: 15.5px; color: #5b21b6; margin: 18px 0 6px; }
-    .doc-paper p { margin: 0 0 13px; text-align: justify; }
-    .doc-paper ul, .doc-paper ol { margin: 0 0 14px; padding-left: 26px; }
-    .doc-paper li { margin-bottom: 7px; }
-    .doc-paper blockquote { border-left: 4px solid #f59e0b; background: #fff4d6; padding: 12px 16px; margin: 0 0 16px; border-radius: 0 6px 6px 0; }
-    .doc-paper table { width: 100%; border-collapse: collapse; margin: 6px 0 18px; font-size: 14px; }
-    .doc-paper th { background: #efe6ff; color: #2e1065; border: 1px solid #d9cdf3; padding: 8px 10px; text-align: left; }
-    .doc-paper td { border: 1px solid #e5dcc6; padding: 8px 10px; vertical-align: top; }
-    .doc-paper a { color: #5b21b6; word-break: break-all; }
-    .doc-paper hr { border: 0; border-top: 1px solid #e5dcc6; margin: 22px 0; }
-    .doc-paper .doc-foot { margin-top: 34px; padding-top: 12px; border-top: 1px solid #e5dcc6; font-size: 11.5px; color: #6b6280; text-align: center; }
-    @media (max-width: 640px) {
-      .doc-paper { padding: 26px 20px; font-size: 15px; }
-      .doc-paper h1 { font-size: 23px; }
-      .doc-paper p { text-align: left; }
-      .cb-hint { margin-left: 0; width: 100%; }
-    }
+    /* Documents library and paper reader */
+    #docReader { display:none; flex-direction:column; gap:14px; }
+    .doc-nav { display:flex; flex-wrap:wrap; gap:8px; align-items:center; max-width:840px; width:100%; margin:0 auto; }
+    .doc-nav .spacer { flex:1; }
+    .doc-paper, .doc-paper * { font-family:Georgia,'Times New Roman',serif; }
+    .doc-paper { background:#fff; color:#14213d; border:1px solid var(--bdr); border-top:5px solid var(--navy); border-radius:6px; padding:46px 52px; width:100%; max-width:840px; margin:0 auto; }
+    .doc-paper .doc-brand { font-size:11px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:var(--gold2); border-bottom:1px solid var(--bdr); padding-bottom:10px; margin-bottom:18px; }
+    .doc-paper h1 { font-size:28px; line-height:1.25; color:var(--navy); margin-bottom:8px; }
+    .doc-paper .doc-sub { font-size:16px; color:var(--muted); font-style:italic; margin-bottom:6px; }
+    .doc-paper .doc-meta { font-size:12.5px; color:var(--muted); margin-bottom:8px; }
+    .doc-paper .doc-body { margin-top:22px; }
+    .doc-paper h2 { font-size:21px; color:var(--navy); margin:28px 0 10px; padding-bottom:6px; border-bottom:2px solid #e7d39a; }
+    .doc-paper h3 { font-size:17.5px; color:var(--navy); margin:22px 0 8px; }
+    .doc-paper h4 { font-size:15.5px; color:var(--primary); margin:18px 0 6px; }
+    .doc-paper p { margin:0 0 13px; }
+    .doc-paper ul, .doc-paper ol { margin:0 0 14px; padding-left:26px; }
+    .doc-paper li { margin-bottom:7px; }
+    .doc-paper blockquote { border-left:4px solid var(--gold); background:#fff8e6; padding:12px 16px; margin:0 0 16px; }
+    .doc-paper table { margin:6px 0 18px; font-size:14px; }
+    .doc-paper th, .doc-paper td { border:1px solid var(--bdr); }
+    .doc-paper a { word-break:break-all; }
+    .doc-paper hr { border:0; border-top:1px solid var(--bdr); margin:22px 0; }
+    .doc-paper .doc-foot { margin-top:34px; padding-top:12px; border-top:1px solid var(--bdr); font-size:11.5px; color:var(--muted); text-align:center; }
 
     /* Modals */
-    .modal-bg { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.84); backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 16px; }
-    .modal-box { background: #191036; border: 1px solid var(--gold); border-radius: 18px; max-width: 460px; width: 100%; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.75); max-height: 92vh; overflow-y: auto; }
+    .modal-bg { display:none; position:fixed; inset:0; z-index:60; background:rgba(11,26,52,.62); align-items:center; justify-content:center; padding:16px; }
+    .modal-box { background:#fff; color:var(--text); border-top:5px solid var(--navy); border-radius:10px; max-width:460px; width:100%; max-height:92vh; overflow-y:auto; padding:22px; display:flex; flex-direction:column; gap:14px; box-shadow:0 24px 60px rgba(11,42,85,.35); }
+    .stmt-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; }
+    #stmtModal .modal-box { max-width:940px; }
+    #stmtFrame { width:100%; height:62vh; border:1px solid var(--bdr); border-radius:8px; background:#fff; }
+    .mt-modal { display:none; position:fixed; inset:0; z-index:90; background:rgba(11,26,52,.62); align-items:center; justify-content:center; padding:16px; }
+    .mt-box { background:#fff; border-radius:10px; padding:16px; width:min(420px,100%); max-height:80vh; display:flex; flex-direction:column; gap:10px; }
+    #mtList { overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    footer { border-top:3px solid var(--gold); padding:20px 18px; text-align:center; font-size:12px; color:#d6e0f2; background:var(--navy); }
+    footer a { color:#f1d58a; text-decoration:none; font-weight:700; }
 
-    /* Polish */
-    #toast { position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 90; max-width: 720px; margin: 0 auto; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
-    button:disabled { cursor: not-allowed; opacity: .55; }
-    button:focus-visible, .tab:focus-visible, .chip:focus-visible, a:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
-    .panel.active { animation: fadeUp .25s ease; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    .card { transition: border-color .15s; }
-    .card:hover { border-color: rgba(251,191,36,.55); }
-    .bar-fill { transition: width .5s ease; }
-    .heir-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
-    #envHelp { margin-bottom: 4px; }
-    .tabs { scrollbar-width: thin; }
-    @media (max-width: 640px) { main { padding: 14px 12px 40px; } .grid { grid-template-columns: 1fr; } .brand h1 { font-size: 17px; } th, td { padding: 9px 10px; } }
-    /* Account statement */
-    .stmt-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
-    input[type="date"] { color-scheme: light; background: #ffffff; color: #1a1033; border: 1px solid #b9a8ff; cursor: pointer; min-height: 40px; }
-    input[type="date"]::-webkit-calendar-picker-indicator { background-color: #ffffff; border: 1px solid #5b2fd4; border-radius: 6px; padding: 4px; opacity: 1; cursor: pointer; width: 22px; height: 22px; }
-    .quick-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    #stmtModal .modal-box { max-width: 940px; }
-    #stmtFrame { width: 100%; height: 62vh; border: 1px solid var(--bdr); border-radius: 10px; background: #fff; }
-    footer { border-top: 1px solid var(--bdr); padding: 22px 18px; text-align: center; font-size: 12px; color: #c4b5fd; background: #06040e; }
-    footer a { color: var(--gold2); text-decoration: none; font-weight: 700; }
-  
-    /* ---------- Government portal workspace ---------- */
-    .gov-stat span { font-size:12px; font-weight:700; color:var(--muted); }
-    .gov-pager { font-size:12px; }
+    /* Government overview */
+    .gov-only { display:none; }
     body:not(.portal-gov) .gov-only { display:none !important; }
-    body.portal-gov nav.tabs .gov-link { display:block; background:transparent; color:#d9d2ff; border:0; text-align:left; padding:10px 13px; cursor:pointer; font-weight:700; font-size:12px; white-space:nowrap; }
-    body.portal-gov .tab[data-tab="t7"] { display:none !important; }
-    body.portal-gov nav.tabs .gov-org { display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; color:#fff; font-size:12px; padding:6px 10px; }
+    [id^="root"], [id^="govRoot"], [id^="slot"], #trkRoot { display:flex; flex-direction:column; gap:14px; }
+    body.portal-gov .gov-only { display:block; }
+    body.portal-gov .gov-welcome, body.portal-gov #govWelcome { display:flex; flex-direction:column; gap:14px; }
+    body.portal-gov nav.tabs .gov-org { display:flex; flex-direction:column; align-items:center; text-align:center; font-size:12px; padding:8px; border-bottom:1px solid var(--bdr); margin-bottom:6px; }
     .gov-org:empty { display:none !important; }
     .gov-flag { font-size:34px; line-height:1.2; }
-    body.portal-gov { background:#f1eff9; }
-    body.portal-gov main { --card:#ffffff; --card2:#f7f5fd; --text:#1f1538; --muted:#524d6b; --bdr:#e0dbf2; color:var(--text); }
-    body.portal-gov nav.tabs { --card:#24126b; --muted:#e6e1ff; --bdr:#3d2a96; }
-    body.portal-gov nav.tabs .tab.active { background:#2f7fd8; border-color:#2f7fd8; color:#fff; }
-    body.portal-gov main .trk-box, body.portal-gov main .gov-stat { box-shadow:0 6px 18px rgba(43,21,128,.07); }
-    body.portal-gov main .trk-funds { border-color:#e9c46a; }
-    body.portal-gov main input:not([type="date"]), body.portal-gov main select, body.portal-gov main textarea { background:#fff; color:#1f1538; border-color:#cfc6ee; }
-    body.portal-gov main .btn-sec { background:#eeeafc; color:#2b1580; border-color:#d5ccf5; }
-    body.portal-gov main .trk-ev { color:#3b3560; }
-    body.portal-gov main th { background:#efecfb; color:#2b1580; }
-    body.portal-gov main td, body.portal-gov main th { border-bottom-color:#e6e1f5; }
-    body.portal-gov main .tag { background:#efeafd; color:#3b2a8c; border-color:#d5ccf5; }
-    body.portal-gov main .tag-green { background:#e3f7ec; color:#0b6b3f; border-color:#a9e2c3; }
-    body.portal-gov main .tag-gold { background:#fff3d6; color:#805500; border-color:#efd28a; }
-    body.portal-gov main .tag-rose { background:#fde8ec; color:#a3123a; border-color:#f5b8c6; }
-    body.portal-gov main .hero { color:#fff; background:linear-gradient(120deg,#2b1580,#4c1d95 60%,#2f5fd0); }
-    body.portal-gov main .gov-bar { background:#e4e0f4; }
-    .gov-banner { display:flex; justify-content:space-between; align-items:center; gap:14px; }
-    .gov-globe { flex:0 0 auto; width:130px; height:130px; }
-    .gov-quick { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; }
-    @media (min-width:700px) { .gov-quick { grid-template-columns:repeat(3,1fr); } }
-    body.portal-gov nav.tabs .gov-org { flex:0 0 auto; min-width:120px; }
-    .gov-quick button { background:#fff; color:#2b1580; border:1px solid #e0dbf2; border-radius:12px; padding:13px 8px; font-weight:800; font-size:12.5px; cursor:pointer; box-shadow:0 5px 14px rgba(43,21,128,.08); transition:transform .15s; }
-    .gov-quick button:hover, .gov-quick button:focus-visible { transform:translateY(-2px); border-color:#2f7fd8; }
-    .gov-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-top:14px; }
-    @media (min-width:1150px) { .gov-grid { grid-template-columns:minmax(0,1fr) 260px; } }
-    .gov-side .trk-box:first-child { margin-top:0; }
-    body.portal-gov main .gov-stat { background:#fff; border-top:3px solid #7c5cff; }
-    body.portal-gov main .gov-stat.k2 { border-top-color:#2f7fd8; } body.portal-gov main .gov-stat.k3 { border-top-color:#e8a317; } body.portal-gov main .gov-stat.k4 { border-top-color:#22a06b; }
-    body.portal-gov main .gov-wallet { background:linear-gradient(150deg,#2b1580,#4c1d95); color:#fff; --muted:#ddd6fe; }
-    .gov-kv { display:flex; justify-content:space-between; gap:8px; font-size:12.5px; margin:6px 0; }
+    body.portal-gov .num, body.portal-admin .num { display:none; }
+    body.portal-gov .tab[data-tab="t7"] { display:none !important; }
+    body.portal-gov .tabs .gov-link { display:block; }
+    .gov-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+    .gov-stat span { font-size:12px; font-weight:700; color:var(--muted); }
+    .gov-stat b { display:block; font-size:24px; color:var(--navy); }
+    .gov-table { font-size:13px; }
+    .gov-bar { display:inline-block; width:80px; height:8px; border-radius:6px; background:#e5eaf2; vertical-align:middle; margin-right:6px; overflow:hidden; }
+    .gov-bar i { display:block; height:100%; background:var(--green); }
     .gov-bar.wide { display:block; width:100%; }
+    .fund-line { margin:6px 0 0; font-size:12px; font-weight:700; }
+    .gov-banner { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+    .gov-globe { flex:0 0 auto; width:110px; height:110px; }
+    .gov-kv { display:flex; justify-content:space-between; gap:8px; font-size:13px; margin:6px 0; }
     .gov-cardhead { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
     .gov-calwrap { position:relative; }
-    .gov-calbtn { background:#fff; color:#2b1580; border:2px solid #5b2fd4; border-radius:10px; padding:9px 14px; font-weight:800; font-size:12.5px; cursor:pointer; }
-    .gov-cal { position:absolute; right:0; top:calc(100% + 6px); z-index:20; width:260px; background:#fff; color:#1f1538; border:1px solid #cfc6ee; border-radius:14px; padding:10px; box-shadow:0 18px 40px rgba(20,8,70,.25); }
+    .gov-calbtn { background:#fff; color:var(--primary); border:1px solid #b9c8de; border-radius:7px; padding:9px 14px; font-weight:800; font-size:12.5px; cursor:pointer; }
+    .gov-cal { position:absolute; right:0; top:calc(100% + 6px); z-index:20; width:260px; background:#fff; border:1px solid var(--bdr); border-radius:8px; padding:10px; box-shadow:0 18px 40px rgba(11,42,85,.2); }
     .gov-cal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
-    .gov-cal-head button, .gov-cal-grid button { background:transparent; border:0; color:#1f1538; cursor:pointer; border-radius:8px; padding:6px 0; min-width:28px; }
+    .gov-cal-head button, .gov-cal-grid button { background:transparent; border:0; color:var(--text); cursor:pointer; border-radius:6px; padding:6px 0; min-width:28px; }
     .gov-cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; }
-    .gov-cal-grid button.mid { background:#efeafd; } .gov-cal-grid button.sel { background:#5b2fd4; color:#fff; }
-    @media (max-width:640px) { .gov-cal { position:fixed; top:50%; left:50%; right:auto; transform:translate(-50%,-50%); } .gov-globe { display:none; } }
-    .gov-scroll { overflow-x:auto; }
-    .gov-detail td { background:#f7f5fd; } .gov-detail h4 { margin-top:8px; font-size:12px; }
-    .gov-pager { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .gov-cal-grid button.mid { background:var(--soft); } .gov-cal-grid button.sel { background:var(--primary); color:#fff; }
+    .gov-detail td { background:var(--card2); } .gov-detail h4 { margin-top:8px; font-size:12px; }
+    .gov-pager { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:8px; font-size:12px; }
     .gov-history, .gov-steps { list-style:none; padding-left:0 !important; font-size:12px; }
-    .gov-steps li { color:var(--muted); } .gov-steps li.done { color:#0b6b3f; font-weight:700; }
-    .mt-modal { display:none; position:fixed; inset:0; z-index:90; background:rgba(5,3,15,.75); align-items:center; justify-content:center; padding:16px; }
-    .mt-box { background:#140d29; color:#fff; border:1px solid rgba(167,139,250,.4); border-radius:16px; padding:16px; width:min(420px,100%); max-height:80vh; display:flex; flex-direction:column; gap:8px; }
-    #mtList { overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .gov-steps li { color:var(--muted); } .gov-steps li.done { color:var(--ok); font-weight:700; }
+
+    @media (max-width:640px) {
+      main { padding:12px 10px 36px; } .grid { grid-template-columns:1fr; } .brand h1 { font-size:17px; } th, td { padding:8px 9px; }
+      .doc-paper { padding:26px 20px; font-size:15px; } .doc-paper h1 { font-size:23px; }
+      .cb-hint { margin-left:0; width:100%; }
+      .gov-cal { position:fixed; top:50%; left:50%; right:auto; transform:translate(-50%,-50%); } .gov-globe { display:none; }
+    }
   </style>
 </head>
 <body>
@@ -351,6 +274,35 @@
   </header>
 
   <main class="wrap">
+    <nav class="tabs" role="tablist" aria-label="Platform modules">
+      <button type="button" class="btn-sec menu-btn" data-action="menu">&#9776; Menu</button>
+      <div id="govSideOrg" class="gov-only gov-org"></div>
+      <button class="tab active" role="tab" aria-selected="true" data-tab="t0" data-portal="both"><span data-i18n="c_tabTracker">Project Tracker</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t20" data-portal="admin"><span>Admin Overview</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t21" data-portal="admin"><span>Approvals</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t22" data-portal="admin"><span>Registration</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t23" data-portal="admin"><span>Contract Management</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t24" data-portal="admin"><span>Wallets &amp; Funds</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t25" data-portal="admin"><span>Help Desk</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t26" data-portal="admin"><span>System Management</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t13" data-portal="gov"><span>Government Agreement</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t8" data-portal="gov"><span data-i18n="c_tabReg">Register Project</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t9" data-portal="gov"><span data-i18n="c_tabMgmt">Project Management</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t10" data-portal="gov"><span data-i18n="c_tabInvest">Investment &amp; Funding</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t11" data-portal="gov"><span data-i18n="c_tabWallet">Wallet Management</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t12" data-portal="gov"><span data-i18n="c_tabAdmin">Government Administration</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t1" data-portal="pioneer"><span class="num">1. </span><span>Registered Countries</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t2" data-portal="pioneer"><span class="num">2. </span><span>Budget Vote &amp; Routing</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t3" data-portal="pioneer"><span class="num">3. </span><span>Civic Asset and Fund</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t4" data-portal="pioneer"><span class="num">4. </span><span>Daily Ad Check-In</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t5" data-portal="pioneer"><span class="num">5. </span><span>My Contributions &amp; Records</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t6" data-portal="pioneer"><span class="num">6. </span><span>Family Records (research demo)</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t7" data-portal="both"><span class="num">7. </span><span data-i18n="c_tabRules">Whitepaper &amp; Rules</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="t14" data-portal="users"><span>Help Desk &amp; Notices</span></button>
+      <button type="button" class="gov-only gov-link" data-tab="t7"><span data-i18n="o_support">Support &amp; Rules</span></button>
+      <button type="button" class="gov-only gov-link" data-action="logout"><span data-i18n="o_logout">Logout</span></button>
+    </nav>
+    <div class="content">
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="mtModal" class="mt-modal" role="dialog" aria-modal="true" aria-label="Choose a language" translate="no">
       <div class="mt-box">
@@ -395,30 +347,12 @@
       <span id="countryHint" class="cb-hint"></span>
     </div>
 
-    <!-- 7 Platform Modules -->
-    <nav class="tabs" role="tablist" aria-label="Platform modules">
-      <div id="govSideOrg" class="gov-only gov-org"></div>
-      <button class="tab active" role="tab" aria-selected="true" data-tab="t0" data-portal="both"><span data-i18n="c_tabTracker">Project Tracker</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t8" data-portal="gov"><span data-i18n="c_tabReg">Register Project</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t9" data-portal="gov"><span data-i18n="c_tabMgmt">Project Management</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t10" data-portal="gov"><span data-i18n="c_tabInvest">Investment &amp; Funding</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t11" data-portal="gov"><span data-i18n="c_tabWallet">Wallet Management</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t12" data-portal="gov"><span data-i18n="c_tabAdmin">Government Administration</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t1" data-portal="pioneer"><span class="num">1. </span><span>Registered Countries</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t2" data-portal="pioneer"><span class="num">2. </span><span>Budget Vote &amp; Routing</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t3" data-portal="pioneer"><span class="num">3. </span><span>Civic Asset and Fund</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t4" data-portal="pioneer"><span class="num">4. </span><span>Daily Ad Check-In</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t5" data-portal="pioneer"><span class="num">5. </span><span>My Contributions &amp; Records</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t6" data-portal="pioneer"><span class="num">6. </span><span>Family Records (research demo)</span></button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="t7" data-portal="both"><span class="num">7. </span><span data-i18n="c_tabRules">Whitepaper &amp; Rules</span></button>
-      <button type="button" class="gov-only gov-link" data-tab="t7"><span data-i18n="o_support">Support &amp; Rules</span></button>
-      <button type="button" class="gov-only gov-link" data-action="logout"><span data-i18n="o_logout">Logout</span></button>
-    </nav>
+
 
     <!-- TAB 1: REGISTERED COUNTRIES & REGISTRATION (STAGE 1) -->
     <section id="t0" class="panel active" role="tabpanel">
       <div id="govWelcome" class="gov-only"></div>
-      <div class="hero">
+      <div class="hero" id="trkHero">
         <span class="eye" data-i18n="t_eye">Public project tracker &bull; free to view &bull; no sign-in needed</span>
         <h2 data-i18n="t_h2">Project Tracker</h2>
         <p id="trkIntro">Dated milestones and spending records for a project, so anyone can check progress. <span class="trk-sample">SAMPLE DATA</span> &mdash; the project below is an example only. It is not a real project, and no real money or real Pi was spent on it.</p>
@@ -433,9 +367,9 @@
         <p>View the governments registered on Civic Legacy and the projects that are already registered. Projects are registered by governments in the Government portal, not here. Registry entries are not verified by Pi Network.</p>
       </div>
 
-      <div id="countriesGrid" class="grid"></div>
+      <div id="countriesGrid" class="grid" data-sub="Registered countries"></div>
 
-      <div class="box" id="mainnetGovNote" style="display:none;">
+      <div class="box" data-sub="How governments join" id="mainnetGovNote" style="display:none;">
         <h3 style="color:var(--gold2); font-size:16px;">How governments join</h3>
         <p style="font-size:13px;">Governments do not register themselves in this app. A government first signs an agreement with Civic Legacy. After that, Civic Legacy enrols its authorised Pi accounts, and the government registers projects in the Government portal. Every project is reviewed before it appears in the Project Tracker. Pi sign-in shows which Pioneer account is signing in; it does not prove that an organisation is real. The check is done by Civic Legacy from the signed agreement and is not a verification by Pi Network.</p>
       </div>
@@ -499,31 +433,31 @@
       </div>
 
       <!-- Total Portfolio Wealth Overview -->
-      <div>
+      <div data-sub="Summary">
         <span class="eye">Contribution summary</span>
         <div id="wealthGrid" class="metrics"></div>
       </div>
 
       <!-- Daily income growth -->
-      <div>
+      <div data-sub="Summary">
         <span class="eye">Returns</span>
         <div id="growthGrid" class="metrics"></div>
         <p id="growthNote" class="m-note"></p>
       </div>
 
       <!-- Claims (owner and heirs) -->
-      <div class="box" style="border-color: var(--green);">
+      <div data-sub="Withdraw &amp; claims" class="box" style="border-color: var(--green);">
         <h3 style="font-size:16px; color:var(--gold2);">Claims — owner and family records (simulation only)</h3>
         <div id="claimsBox"></div>
       </div>
 
       <!-- Withdraw Yield Box -->
-      <div class="box" style="border-color: var(--green);">
+      <div data-sub="Withdraw &amp; claims" class="box" style="border-color: var(--green);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
           <div>
-            <span class="eye" style="color:#34d399;">Balance in this app</span>
+            <span class="eye" style="color:var(--ok);">Balance in this app</span>
             <h3 style="font-size:17px;">Available Balance: <span id="withdrawAvailText" class="c-green">0.000 Pi</span></h3>
-            <p style="font-size:12px; color:#cbd5e1;">Real payouts are sent only by the operator, are not automatic and are not promised. Demo buttons below are simulations.</p>
+            <p style="font-size:12px; color:var(--muted);">Real payouts are sent only by the operator, are not automatic and are not promised. Demo buttons below are simulations.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button id="simBtn" data-action="simulate" class="btn-sec">SIMULATION: add a sample return (+0.25 Pi, Demo only)</button>
@@ -534,7 +468,7 @@
       </div>
 
       <!-- Investor Positions -->
-      <div class="box">
+      <div data-sub="My investments" class="box">
         <h3 style="font-size:16px; color:var(--gold2);">Your Infrastructure Investments</h3>
         <div class="tbl-wrap">
           <table>
@@ -552,17 +486,17 @@
       </div>
 
       <!-- Pi sent to the Pioneer by the app (outgoing wallet, A2U) -->
-      <div class="box" style="border-color: var(--blue);">
+      <div data-sub="Payouts to me" class="box" style="border-color: var(--blue);">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
           <div>
             <span class="eye" style="color:var(--blue);">Outgoing Wallet &bull; App-to-User</span>
             <h3 style="font-size:16px;">Pi sent to you by Civic Legacy</h3>
-            <p style="font-size:12px;color:#cbd5e1;">Bonuses and pilot-phase returns sent from the app wallet to your Pi wallet appear here with their blockchain TxID.</p>
+            <p style="font-size:12px;color:var(--muted);">Bonuses and pilot-phase returns sent from the app wallet to your Pi wallet appear here with their blockchain TxID.</p>
           </div>
           <button class="btn-sec" data-action="refreshPayouts">Refresh</button>
         </div>
         <div class="limits" style="border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.07);">
-          <strong style="color:#7dd3fc;">Receive payouts in your Pi wallet</strong>
+          <strong style="color:var(--info);">Receive payouts in your Pi wallet</strong>
           <div>To receive Pi from this app, Pi Browser asks you once to allow the app to see your wallet address. This does not give the app access to your funds or your keys.</div>
           <div><button id="enablePayoutsBtn" class="btn-gold" data-action="enablePayouts">Allow payouts to my wallet</button></div>
           <div id="payoutsAllowNote" class="hint" aria-live="polite"></div>
@@ -576,11 +510,11 @@
       </div>
 
       <!-- Operator console (visible only to operators verified by the server) -->
-      <div id="adminBox" class="box" style="border-color: var(--rose); display:none;">
-        <span id="adminRole" class="eye" style="color:#fda4af;">Operator only &bull; Outgoing Wallet</span>
+      <div data-sub="Operator console" id="adminBox" class="box" style="border-color: var(--rose); display:none;">
+        <span id="adminRole" class="eye" style="color:var(--bad);">Operator only &bull; Outgoing Wallet</span>
         <h3 style="font-size:16px;">Send Pi from the app wallet to a Pioneer</h3>
         <p id="adminStatus" class="m-note"></p>
-        <p id="adminProgress" class="m-note" style="color:#7dd3fc;"></p>
+        <p id="adminProgress" class="m-note" style="color:var(--info);"></p>
         <div id="adminSendForm">
         <div class="f-grid">
           <div class="field">
@@ -608,7 +542,9 @@
             <tbody id="adminPayoutsBody"></tbody>
           </table>
         </div>
-        <span class="eye" style="color:#fda4af; margin-top:10px;">Registered Pioneers &amp; contributions (server records)</span>
+        </div>
+      <div id="adminMembersBox" class="box" data-sub="Operator console" style="display:none;">
+        <span class="eye" style="color:var(--bad); margin-top:10px;">Registered Pioneers &amp; contributions (server records)</span>
         <p class="m-note">Pioneers are registered automatically when the server verifies their sign-in. “Type” shows the network of this application (Testnet or Mainnet). <span id="adminDbLine"></span></p>
         <div class="tbl-wrap">
           <table>
@@ -616,7 +552,9 @@
             <tbody id="adminMembersBody"></tbody>
           </table>
         </div>
-        <span class="eye" style="color:#fda4af; margin-top:10px;">Recent activity (sign-ins, contributions, payouts)</span>
+        </div>
+      <div id="adminActivityBox" class="box" data-sub="Operator console" style="display:none;">
+        <span class="eye" style="color:var(--bad); margin-top:10px;">Recent activity (sign-ins, contributions, payouts)</span>
         <div class="stmt-bar">
           <div class="field"><label for="actFrom">From</label><input id="actFrom" type="date" /></div>
           <div class="field"><label for="actTo">To</label><input id="actTo" type="date" /></div>
@@ -635,13 +573,13 @@
       </div>
 
       <!-- Heritage breakdown (mirror) -->
-      <div class="box" style="border-color: var(--gold);">
+      <div data-sub="Family breakdown" class="box" style="border-color: var(--gold);">
         <span class="eye">Family records breakdown (research demo)</span>
         <div id="heritageBox5"></div>
       </div>
 
       <!-- Account statement (choose dates, preview, download) -->
-      <div class="box" style="border-color: var(--gold);">
+      <div data-sub="Account statement" class="box" style="border-color: var(--gold);">
         <span class="eye">Account Statement &bull; Transaction History</span>
         <h3 style="font-size:16px;">Request your statement</h3>
         <p class="m-note">Choose the period, check the preview, then download it. The statement lists your recorded contributions and the payouts sent to you.</p>
@@ -663,7 +601,7 @@
       </div>
 
       <!-- Full Ledger -->
-      <div class="tbl-wrap">
+      <div data-sub="Transaction ledger" class="tbl-wrap">
         <table>
           <thead>
             <tr>
@@ -675,7 +613,7 @@
             </tr>
           </thead>
           <tbody id="txBody">
-            <tr><td colspan="5" style="text-align:center;color:#94a3b8;">No transactions recorded yet.</td></tr>
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);">No transactions recorded yet.</td></tr>
           </tbody>
         </table>
       </div>
@@ -690,7 +628,7 @@
       </div>
 
       <!-- Beneficiary Form -->
-      <div class="box">
+      <div data-sub="Family record" class="box">
         <h3 style="font-size:16px; color:var(--gold2);">1. Add a family record (research demo)</h3>
         <div class="f-grid">
           <div class="field">
@@ -714,17 +652,17 @@
         <div>
           <button data-action="addHeir" class="btn-gold">Register Heir</button>
         </div>
-        <div id="bList" style="font-size:13px; color:#cbd5e1;">No beneficiaries registered yet.</div>
+        <div id="bList" style="font-size:13px; color:var(--muted);">No beneficiaries registered yet.</div>
       </div>
 
       <!-- Heritage breakdown -->
-      <div class="box" style="border-color: var(--gold);">
+      <div data-sub="Simulated split" class="box" style="border-color: var(--gold);">
         <span class="eye">Simulated split (no real money moves)</span>
         <div id="heritageBox6"></div>
       </div>
 
       <!-- Official Shortlist & Job Placement Noticeboard -->
-      <div class="box" style="border-color: var(--blue);">
+      <div data-sub="Noticeboard" class="box" style="border-color: var(--blue);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
             <span class="eye" style="color:var(--blue);">SAMPLE recruitment notices (no priority, no job promise)</span>
@@ -826,6 +764,15 @@
     <section id="t10" class="panel" role="tabpanel"><div id="govRoot10"></div></section>
     <section id="t11" class="panel" role="tabpanel"><div id="govRoot11"></div></section>
     <section id="t12" class="panel" role="tabpanel"><div id="govRoot12"></div></section>
+    <section id="t13" class="panel" role="tabpanel"><div id="root13"></div></section>
+    <section id="t14" class="panel" role="tabpanel"><div id="root14"></div></section>
+    <section id="t20" class="panel" role="tabpanel"><div id="root20"></div></section>
+    <section id="t21" class="panel" role="tabpanel"><div id="root21"></div></section>
+    <section id="t22" class="panel" role="tabpanel"><div id="root22"></div><div id="slot22"></div></section>
+    <section id="t23" class="panel" role="tabpanel"><div id="root23"></div></section>
+    <section id="t25" class="panel" role="tabpanel"><div id="root25"></div></section>
+    <section id="t24" class="panel" role="tabpanel"><div id="root24"></div><div id="slot24"></div></section>
+    <section id="t26" class="panel" role="tabpanel"><div id="root26"></div><div id="slot26"></div></section>
 
     <!-- TAB 7: WHITEPAPER / CONCEPT NOTE & GOVERNANCE WALL -->
     <section id="t7" class="panel" role="tabpanel">
@@ -835,7 +782,7 @@
         <p>Understand the intended economic model, anti-monopoly rules, Mainnet vs Demo behavior and the limits that apply to every Pioneer on Civic Legacy.</p>
       </div>
 
-      <div class="wp-article" id="wpArticle">
+      <div class="wp-article" id="wpArticle" data-sub="Whitepaper &amp; rules">
         <h3>1. Concept Note &amp; Vision</h3>
         <p>
           Many developing economies rely on foreign borrowing to build essential public infrastructure. <strong>Civic Legacy &mdash; Citizen Inclusion to Finance &amp; Generational Wealth</strong> explores a different model: suitable, revenue-generating public projects are published transparently, and citizens can take part in funding them with Pi. The intended outcome is less reliance on high-interest foreign borrowing for such projects and wider citizen participation. This is the project's <em>intended economic model</em>, not a legal guarantee.
@@ -886,7 +833,7 @@
       </div>
 
       <!-- Project Documents Library (fed automatically from documents.js) -->
-      <div id="docsLibrary" class="wp-article" style="border-color: var(--gold);">
+      <div id="docsLibrary" data-sub="Documents library" class="wp-article" style="border-color: var(--gold);">
         <h3>Project Documents Library</h3>
         <p>Executive summary, problem statement, mission &amp; vision, baseline &amp; targets and system blueprints. Each document opens in a clean page view &mdash; when you finish reading, use the buttons to go back to the list or to the home page.</p>
         <div id="docsGrid" class="grid"></div>
@@ -899,6 +846,7 @@
         <div id="docNavBot" class="doc-nav"></div>
       </div>
     </section>
+    </div>
   </main>
 
   <!-- Confirmation dialog (used instead of the browser's own pop-up) -->
@@ -924,7 +872,7 @@
           <span class="eye">Document preview</span>
           <h3 id="stmtTitle" style="font-size:18px;">Account Statement</h3>
         </div>
-        <button data-action="stmtClose" aria-label="Close" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">&times;</button>
+        <button data-action="stmtClose" aria-label="Close" style="background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;">&times;</button>
       </div>
       <iframe id="stmtFrame" title="Statement preview"></iframe>
       <div class="route-actions">
@@ -944,21 +892,21 @@
           <span id="modalModeTag" class="eye">Pi Network Payment</span>
           <h3 id="mTitle" style="font-size:18px;">Invest Pi</h3>
         </div>
-        <button data-action="closePay" aria-label="Close" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">&times;</button>
+        <button data-action="closePay" aria-label="Close" style="background:none;border:none;color:var(--text);font-size:22px;cursor:pointer;">&times;</button>
       </div>
-      <p id="mSub" style="font-size:12px; color:#cbd5e1;"></p>
+      <p id="mSub" style="font-size:12px; color:var(--muted);"></p>
       <div id="routePrompt" class="route-box" style="display:none;"></div>
       <div id="mDetails"></div>
       <div id="mBalances" class="bal-grid"></div>
       <div id="mLimits" class="limits"></div>
       <div class="limits" id="riskBox" style="border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08);">
-        <strong style="color:#fcd34d;">Before you pay &mdash; please read</strong>
+        <strong style="color:var(--warn);">Before you pay &mdash; please read</strong>
         <div id="riskPrincipal">&bull; <strong>Principal is committed to the project and cannot be withdrawn.</strong> No return, income or inheritance is promised. Returns can be zero.</div>
         <div id="riskPilot" style="display:none;">&bull; <strong>Pilot phase:</strong> the system will automatically send the <strong>same amount back to your Pi wallet</strong> from the app wallet (App-to-User payment), normally within minutes. Your participation is recorded and clearly marked as a pilot return in your ledger, and it is <strong>not counted as real project funding</strong>. In the real phase that follows, a contribution is committed and cannot be withdrawn, and no return is promised.</div>
         <div>&bull; No return is promised and returns can be zero. Projects can be delayed, partly funded or cancelled. Only contribute what you can afford to lose.</div>
         <div>&bull; Your payment goes to the app wallet registered in the Pi Developer Portal, not directly to a ministry or treasury. Release to the project is a separate, documented process.</div>
-        <div>&bull; You must be an adult in your country. Check the rules on digital assets that apply to you. See the <a href="privacy.html" style="color:#fbbf24;">Privacy Policy &amp; Terms</a>.</div>
-        <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;font-weight:700;color:#fff;margin-top:4px;">
+        <div>&bull; You must be an adult in your country. Check the rules on digital assets that apply to you. See the <a href="privacy.html" style="color:var(--warn);">Privacy Policy &amp; Terms</a>.</div>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:12.5px;font-weight:700;color:var(--text);margin-top:4px;">
           <input type="checkbox" id="ackRisk" style="width:auto;margin-top:3px;" />
           <span id="ackText">I am an adult, and I understand that my principal cannot be withdrawn and that no return is promised.</span>
         </label>
@@ -982,7 +930,7 @@
     <div class="modal-box" style="text-align:center;">
       <span class="eye">Sponsored PiNet Civic Broadcast</span>
       <h3 id="adTitle">Project Broadcast</h3>
-      <p id="adDesc" style="font-size:13px; color:#e2e8f0;"></p>
+      <p id="adDesc" style="font-size:13px; color:var(--text);"></p>
       <div id="adCountdown" style="font-size:22px; font-weight:900; color:var(--gold2); padding:8px 0;">5s remaining...</div>
       <button data-action="cancelAd" class="btn-sec">Cancel</button>
     </div>
@@ -1339,11 +1287,12 @@ function markServerVerified() {
   verifiedUser.serverVerified = true;
   sessionToken = "pi-server-verified";
   updateSessionUI();
-  refreshMyPayouts(); refreshAdmin(); loadMyCivic(); refreshGov();
+  refreshMyPayouts(); refreshAdmin().then(refreshGov); loadMyCivic(); loadSupport();
   if ($("payModal").style.display === "flex") fillPayModal(true);
 }
 
 function dropSession(message) {
+  adminInfo = null; adminPortalReset(); govReset();
   adminInfo = null; myPayouts = [];
   piAccessToken = null; verifiedUser = null; sessionToken = null; homeCountry = null;
   bindPortfolio();
@@ -1569,23 +1518,28 @@ function tabAllowed(id) {
   const btn = document.querySelector('.tab[data-tab="' + id + '"]');
   const want = btn ? btn.getAttribute("data-portal") : "pioneer";
   if (id === "t6" && heirsHidden()) return false;
+  if (want === "admin") return portal === "admin" && isPlatformAdmin();
+  if (want === "users") return portal !== "admin";
   return want === "both" || want === portal;
 }
 function applyPortal() {
   document.body.classList.toggle("portal-gov", portal === "gov");
-  document.body.classList.toggle("portal-pioneer", portal !== "gov");
+  document.body.classList.toggle("portal-pioneer", portal === "pioneer");
+  document.body.classList.toggle("portal-admin", portal === "admin");
+  ["trkRoot", "trkHero"].forEach(id => { const el = $(id); if (!el) return; if (portal === "gov") el.setAttribute("data-sub", "Public tracker"); else { el.removeAttribute("data-sub"); el.classList.remove("sub-hidden"); } });
   const ps = $("portalSel"); if (ps) ps.value = portal;
   document.querySelectorAll(".tab").forEach(t => { t.style.display = tabAllowed(t.getAttribute("data-tab")) ? "" : "none"; });
-  document.querySelectorAll(".pioneer-only").forEach(el => { el.style.display = portal === "gov" ? "none" : ""; });
+  document.querySelectorAll(".pioneer-only").forEach(el => { el.style.display = portal === "pioneer" ? "" : "none"; });
   const cur = document.querySelector(".panel.active");
-  if (cur && !tabAllowed(cur.id)) openTab("t0");
+  if (cur && !tabAllowed(cur.id)) openTab(portal === "admin" ? "t20" : "t0");
   if (portal === "gov" && typeof renderGov === "function") renderGov();
 }
 function setPortal(p, explicit) {
-  portal = p === "gov" ? "gov" : "pioneer";
-  if (explicit) { portalExplicit = true; try { localStorage.setItem("picivic_portal", portal); } catch (e) {} }
+  portal = p === "admin" && isPlatformAdmin() ? "admin" : (p === "gov" ? "gov" : "pioneer");
+  if (explicit && portal !== "admin") { portalExplicit = true; try { localStorage.setItem("picivic_portal", portal); } catch (e) {} }
   applyPortal();
-  if (portal === "gov") openTab("t0");
+  if (portal === "admin") openTab("t20");
+  else if (portal === "gov") openTab("t0");
   else if (document.querySelector(".panel.active") && !tabAllowed(document.querySelector(".panel.active").id)) openTab("t0");
 }
 
@@ -1766,7 +1720,7 @@ function applyHeirVisibility() {
   applyPortal();
 }
 function openTab(id) {
-  if (!tabAllowed(id)) id = "t0";
+  if (!tabAllowed(id)) id = portal === "admin" ? "t20" : "t0";
   document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".tab").forEach(t => { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
   const panel = $(id);
@@ -1775,9 +1729,14 @@ function openTab(id) {
   const btn = document.querySelector('.tab[data-tab="' + id + '"]');
   if (btn) { btn.classList.add("active"); btn.setAttribute("aria-selected", "true"); }
   const cb = $("countryBar");
-  if (cb) cb.style.display = (id === "t0" || id === "t5" || id === "t7" || /^t(8|9|10|11|12)$/.test(id)) ? "none" : "flex";
+  if (cb) cb.style.display = /^t(1|2|3|4|6)$/.test(id) ? "flex" : "none";
+  const metrics = document.querySelector(".metrics.pioneer-only");
+  if (metrics) metrics.style.display = portal === "pioneer" && (id === "t0" || id === "t5") ? "" : "none";
+  const nav = document.querySelector("nav.tabs"); if (nav) nav.classList.remove("open");
   try { sessionStorage.setItem("picivic_tab", id); } catch (e) {}
-  if (/^t(8|9|10|11|12)$/.test(id)) renderGov();
+  if (/^t(8|9|10|11|12|13|14|20|21|22|23|24|25|26)$/.test(id)) renderGov();
+  if (id === "t14") loadSupport();
+  subApply();
 }
 
 /* ---------- environment (MAINNET / DEMO / DISABLED — never TESTNET) ---------- */
@@ -1809,13 +1768,13 @@ function detectEnvironment() {
 
   if (runtimeEnv === "DISABLED") {
     document.body.innerHTML = `
-      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#080512;color:#fff;font-family:Arial,sans-serif;text-align:center;">
+      <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f3f5f9;color:#14213d;font-family:Arial,sans-serif;text-align:center;">
         <div>
           <h1>Civic Legacy</h1>
           <h2 style="margin:10px 0;">Testnet Disabled</h2>
           <p>This application is no longer available on Testnet.</p>
           <p style="margin-top:8px;">Please use the official Mainnet application:</p>
-          <p style="margin-top:8px;"><a style="color:#fbbf24;font-weight:700;" href="${MAINNET_APP_URL}">${MAINNET_APP_URL}</a></p>
+          <p style="margin-top:8px;"><a style="color:var(--warn);font-weight:700;" href="${MAINNET_APP_URL}">${MAINNET_APP_URL}</a></p>
         </div>
       </div>`;
     return false;
@@ -2131,7 +2090,7 @@ function civicAdNote(a) {
 
 function renderPayouts() {
   const b = $("payoutsBody"); if (!b) return;
-  const empty = (msg) => '<tr><td colspan="5" style="text-align:center;color:#94a3b8;">' + msg + '</td></tr>';
+  const empty = (msg) => '<tr><td colspan="5" style="text-align:center;color:var(--muted);">' + msg + '</td></tr>';
   if (!verifiedUser || verifiedUser.demo) { b.innerHTML = empty("Connect your Pi Wallet on " + (IS_TESTNET_APP ? "Testnet" : "Mainnet") + " to see payouts sent to you."); return; }
   b.innerHTML = myPayouts.length ? myPayouts.map(x => `
     <tr>
@@ -2139,7 +2098,7 @@ function renderPayouts() {
       <td><span class="tag tag-gold">${escHtml(PAYOUT_KIND[x.kind] || x.kind)}</span></td>
       <td>${escHtml(x.memo)}</td>
       <td class="c-green"><strong>+${escHtml(fmtPi(x.amount))}</strong></td>
-      <td style="font-size:11px; color:#6ee7b7;">${escHtml(payoutStatusText(x))}</td>
+      <td style="font-size:11px; color:var(--ok);">${escHtml(payoutStatusText(x))}</td>
     </tr>`).join("") : empty("No payouts have been sent to you yet.");
 }
 
@@ -2213,8 +2172,9 @@ function uiConfirm(o) {
 
 function renderAdmin() {
   const box = $("adminBox"); if (!box) return;
-  if (!adminInfo) { box.style.display = "none"; return; }
+  if (!adminInfo) { box.style.display = "none"; opShow("none"); return; }
   box.style.display = "flex";
+  opShow("flex");
   const canSend = adminInfo.canSend !== false && adminInfo.admin === true;
   $("adminRole").textContent = canSend ? "Operator only • Outgoing Wallet" : "Staff • Read-only view";
   $("adminSendForm").style.display = canSend ? "block" : "none";
@@ -2245,17 +2205,17 @@ function renderAdmin() {
       <td><span class="tag tag-gold">${escHtml(PAYOUT_KIND[x.kind] || x.kind)}</span></td>
       <td>${escHtml(x.username ? "@" + x.username : x.uid)}</td>
       <td class="num">${escHtml(fmtPi(x.amount))}</td>
-      <td style="font-size:11px;">${escHtml(x.status)}${x.txid ? " • " + escHtml(String(x.txid).slice(0, 10)) + "..." : ""}${x.error ? '<br><span style="color:#fda4af;">' + escHtml(x.error) + "</span>" : ""}</td>
+      <td style="font-size:11px;">${escHtml(x.status)}${x.txid ? " • " + escHtml(String(x.txid).slice(0, 10)) + "..." : ""}${x.error ? '<br><span style="color:var(--bad);">' + escHtml(x.error) + "</span>" : ""}</td>
       <td>${canSend && (x.status === "failed" || x.status === "needs_completion") ? `<button class="btn-sec" data-action="adminRetry" data-id="${escHtml(x.id)}">Retry</button>` : ""}</td>
     </tr>`).join("");
-  $("adminPayoutsBody").innerHTML = rows || '<tr><td colspan="6" style="text-align:center;color:#94a3b8;">No payouts yet.</td></tr>';
+  $("adminPayoutsBody").innerHTML = rows || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No payouts yet.</td></tr>';
   const mrows = (adminInfo.members || []).map(m => {
     const projects = Object.keys(m.projects || {}).map(id => escHtml(id) + ": " + escHtml(fmtPi(m.projects[id]))).join("<br>");
     const last = m.lastPaymentAt || m.lastSeen;
     return `<tr>
       <td>${escHtml(m.username ? "@" + m.username : m.uid)}</td>
       <td><span class="tag ${m.type === "Testnet" ? "tag-blue" : "tag-green"}">${escHtml(m.type)}</span></td>
-      <td class="num">${escHtml(fmtPi(m.contributedPi))}${m.pilotPi ? '<br><span style="font-size:10px;color:#94a3b8;">pilot ' + escHtml(fmtPi(m.pilotPi)) + "</span>" : ""}</td>
+      <td class="num">${escHtml(fmtPi(m.contributedPi))}${m.pilotPi ? '<br><span style="font-size:10px;color:var(--muted);">pilot ' + escHtml(fmtPi(m.pilotPi)) + "</span>" : ""}</td>
       <td style="font-size:11px;">${projects || "—"}</td>
       <td style="font-size:11px;">${last ? escHtml(fmtTime(last)) : "—"}</td>
     </tr>`;
@@ -2264,7 +2224,7 @@ function renderAdmin() {
   const dbEl = $("adminDbLine");
   if (dbEl) dbEl.textContent = db.loaded ? "Database: connected — records are saved and survive server restarts." + (db.lastSavedAt ? " Last saved " + fmtTime(db.lastSavedAt) + "." : "") : (db.configured ? "Database: configured but NOT connected" + (db.error ? " (" + db.error + ")" : "") + " — records are lost when the server restarts." : "Database: not configured — records are lost when the server restarts.");
   renderAdminActivity();
-  $("adminMembersBody").innerHTML = mrows || '<tr><td colspan="5" style="text-align:center;color:#94a3b8;">No Pioneers have signed in since the server started.</td></tr>';
+  $("adminMembersBody").innerHTML = mrows || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No Pioneers have signed in since the server started.</td></tr>';
 }
 
 const EVENT_LABEL = { first_signin: "First sign-in", signin: "Sign-in", contribution: "Contribution completed", payout_completed: "Payout completed", payout_failed: "Payout failed", payout_needs_review: "Payout needs review", payout_needs_completion: "Payout needs completion" };
@@ -2289,7 +2249,7 @@ function renderAdminActivity() {
       <td style="font-size:11px;">${escHtml(EVENT_LABEL[a.event] || a.event)}</td>
       <td>${escHtml(a.username ? "@" + a.username : (a.uid || "—"))}</td>
       <td style="font-size:11px;">${escHtml(a.detail || "")}</td>
-    </tr>`).join("") || '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">No activity found for this selection.</td></tr>';
+    </tr>`).join("") || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">No activity found for this selection.</td></tr>';
   const info = $("actInfo");
   if (info) info.textContent = "Showing " + shown.length + " of " + list.length + (f || t || ev ? " matching" : "") + " entries (the server sends its latest " + all.length + ").";
   const more = $("actMoreBtn"); if (more) more.style.display = list.length > shown.length ? "" : "none";
@@ -2303,6 +2263,7 @@ async function refreshAdmin() {
     adminInfo = (r.ok && (d.admin === true || d.staff === true)) ? d : null;
   } catch (e) { adminInfo = null; }
   renderAdmin();
+  if (isPlatformAdmin()) adminPortalOpen(); else adminPortalReset();
 }
 
 async function adminSendPayout() {
@@ -2319,10 +2280,10 @@ async function adminSendPayout() {
     title: "Confirm outgoing payment",
     html:
       '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin-bottom:10px;">' +
-      '<span style="color:#a78bfa;">Recipient</span><strong>' + escHtml(who) + "</strong>" +
-      '<span style="color:#a78bfa;">Amount</span><strong>' + escHtml(fmtPi(amount)) + " " + PI_UNIT + "</strong>" +
-      '<span style="color:#a78bfa;">Memo</span><span>' + escHtml(memo || "Civic Legacy bonus") + "</span>" +
-      '<span style="color:#a78bfa;">Network</span><span>' + (IS_TESTNET_APP ? "Pi Testnet (test-Pi)" : "Pi Mainnet (live)") + "</span></div>" +
+      '<span style="color:var(--link);">Recipient</span><strong>' + escHtml(who) + "</strong>" +
+      '<span style="color:var(--link);">Amount</span><strong>' + escHtml(fmtPi(amount)) + " " + PI_UNIT + "</strong>" +
+      '<span style="color:var(--link);">Memo</span><span>' + escHtml(memo || "Civic Legacy bonus") + "</span>" +
+      '<span style="color:var(--link);">Network</span><span>' + (IS_TESTNET_APP ? "Pi Testnet (test-Pi)" : "Pi Mainnet (live)") + "</span></div>" +
       (IS_TESTNET_APP
         ? "<div>This payment is sent from the application wallet on Pi Testnet. Test-Pi has no real value.</div>"
         : "<div><strong>This payment sends real Pi from the application wallet.</strong> The transaction is final and cannot be recalled.</div>"),
@@ -2513,7 +2474,7 @@ function updateDashboardNumbers() {
       <td class="num">${Number(p.staked).toFixed(2)}</td>
       <td>${p.pilot ? "—" : `<button class="btn-sec" data-action="certInvest" data-id="${escHtml(p.assetId)}">View record</button>`}</td>
     </tr>`;
-  }).join("") : `<tr><td colspan="4" style="text-align:center;color:#94a3b8;">You have not contributed Pi to a project yet. Go to <strong>3. Civic Asset and Fund</strong> to invest.</td></tr>`;
+  }).join("") : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">You have not contributed Pi to a project yet. Go to <strong>3. Civic Asset and Fund</strong> to invest.</td></tr>`;
 
   $("txBody").innerHTML = portfolio.txs.length ? portfolio.txs.map(x => `
     <tr>
@@ -2521,8 +2482,8 @@ function updateDashboardNumbers() {
       <td><span class="tag tag-gold">${escHtml(ledgerNet(x.env))}</span></td>
       <td><strong>${escHtml(x.act)}</strong></td>
       <td class="c-gold"><strong>${escHtml(x.amt)}</strong></td>
-      <td style="font-size:11px; color:#6ee7b7;">${escHtml(x.st)}</td>
-    </tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">No transactions recorded yet.</td></tr>`;
+      <td style="font-size:11px; color:var(--ok);">${escHtml(x.st)}</td>
+    </tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No transactions recorded yet.</td></tr>`;
 
   renderHeritage();
   saveState();
@@ -2719,7 +2680,7 @@ function renderAll() {
       <td>${escHtml(r.skill)}</td>
       <td class="c-gold"><strong>${escHtml(r.role)}</strong></td>
       <td><span class="tag tag-green">${escHtml(r.status)}</span></td>
-    </tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:#94a3b8;">No shortlisted candidates for ${escHtml(cur)} yet.</td></tr>`;
+    </tr>`).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No shortlisted candidates for ${escHtml(cur)} yet.</td></tr>`;
 
   renderHeirs();
   stmtRefreshHeirs();
@@ -3271,6 +3232,7 @@ async function doSignIn() {
 function logoutPi() {
   cancelBroadcast();
   adminInfo = null; myPayouts = [];
+  adminPortalReset(); govReset();
   sessionToken = null; verifiedUser = null; homeCountry = null; piAccessToken = null;
   try { sessionStorage.removeItem("picivic_demo"); sessionStorage.setItem("picivic_logged_out", "1"); } catch (e) {}
   bindPortfolio();
@@ -3306,7 +3268,7 @@ function fillPayModal(keepAmount) {
        <div class="bal"><span>Available Pi balance</span><strong>Private to Pi Wallet — checked when you pay</strong></div>`;
   $("mBalances").innerHTML = walletLine +
     `<div class="bal"><span>Balance recorded in this app</span><strong>${avail} Pi</strong></div>` +
-    (demo ? "" : `<div class="bal"><span>Note</span><strong style="font-weight:600;color:#cbd5e1;">Pi does not expose wallet balances to apps; Pi Wallet checks your funds when you pay.</strong></div>`);
+    (demo ? "" : `<div class="bal"><span>Note</span><strong style="font-weight:600;color:var(--muted);">Pi does not expose wallet balances to apps; Pi Wallet checks your funds when you pay.</strong></div>`);
 
   $("mLimits").innerHTML = `
     <div>Minimum investment: <strong>${fmtPi(a.minStake)} Pi</strong></div>
@@ -4116,7 +4078,7 @@ async function refreshGov() {
     }
     govState.error = "";
     if (!govState.visited) { govState.visited = true; try { govState.lastVisit = localStorage.getItem("picivic_gov_visit") || ""; localStorage.setItem("picivic_gov_visit", new Date().toISOString().slice(0, 16).replace("T", " ")); } catch (e) {} }
-    if (!portalExplicit && ((govState.me && govState.me.member) || govState.admin)) setPortal("gov", false);
+    if (!portalExplicit && !isPlatformAdmin() && portal !== "admin" && govState.me && govState.me.member) setPortal("gov", false);
   } catch (e) { govState.error = String(e && e.message || e); }
   govState.loading = false; govState.loaded = true; renderGov();
 }
@@ -4202,32 +4164,8 @@ function govRatesAdminHtml(a) {
     '<div><label>' + escHtml(tr("r_source")) + '</label><select data-f="source"><option value="indicative">' + escHtml(tr("r_ind")) + '</option><option value="market">' + escHtml(tr("r_mkt")) + '</option></select></div></div>' +
     '<div class="gov-actions"><button class="btn-gold" data-action="govSetRate">' + escHtml(tr("r_set")) + '</button></div></div></div>';
 }
-function govAdminHtml(a) {
-  const orgs = (a.orgs || []).map(o => {
-    const members = (o.members || []).map(m => '<li>@' + escHtml(m.username) + ' • ' + escHtml(m.role) + ' • ' + escHtml(m.uid ? gt("boundYes") : gt("boundNo")) + ' <button class="btn-sec" data-action="govRemoveMember" data-oid="' + escHtml(o.id) + '" data-user="' + escHtml(m.username) + '">' + escHtml(gt("remove")) + '</button></li>').join("");
-    return '<div class="trk-row" data-org="' + escHtml(o.id) + '"><div class="t">' + escHtml(o.name) + ' (' + escHtml(o.country) + ') ' + govStatusTag(o.status) + '</div>' +
-      '<div class="m">' + escHtml(gt("agreement")) + ': ' + escHtml(o.agreement ? o.agreement.ref + " • " + o.agreement.signedOn : "—") + '</div>' +
-      '<ul>' + members + '</ul>' +
-      '<div data-form><div class="gov-form">' + govField(gt("agreementRef"), "agreementRef", "") + govField(gt("signedOn"), "signedOn", "", "date") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govRecordAgreement" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("recordAgreement")) + '</button>' +
-      (o.status === "active" ? '<button class="btn-sec" data-action="govSuspend" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("suspend")) + '</button>' : (o.status === "suspended" ? '<button class="btn-sec" data-action="govReactivate" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("reactivate")) + '</button>' : "")) + '</div></div>' +
-      '<div data-form><div class="gov-form">' + govField(gt("piUser"), "username", "") + '<div><label>' + escHtml(gt("roleLbl")) + '</label><select data-f="role"><option value="staff">staff</option><option value="admin">admin</option></select></div></div><div class="gov-actions"><button class="btn-sec" data-action="govAddMember" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("addMember")) + '</button></div></div></div>';
-  }).join("");
-  const review = (a.projects || []).filter(p => p.status === "submitted").map(p =>
-    '<div class="trk-row" data-form><div class="t">' + escHtml(p.title) + ' • ' + escHtml(String(p.target)) + ' ' + escHtml(PI_UNIT) + '</div><div class="gov-form">' + govField(gt("reason"), "reason", "", "text", "wide") + '</div>' +
-    '<div class="gov-actions"><button class="btn-gold" data-action="govApprove" data-id="' + escHtml(p.id) + '">' + escHtml(gt("approve")) + '</button><button class="btn-sec" data-action="govReject" data-id="' + escHtml(p.id) + '">' + escHtml(gt("reject")) + '</button></div></div>').join("") || '<p>' + escHtml(gt("none")) + '</p>';
-  const verify = (a.projects || []).filter(p => p.status === "approved").map(p => (p.spending || []).filter(r => !r.verification).map(r =>
-    '<div class="trk-row" data-form><div class="t">' + escHtml(p.title) + ' • ' + escHtml(r.date) + ' • ' + escHtml(String(r.amount)) + ' • ' + escHtml(r.purpose) + '</div><div class="gov-form">' + govField(gt("vBy"), "by", "") + govField(gt("vOrg"), "org", "") + govField(gt("vNote"), "note", "") + '</div>' +
-    '<div class="gov-actions"><button class="btn-sec" data-action="govVerify" data-pid="' + escHtml(p.id) + '" data-id="' + escHtml(r.id) + '">' + escHtml(gt("verify")) + '</button></div></div>').join("")).join("");
-  const ch = (a.changes || []).slice(0, 15).map(c => '<li>' + escHtml(new Date(c.at).toISOString().slice(0, 16).replace("T", " ")) + ' • ' + escHtml(String(c.action).replace(/_/g, " ")) + ' • ' + escHtml((c.by && c.by.role) || "") + '</li>').join("");
-  return govRatesAdminHtml(a) + '<div class="trk-box trk-funds"><h3>' + escHtml(gt("adminTitle")) + '</h3>' +
-    '<div data-form><h3 style="font-size:13px">' + escHtml(gt("createOrg")) + '</h3><div class="gov-form">' + govField(gt("orgName"), "name", "") + govField(gt("country"), "country", "") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govCreateOrg">' + escHtml(gt("save")) + '</button></div></div>' +
-    '<div style="margin-top:10px" class="trk-ms">' + orgs + '</div>' +
-    '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("toReview")) + '</h3><div class="trk-ms">' + review + '</div>' +
-    '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("verify")) + '</h3><p>' + escHtml(gt("verifyWarn")) + '</p><div class="trk-ms">' + (verify || '<p>' + escHtml(gt("none")) + '</p>') + '</div>' +
-    '<h3 style="margin-top:12px;font-size:13px">' + escHtml(gt("changes")) + '</h3><ul>' + ch + '</ul></div>';
-}
-function govTransfersHtml() {
-  const admin = govState.admin, me = govState.me;
+function govTransfersHtml(asAdmin) {
+  const admin = asAdmin ? govState.admin : null, me = govState.me;
   const projects = admin ? (admin.projects || []) : ((me && me.projects) || []);
   const transfers = admin ? (admin.transfers || []) : [];
   const byProject = id => admin ? transfers.find(x => x.projectId === id && x.status !== "rejected") : (projects.find(p => p.id === id) || {}).transfer;
@@ -4241,8 +4179,8 @@ function govTransfersHtml() {
   }).join("");
   return '<div class="trk-box"><h3>' + escHtml(tr("x_list")) + '</h3>' + (enabled === false ? '<p class="trk-risk"><strong>' + escHtml(tr("x_off")) + '</strong></p>' : "") + '<p class="m">' + escHtml(tr("x_note")) + '</p><div class="trk-ms">' + (rows || '<p>' + escHtml(gt("none")) + '</p>') + '</div></div>';
 }
-function govReturnsHtml() {
-  const admin = govState.admin, me = govState.me;
+function govReturnsHtml(asAdmin) {
+  const admin = asAdmin ? govState.admin : null, me = govState.me;
   const projects = admin ? (admin.projects || []) : ((me && me.projects) || []);
   const rets = admin ? (admin.returns || []) : [];
   const enabled = admin ? admin.returnsEnabled : (me && me.returnsEnabled);
@@ -4353,7 +4291,6 @@ function govWelcomeHtml() {
   let html = '<div class="hero gov-banner"><div><span class="eye">' + escHtml(IS_TESTNET_APP ? "Pi Testnet • DEMO" : "Pi Mainnet") + '</span><h2>' + escHtml(title) + '</h2><p>' + escHtml(tr("g_welcomeSub")) + '</p>' +
     (g ? "" : '<p><strong>' + escHtml(tr("g_portalStatus")) + ':</strong> <span class="tag ' + (act ? "tag-green" : "tag-rose") + '">' + escHtml(act ? tr("g_active") : tr("g_inactive")) + '</span>' + (govState.lastVisit ? ' • ' + escHtml(tr("o_lastVisit", { d: govState.lastVisit })) : "") + '</p>') +
     '</div><canvas class="gov-globe" width="150" height="150" aria-hidden="true"></canvas></div>';
-  html += '<div class="gov-quick">' + [["t0", "c_tabTracker"], ["t8", "c_tabReg"], ["t9", "c_tabMgmt"], ["t10", "c_tabInvest"], ["t11", "c_tabWallet"], ["t12", "c_tabAdmin"]].map(x => '<button type="button" data-tab="' + x[0] + '">' + escHtml(tr(x[1])) + '</button>').join("") + '</div>';
   if (g) return html + g;
   if (!member && !govState.admin) return html + '<div class="trk-box"><p>' + escHtml(gt("notEnrolled")) + '</p></div>';
 
@@ -4365,7 +4302,7 @@ function govWelcomeHtml() {
   const pending = all.filter(p => p.status === "submitted").length + (govState.admin ? orgs.filter(o => o.receiver && o.receiver.status === "pending").length + transfers.filter(x => x.status === "requested").length : (member && me.org.receiver && me.org.receiver.status === "pending" ? 1 : 0));
   const msAll = sum(all, p => govProgress(p).all), msDone = sum(all, p => govProgress(p).done);
   const kpi = (k, v, cls) => '<div class="gov-stat ' + (cls || "") + '"><span>' + escHtml(tr(k)) + '</span><b>' + escHtml(String(v)) + '</b></div>';
-  html += '<div class="gov-grid"><div class="gov-main"><div class="gov-stats">' +
+  html += '<div data-sub="Overview" class="gov-stats">' +
     kpi("g_statTotal", all.length, "k1") + kpi("o_kActive", approved.filter(p => p.funding && p.funding.state === "open").length, "k2") +
     kpi("o_kProgress", approved.filter(p => { const x = govProgress(p); return x.started && !x.completed; }).length, "k3") + kpi("o_kDone", approved.filter(p => govProgress(p).completed).length, "k4") +
     kpi("o_kRegistered", all.length) + kpi("g_statApproved", approved.length) + kpi("o_kFunded", approved.filter(p => p.funding && p.funding.state === "full").length) + kpi("o_kPending", pending) + '</div>';
@@ -4375,20 +4312,21 @@ function govWelcomeHtml() {
   const rows = shown.slice(page * size, page * size + size).map((p, i) => { const fu = govFundingOf(p);
     return '<tr><td>' + (page * size + i + 1) + '</td><td>' + escHtml(p.title) + '</td><td>' + escHtml(p.country) + '</td><td>' + govStatusTag(p.status) + '</td><td><span class="gov-bar"><i style="width:' + fu.pct + '%"></i></span>' + fu.pct + '%</td><td>' + escHtml(govDay(p.updatedAt || p.createdAt)) + '</td><td><button class="btn-sec" data-action="govViewProject" data-id="' + escHtml(p.id) + '" aria-expanded="' + (govState.view === p.id) + '">' + escHtml(tr("o_view")) + '</button></td></tr>' + (govState.view === p.id ? govDetailRow(p) : "");
   }).join("");
-  html += '<div class="trk-box"><div class="gov-cardhead"><h3>' + escHtml(tr("c_tabTracker")) + '</h3>' + govCalendarHtml() + '</div>' +
+  html += '<div class="trk-box" data-sub="Project list"><div class="gov-cardhead"><h3>' + escHtml(tr("c_tabTracker")) + '</h3>' + govCalendarHtml() + '</div>' +
     (rows ? '<div class="gov-scroll"><table class="gov-table"><thead><tr><th>#</th><th>' + escHtml(tr("g_colTitle")) + '</th><th>' + escHtml(gt("country")) + '</th><th>' + escHtml(tr("g_colStatus")) + '</th><th>' + escHtml(tr("g_colFunding")) + '</th><th>' + escHtml(tr("g_colUpdate")) + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p>' + escHtml(tr("g_noRows")) + '</p>') +
-    '<div class="gov-pager"><span class="m">' + escHtml(tr("g_showing", { n: shown.length, m: all.length })) + '</span>' + (pages > 1 ? '<span><button class="btn-sec" data-action="govPage" data-n="' + (page - 1) + '"' + (page === 0 ? " disabled" : "") + '>‹</button> ' + (page + 1) + ' / ' + pages + ' <button class="btn-sec" data-action="govPage" data-n="' + (page + 1) + '"' + (page >= pages - 1 ? " disabled" : "") + '>›</button></span>' : "") + '</div></div></div>';
+    '<div class="gov-pager"><span class="m">' + escHtml(tr("g_showing", { n: shown.length, m: all.length })) + '</span>' + (pages > 1 ? '<span><button class="btn-sec" data-action="govPage" data-n="' + (page - 1) + '"' + (page === 0 ? " disabled" : "") + '>‹</button> ' + (page + 1) + ' / ' + pages + ' <button class="btn-sec" data-action="govPage" data-n="' + (page + 1) + '"' + (page >= pages - 1 ? " disabled" : "") + '>›</button></span>' : "") + '</div></div>';
 
   const rc = member ? me.org.receiver : null;
   const paid = sum(transfers.filter(x => x.status === "paid"), x => x.amount);
   const stat = (k, v) => '<div class="gov-kv"><span>' + escHtml(tr(k)) + '</span><b>' + escHtml(String(v)) + '</b></div>';
-  html += '<aside class="gov-side"><div class="trk-box gov-wallet"><h3>' + escHtml(tr("g_walletCard")) + '</h3>' +
+  html += '<div data-sub="Wallet &amp; statistics" class="sub-sec"><div class="trk-box trk-funds"><h3>' + escHtml(tr("g_walletCard")) + '</h3>' +
     (member ? '<p>' + escHtml(rc ? tr("w_" + rc.status) + " • @" + rc.username : tr("w_none")) + '</p>' : '<p>' + escHtml(tr("o_walletAdmin", { n: orgs.filter(o => o.receiver && o.receiver.status === "approved").length })) + '</p>') +
     stat("o_sent", paid + " " + PI_UNIT) + '<p class="m">' + escHtml(tr("o_noBalance")) + '</p><button class="btn-sec" data-tab="t11">' + escHtml(tr("o_walletDetails")) + '</button></div>' +
     '<div class="trk-box"><h3>' + escHtml(tr("o_keyStats")) + '</h3>' + stat("o_contrib", sum(all, p => p.funding && p.funding.raised) + " " + PI_UNIT) + stat("o_contributors", sum(all, p => p.funding && p.funding.contributors)) + stat("o_milestones", msDone + " / " + msAll) +
     '<span class="gov-bar wide"><i style="width:' + (msAll ? Math.round(100 * msDone / msAll) : 0) + '%"></i></span></div>' +
+    '</div><div data-sub="Activation &amp; activity" class="sub-sec">' +
     (member ? '<div class="trk-box"><h3>' + escHtml(tr("o_activation")) + '</h3>' + govStepsHtml(me.org) + '</div>' : "") +
-    '<div class="trk-box"><h3>' + escHtml(tr("o_recent")) + '</h3>' + govHistoryList(govActivity(), 6) + '</div></aside></div>';
+    '<div class="trk-box"><h3>' + escHtml(tr("o_recent")) + '</h3>' + govHistoryList(govActivity(), 6) + '</div></div>';
   return html;
 }
 /* A light 3D globe drawn on a 2D canvas: no library, still when the visitor prefers reduced motion. */
@@ -4404,7 +4342,7 @@ function govGlobe() {
     if (t - last > 50 || still) {
       last = t; x.clearRect(0, 0, 150, 150);
       const s = Math.sin(t / 5000), k = Math.cos(t / 5000);
-      pts.forEach(p => { const px = p[0] * k + p[2] * s, z = p[2] * k - p[0] * s; x.fillStyle = "rgba(196,181,253," + (.2 + .4 * (z + 1)) + ")"; x.beginPath(); x.arc(75 + px * 68, 75 + p[1] * 68, 1 + (z + 1) * .6, 0, 7); x.fill(); });
+      pts.forEach(p => { const px = p[0] * k + p[2] * s, z = p[2] * k - p[0] * s; x.fillStyle = "rgba(16,70,138," + (.2 + .4 * (z + 1)) + ")"; x.beginPath(); x.arc(75 + px * 68, 75 + p[1] * 68, 1 + (z + 1) * .6, 0, 7); x.fill(); });
     }
     if (!still) requestAnimationFrame(draw);
   };
@@ -4431,20 +4369,20 @@ function renderGov() {
   const me = govState.me, gate = govGate();
   const member = me && me.member;
   // 8 Register Project
-  let r8 = govHead("g_regTitle", "g_regIntro") + govNoteBox() + gate;
+  let r8 = govHead("g_regTitle", "g_regIntro") + gate;
   if (!gate) {
     if (member) {
-      r8 += '<div class="trk-box"><h3>' + escHtml(me.org.name) + ' (' + escHtml(me.org.country) + ') ' + govStatusTag(me.org.status) + '</h3><p>' + escHtml(gt("role")) + ': <strong>' + escHtml(me.role === "admin" ? gt("roleAdmin") : gt("roleStaff")) + '</strong> • ' + escHtml(gt("agreement")) + ': ' + escHtml(me.org.agreement ? me.org.agreement.ref + " • " + me.org.agreement.signedOn : "—") + '</p></div>';
-      r8 += me.active ? govProjectForm() : '<div class="trk-box trk-risk"><p>' + escHtml(gt("orgInactive")) + '</p></div>';
+      r8 += sec("Organisation", '<div class="trk-box"><h3>' + escHtml(me.org.name) + ' (' + escHtml(me.org.country) + ') ' + govStatusTag(me.org.status) + '</h3><p>' + escHtml(gt("role")) + ': <strong>' + escHtml(me.role === "admin" ? gt("roleAdmin") : gt("roleStaff")) + '</strong> • ' + escHtml(gt("agreement")) + ': ' + escHtml(me.org.agreement ? me.org.agreement.ref + " • " + me.org.agreement.signedOn : "—") + '</p></div>' + govNoteBox());
+      r8 += sec("New or edited project", me.active ? govProjectForm() : '<div class="trk-box trk-risk"><p>' + escHtml(gt("orgInactive")) + '</p><p>Open “Government Agreement” in the menu to sign and submit your agreement.</p></div>');
     } else r8 += '<div class="trk-box"><p>' + escHtml(govState.admin ? tr("g_adminNoMember") : gt("notEnrolled")) + '</p></div>';
     if (govState.error) r8 += '<div class="trk-box trk-risk"><p>' + escHtml(govState.error) + '</p></div>';
   }
   if ($("govRoot")) $("govRoot").innerHTML = r8;
   const slot = $("demoRegSlot"); if (slot) slot.style.display = (isRealMainnet()) ? "none" : "";
-  // 9 Project Management
+  // 9 Project Management: one sub-tab per project
   let r9 = govHead("g_mgmtTitle", "g_mgmtIntro") + gate;
   if (!gate) {
-    if (member && me.active) r9 += (me.projects || []).filter(govInRange).map(p => govProjectCard(p, me.role) + '<div class="trk-box"><h3>' + escHtml(tr("o_history")) + ': ' + escHtml(p.title) + '</h3>' + govHistoryList((me.activity || []).filter(c => c.entityId === p.id), 8) + '</div>').join("") || '<div class="trk-box"><p>' + escHtml(gt("none2")) + '</p></div>';
+    if (member && me.active) r9 += (me.projects || []).filter(govInRange).map((p, i) => sec((i + 1) + ". " + p.title, govProjectCard(p, me.role) + '<div class="trk-box"><h3>' + escHtml(tr("o_history")) + ': ' + escHtml(p.title) + '</h3>' + govHistoryList((me.activity || []).filter(c => c.entityId === p.id), 8) + '</div>', p.id)).join("") || '<div class="trk-box"><p>' + escHtml(gt("none2")) + '</p></div>';
     else r9 += '<div class="trk-box"><p>' + escHtml(member ? gt("orgInactive") : (govState.admin ? tr("g_adminNoMember") : gt("notEnrolled"))) + '</p></div>';
   }
   if ($("govRoot9")) $("govRoot9").innerHTML = r9;
@@ -4452,10 +4390,9 @@ function renderGov() {
   let r10 = govHead("g_investTitle", "g_investText") + gate;
   if (!gate) {
     const ap = govAllProjects().filter(p => p.status === "approved");
-    r10 += '<div class="trk-box"><div class="trk-ms">' + (ap.map(p => { const fu = govFundingOf(p);
-      return '<div class="trk-row"><div class="t">' + escHtml(p.title) + ' • ' + escHtml(String(p.target)) + ' ' + escHtml(PI_UNIT) + '</div><div class="m"><span class="gov-bar"><i style="width:' + fu.pct + '%"></i></span>' + fu.pct + '% • ' + escHtml(fu.state === "open" ? tr("fund_open", { raised: fu.raised, target: fu.target, unit: PI_UNIT }) : fu.state === "full" ? tr("fund_full") : tr("fund_closed")) + '</div></div>'; }).join("") || '<p>' + escHtml(tr("g_fundingNone")) + '</p>') + '</div></div>';
-    r10 += govTransfersHtml() + govReturnsHtml();
-    if (govState.admin) r10 += govFundingAdminHtml(govState.admin);
+    r10 += sec("Funding progress", '<div class="trk-box"><div class="trk-ms">' + (ap.map(p => { const fu = govFundingOf(p);
+      return '<div class="trk-row"><div class="t">' + escHtml(p.title) + ' • ' + escHtml(String(p.target)) + ' ' + escHtml(PI_UNIT) + '</div><div class="m"><span class="gov-bar"><i style="width:' + fu.pct + '%"></i></span>' + fu.pct + '% • ' + escHtml(fu.state === "open" ? tr("fund_open", { raised: fu.raised, target: fu.target, unit: PI_UNIT }) : fu.state === "full" ? tr("fund_full") : tr("fund_closed")) + '</div></div>'; }).join("") || '<p>' + escHtml(tr("g_fundingNone")) + '</p>') + '</div></div>');
+    if (member) r10 += sec("Transfers", govTransfersHtml(false)) + sec("Returns", govReturnsHtml(false));
   }
   if ($("govRoot10")) $("govRoot10").innerHTML = r10;
   // 11 Wallet Management: the government's receiving Pioneer account, approved by the platform administrator
@@ -4464,22 +4401,24 @@ function renderGov() {
     if (member) {
       const rc = me.org.receiver;
       const accepted = !!(me.org.agreement && me.org.agreement.acceptedAt);
-      r11 += govAgreementHtml(me) + '<div class="trk-box">' + govStepsHtml(me.org) + '</div><div class="trk-box trk-funds"><h3>' + escHtml(tr("w_receiver")) + '</h3><p>' + escHtml(tr("w_receiverText")) + '</p>' +
+      r11 += sec("Receiving account", '<div class="trk-box trk-funds"><h3>' + escHtml(tr("w_receiver")) + '</h3><p>' + escHtml(tr("w_receiverText")) + '</p>' +
         '<p><strong>' + escHtml(tr("w_status")) + ':</strong> ' + escHtml(rc ? tr("w_" + rc.status) : tr("w_none")) + (rc ? ' • @' + escHtml(rc.username) : '') + (rc && rc.note ? ' • ' + escHtml(rc.note) : '') + '</p>' +
-        (me.role === "admin" && me.active && accepted ? '<div data-form><div class="gov-form">' + govField(tr("w_username"), "username", "") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govSubmitReceiver">' + escHtml(tr("w_submit")) + '</button></div></div>' : '<p class="m">' + escHtml(tr("w_onlyAdmin")) + '</p>') + '</div>';
-    } else if (!govState.admin) r11 += '<div class="trk-box"><p>' + escHtml(gt("notEnrolled")) + '</p></div>';
-    if (govState.admin) {
-      const pend = (govState.admin.orgs || []).filter(o => o.receiver && o.receiver.status === "pending").map(o =>
-        '<div class="trk-row" data-form><div class="t">' + escHtml(o.name) + ' • @' + escHtml(o.receiver.username) + '</div><div class="gov-form">' + govField(gt("reason"), "reason", "", "text", "wide") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govApproveReceiver" data-oid="' + escHtml(o.id) + '">' + escHtml(tr("w_approve")) + '</button><button class="btn-sec" data-action="govRejectReceiver" data-oid="' + escHtml(o.id) + '">' + escHtml(tr("w_reject")) + '</button></div></div>').join("");
-      r11 += '<div class="trk-box"><h3>' + escHtml(tr("w_adminReview")) + '</h3><div class="trk-ms">' + (pend || '<p>' + escHtml(gt("none")) + '</p>') + '</div></div>';
-    }
+        (me.role === "admin" && me.active && accepted ? '<div data-form><div class="gov-form">' + govField(tr("w_username"), "username", "") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govSubmitReceiver">' + escHtml(tr("w_submit")) + '</button></div></div>' : '<p class="m">' + escHtml(tr("w_onlyAdmin")) + '</p>') + '</div>');
+      r11 += sec("Activation steps", '<div class="trk-box">' + govStepsHtml(me.org) + '</div>');
+    } else r11 += '<div class="trk-box"><p>' + escHtml(govState.admin ? tr("g_adminNoMember") : gt("notEnrolled")) + '</p></div>';
     r11 += '<div class="trk-box trk-risk"><p><strong>' + escHtml(tr("g_walletNever")) + '</strong></p></div>';
   }
   if ($("govRoot11")) $("govRoot11").innerHTML = r11;
-  // 12 Government Administration
+  // 12 Government Administration (the organisation's own records)
   let r12 = govHead("c_tabAdmin", "") + gate;
-  if (!gate) r12 += govState.admin ? govAdminHtml(govState.admin) : '<div class="trk-box"><p>' + escHtml(tr("g_adminOnlyNote")) + '</p></div>';
+  if (!gate) {
+    if (member) r12 += sec("Organisation profile", '<div class="trk-box"><h3>' + escHtml(me.org.name) + ' ' + govStatusTag(me.org.status) + '</h3><p>' + escHtml(gt("country")) + ': ' + escHtml(me.org.country) + '</p><p>' + escHtml(gt("role")) + ': ' + escHtml(me.role) + '</p><p>' + escHtml(gt("agreement")) + ': ' + escHtml(me.org.agreement ? me.org.agreement.ref + " • " + me.org.agreement.signedOn : "—") + '</p></div>') +
+      sec("History of decisions", '<div class="trk-box">' + govHistoryList(me.activity || [], 30) + '</div>');
+    else r12 += '<div class="trk-box"><p>' + escHtml(govState.admin ? tr("g_adminNoMember") : gt("notEnrolled")) + '</p></div>';
+  }
   if ($("govRoot12")) $("govRoot12").innerHTML = r12;
+  renderAgreement(); renderSupport(); renderAdminPortal();
+  subApply();
 }
 const govMeProject = id => ((govState.me && govState.me.projects) || []).find(x => x.id === id);
 Object.assign(ACTIONS, {
@@ -4516,7 +4455,6 @@ Object.assign(ACTIONS, {
   govEditSpending: (el) => { const p = govMeProject(el.dataset.pid); const r = p && p.spending.find(x => x.id === el.dataset.id); govState.edit.spending = r ? Object.assign({ projectId: p.id }, r) : null; renderGov(); },
   govSaveSpending: (el) => { const v = govFormValues(el); govSend("/api/gov/spending", { projectId: el.dataset.pid, id: el.dataset.id || undefined, date: v.date, amount: v.amount, purpose: v.purpose, evidence: v.evidence }); },
   govCreateOrg: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "create_org", name: v.name, country: v.country }); },
-  govRecordAgreement: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "record_agreement", orgId: el.dataset.oid, agreementRef: v.agreementRef, signedOn: v.signedOn }); },
   govSuspend: async (el) => { if (await uiConfirm({ tag: gt("adminTitle"), title: gt("suspend"), html: escHtml(gt("confirmSuspend")) })) govSend("/api/admin/gov", { action: "suspend", orgId: el.dataset.oid }); },
   govReactivate: (el) => govSend("/api/admin/gov", { action: "reactivate", orgId: el.dataset.oid }),
   govAddMember: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "add_member", orgId: el.dataset.oid, username: v.username, role: v.role }); },
@@ -4525,6 +4463,289 @@ Object.assign(ACTIONS, {
   govReject: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "reject_project", projectId: el.dataset.id, reason: v.reason }); },
   govVerify: (el) => { const v = govFormValues(el); govSend("/api/admin/gov", { action: "verify_spending", projectId: el.dataset.pid, spendingId: el.dataset.id, by: v.by, org: v.org, note: v.note }); }
 });
+
+/* ---------- LEFT MENU: sub-tabs ----------
+   Any element marked data-sub inside the open panel becomes a choice listed under its menu entry. */
+const subSel = {};
+function subApply() {
+  const panel = document.querySelector(".panel.active"), btn = document.querySelector(".tab.active");
+  let box = $("subnav");
+  if (!panel || !btn) { if (box) box.remove(); return; }
+  const items = Array.from(panel.querySelectorAll("[data-sub]")).filter(el => el.style.display !== "none" && !(portal !== "gov" && el.closest(".gov-only")));
+  const keys = [], labels = {};
+  items.forEach(el => { const k = el.dataset.key || el.dataset.sub; if (!keys.includes(k)) { keys.push(k); labels[k] = el.dataset.sub; } });
+  const sel = keys.includes(subSel[panel.id]) ? subSel[panel.id] : keys[0];
+  items.forEach(el => el.classList.toggle("sub-hidden", keys.length > 1 && (el.dataset.key || el.dataset.sub) !== sel));
+  if (keys.length < 2) { if (box) box.remove(); return; }
+  if (!box) { box = document.createElement("div"); box.id = "subnav"; box.className = "subnav"; }
+  const html = keys.map(k => '<button type="button" data-action="sub" data-key="' + escHtml(k) + '"' + (k === sel ? ' class="on" aria-current="true"' : "") + '>' + escHtml(labels[k]) + '</button>').join("");
+  if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+  if (btn.nextElementSibling !== box) btn.after(box);
+}
+let subTimer = null;
+function subWatch() {
+  const later = () => { clearTimeout(subTimer); subTimer = setTimeout(subApply, 0); };
+  const seen = new MutationObserver(later);
+  document.querySelectorAll(".panel").forEach(p => seen.observe(p, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] }));
+}
+function sec(label, html, key) {
+  return '<div class="sub-sec" data-sub="' + escHtml(label) + '"' + (key ? ' data-key="' + escHtml(key) + '"' : "") + '>' + html + '</div>';
+}
+function goSection(tab, key) { if (key) subSel[tab] = key; openTab(tab); }
+function panelHead(title, text) {
+  return '<div class="hero"><span class="eye">' + escHtml(IS_TESTNET_APP ? "Pi Testnet • DEMO" : "Civic Legacy") + '</span><h2>' + escHtml(title) + '</h2>' + (text ? '<p>' + escHtml(text) + '</p>' : "") + '</div>';
+}
+const empty = text => '<div class="trk-box"><p>' + escHtml(text) + '</p></div>';
+const day = ms => ms ? new Date(ms).toISOString().slice(0, 10) : "—";
+const dataTable = (heads, rows, none) => rows.length
+  ? '<div class="tbl-wrap"><table><thead><tr>' + heads.map(h => '<th>' + escHtml(h) + '</th>').join("") + '</tr></thead><tbody>' + rows.join("") + '</tbody></table></div>'
+  : empty(none || "Nothing here yet.");
+
+/* ---------- PLATFORM ADMIN: who may open it is decided by the server ---------- */
+function isPlatformAdmin() { return !!(adminInfo && adminInfo.admin === true); }
+let adminOpened = false;
+const OPERATOR_PARTS = [["adminBox", "slot24", "App wallet & payouts"], ["adminMembersBox", "slot22", "Pioneers"], ["adminActivityBox", "slot26", "Activity queries"]];
+function opShow(value) { ["adminMembersBox", "adminActivityBox"].forEach(id => { if ($(id)) $(id).style.display = value; }); }
+function adminPortalOpen() {
+  const ps = $("portalSel");
+  if (ps && !ps.querySelector('option[value="admin"]')) ps.add(new Option("Admin portal", "admin"));
+  OPERATOR_PARTS.forEach(([id, slot, label]) => { const el = $(id); if (el) { el.setAttribute("data-sub", label); el.classList.remove("sub-hidden"); $(slot).appendChild(el); } });
+  if (!adminOpened) { adminOpened = true; setPortal("admin", false); }
+}
+function adminPortalReset() {
+  if (!adminOpened) return;
+  adminOpened = false;
+  const home = $("adminBox") && $("t5");
+  const anchor = home && home.querySelector('[data-sub="Family breakdown"]');
+  OPERATOR_PARTS.forEach(([id]) => { const el = $(id); if (el && anchor) { el.setAttribute("data-sub", "Operator console"); home.insertBefore(el, anchor); el.style.display = "none"; } });
+  const ps = $("portalSel"), o = ps && ps.querySelector('option[value="admin"]'); if (o) o.remove();
+  if (portal === "admin") setPortal("pioneer", false);
+}
+function govReset() {
+  govState.me = null; govState.admin = null; govState.loaded = false; govState.contractForm = null; govState.preview = null;
+  support.tickets = []; renderGov();
+}
+
+/* ---------- Government agreement ---------- */
+const FORM_FIELDS = [["signatoryName", "Full name of the person signing"], ["signatoryTitle", "Official title"], ["officialEmail", "Official email"], ["phone", "Telephone"], ["address", "Official address"]];
+const CONTRACT_STATUS = { sent: "Waiting for signature", submitted: "Signed copy under review", returned: "Returned for correction", approved: "Approved" };
+function contractTag(st) { return '<span class="tag ' + (st === "approved" ? "tag-green" : st === "returned" ? "tag-rose" : "tag-gold") + '">' + escHtml(CONTRACT_STATUS[st] || "Not sent") + '</span>'; }
+function contractDocHtml(org, c, form) {
+  const f = form || c.form || {};
+  const line = v => v ? escHtml(v) : "……………………………………";
+  const sign = (who, rows) => '<td style="width:50%;vertical-align:top;border:1px solid #999;padding:12px"><b>' + escHtml(who) + '</b><br><br>' + rows.map(r => escHtml(r[0]) + ": " + line(r[1])).join("<br><br>") + '<br><br>Signature: ……………………………<br><br>Date: ……………………………<br><br>Stamp:<br><br><br></td>';
+  return docShell("Agreement " + c.ref, '<p><b>CIVIC LEGACY</b></p><h1>Government Participation Agreement</h1><p>Reference: <b>' + escHtml(c.ref) + '</b> • ' + escHtml(org.name) + ' (' + escHtml(org.country) + ')' + (IS_TESTNET_APP ? " • TESTNET DEMONSTRATION — not a binding agreement" : "") + '</p>' +
+    c.sections.map(s => '<h3>' + escHtml(s.title) + '</h3><p>' + escHtml(s.text) + '</p>').join("") +
+    '<h3>Government details</h3><p>' + FORM_FIELDS.map(x => escHtml(x[1]) + ": " + line(f[x[0]])).join("<br>") + '</p>' +
+    '<h3>Signatures</h3><table style="width:100%;border-collapse:collapse"><tr>' + sign("For " + org.name, [["Name", f.signatoryName], ["Title", f.signatoryTitle]]) + sign("For Civic Legacy", [["Name", c.terms.platformRep]]) + '</tr></table>' +
+    '<p style="font-size:11px">Text fingerprint (SHA-256): ' + escHtml(c.textSha256) + '</p>', true);
+}
+function renderAgreement() {
+  const root = $("root13"); if (!root) return;
+  const me = govState.me, gate = govGate();
+  let h = panelHead("Government Agreement", "Read the agreement, fill in your details, sign and stamp it on paper, then upload the scan. Projects can be registered after Civic Legacy approves it.");
+  if (gate) { root.innerHTML = h + gate; return; }
+  if (!me || !me.member) { root.innerHTML = h + empty("Only an enrolled government account sees its agreement here."); return; }
+  const c = me.org.contract;
+  if (!c) { root.innerHTML = h + (me.org.agreement ? govAgreementHtml(me) : empty("Civic Legacy has not sent your agreement yet.")); return; }
+  const waiting = c.status === "sent" || c.status === "returned";
+  h += sec("Status", '<div class="trk-box trk-funds"><h3>' + escHtml(c.ref) + ' ' + contractTag(c.status) + '</h3><p>Sent ' + day(c.sentAt) + (c.submittedAt ? ' • submitted ' + day(c.submittedAt) + ' by @' + escHtml(c.submittedBy) : "") + (c.reviewedAt ? ' • reviewed ' + day(c.reviewedAt) : "") + '</p>' +
+    (c.note ? '<p><strong>Reason: ' + escHtml(c.note) + '</strong></p>' : "") + (c.fileName ? '<div class="gov-actions"><button class="btn-sec" data-action="govMyScan">Download the signed copy</button></div>' : "") + '</div>');
+  h += sec("Read the agreement", '<div class="box"><h3>Government Participation Agreement — ' + escHtml(c.ref) + '</h3>' + c.sections.map(s => '<div><h4>' + escHtml(s.title) + '</h4><p>' + escHtml(s.text) + '</p></div>').join("") + '</div>');
+  if (waiting) {
+    const f = govState.contractForm || c.form || {};
+    h += sec("Sign and submit", me.role !== "admin" ? empty("Only your government admin can sign and submit.") :
+      '<div class="box" data-form><h3>Step 1 — Your details</h3><div class="gov-form">' + FORM_FIELDS.map(x => govField(x[1], x[0], f[x[0]] || "", "text", x[0] === "address" ? "wide" : "")).join("") + '</div>' +
+      '<h3>Step 2 — Print, sign and stamp</h3><div><button class="btn-sec" data-action="govContractDoc">Open the printable agreement</button></div>' +
+      '<h3>Step 3 — Upload the signed scan (PDF, PNG or JPEG, at most 4 MB)</h3><input type="file" accept="application/pdf,image/png,image/jpeg" />' +
+      '<div><button class="btn-gold" data-action="govSubmitContract">Submit for approval</button></div></div>');
+  } else h += sec("Printable copy", '<div class="box"><div><button class="btn-sec" data-action="govContractDoc">Open the printable agreement</button></div></div>');
+  root.innerHTML = h;
+}
+async function openScan(path, body) {
+  try {
+    const r = await govCall(path, body);
+    if (!r.ok) { notify((r.data && r.data.error) || "The file could not be read.", "t-err"); return; }
+    const bytes = Uint8Array.from(atob(r.data.base64), ch => ch.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: r.data.type }));
+    const a = document.createElement("a"); a.href = url; a.download = r.data.fileName; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { notify("The file could not be read.", "t-err"); }
+}
+function readBase64(file) {
+  return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = no; r.readAsDataURL(file); });
+}
+
+/* ---------- Help desk and notices ---------- */
+const support = { tickets: [], notices: [] };
+const signedInPi = () => !!(runtimeEnv === "MAINNET" && verifiedUser && !verifiedUser.demo && piAccessToken);
+async function loadSupport() {
+  if (runtimeEnv !== "MAINNET") return;
+  try {
+    const n = await fetch(PAYMENT_BACKEND_URL + "/api/notices", { cache: "no-store" });
+    if (n.ok) support.notices = (await n.json()).notices || [];
+    if (signedInPi()) { const r = await govCall("/api/support/mine", {}); if (r.ok) support.tickets = r.data.tickets || []; }
+    renderSupport(); subApply();
+  } catch (e) {}
+}
+const noticeHtml = n => '<div class="trk-box trk-funds"><h3>' + escHtml(n.title) + '</h3><p>' + escHtml(n.body) + '</p><p class="m">' + day(n.createdAt) + '</p></div>';
+function renderSupport() {
+  const root = $("root14"); if (!root) return;
+  const notices = (govState.me && govState.me.notices) || support.notices;
+  const draft = root.querySelector("[data-form]");
+  if (draft && Array.from(draft.querySelectorAll("[data-f]")).some(i => i.value)) return; /* never wipe a message being typed */
+  root.innerHTML = panelHead("Help Desk & Notices", "Read official notices and send a question to Civic Legacy.") +
+    sec("Notices", notices.map(noticeHtml).join("") || empty("There are no notices.")) +
+    sec("New request", signedInPi() ? '<div class="box" data-form><h3>Send a request</h3><div class="gov-form">' + govField("Subject", "subject", "", "text", "wide") + '<div class="gov-wide"><label>Message</label><textarea data-f="message" rows="5" maxlength="2000"></textarea></div></div><p class="form-hint">Never write a wallet passphrase or secret key.</p><div><button class="btn-gold" data-action="supportSend">Send</button></div></div>' : empty("Sign in with Pi to send a request.")) +
+    sec("My requests", support.tickets.map(t => '<div class="trk-box"><h3>' + escHtml(t.subject) + ' <span class="tag ' + (t.status === "open" ? "tag-gold" : "tag-green") + '">' + escHtml(t.status) + '</span></h3><p>' + escHtml(t.message) + '</p>' + (t.reply ? '<p><strong>Reply: </strong>' + escHtml(t.reply) + '</p>' : "") + '<p class="m">' + day(t.createdAt) + '</p></div>').join("") || empty("You have no requests."));
+}
+
+/* ---------- Admin portal panels ---------- */
+function adminData() {
+  const a = govState.admin || {};
+  const orgs = a.orgs || [], projects = a.projects || [];
+  const names = {}; orgs.forEach(o => { names[o.id] = o.name; });
+  return { a, orgs, projects, names,
+    signed: orgs.filter(o => o.contract && o.contract.status === "submitted"),
+    review: projects.filter(p => p.status === "submitted"),
+    receivers: orgs.filter(o => o.receiver && o.receiver.status === "pending"),
+    spending: projects.filter(p => p.status === "approved").flatMap(p => (p.spending || []).filter(r => !r.verification).map(r => ({ p, r }))),
+    transfers: (a.transfers || []).filter(x => x.status === "requested" || x.status === "failed" || x.status === "needs_review"),
+    returns: (a.returns || []).filter(r => r.status === "declared"),
+    tickets: (a.tickets || []).filter(t => t.status === "open"),
+    changes: a.changes || [] };
+}
+const count = (label, list) => label + (list.length ? " (" + list.length + ")" : "");
+function orgOptions(orgs) { return orgs.map(o => '<option value="' + escHtml(o.id) + '">' + escHtml(o.name + " — " + o.country) + '</option>').join(""); }
+function changeRows(list, names) {
+  return list.map(c => '<tr><td>' + escHtml(new Date(c.at).toISOString().slice(0, 16).replace("T", " ")) + '</td><td>' + escHtml(String(c.action).replace(/_/g, " ")) + '</td><td>' + escHtml((c.by && c.by.username) || "—") + '</td><td>' + escHtml(names[c.entityId] || c.entityId || "") + '</td></tr>');
+}
+function renderAdminPortal() {
+  if (!$("root20")) return;
+  const ids = ["root20", "root21", "root22", "root23", "root24", "root25", "root26"];
+  if (!isPlatformAdmin()) { ids.forEach(id => { $(id).innerHTML = ""; }); return; }
+  if (!govState.admin) { ids.forEach(id => { $(id).innerHTML = panelHead("Admin portal", "") + empty(govState.error || "Loading records…"); }); return; }
+  /* keep what is being typed when the page refreshes its data */
+  const typed = {};
+  ids.forEach(id => $(id).querySelectorAll("[data-keep]").forEach(el => { typed[el.dataset.keep] = el.value; }));
+  const d = adminData(), a = d.a;
+
+  const kpi = (label, n, tab, key) => '<button type="button" class="gov-stat" style="text-align:left;cursor:pointer" data-action="go" data-go="' + tab + '" data-key="' + key + '"><span>' + escHtml(label) + '</span><b>' + n + '</b></button>';
+  $("root20").innerHTML = panelHead("Admin Overview", "Signed in as @" + verifiedUser.username + ". Every decision is checked again by the server and kept in the history.") +
+    sec("Decisions waiting", '<div class="gov-stats">' + kpi("Signed agreements", d.signed.length, "t21", "signed") + kpi("Projects to review", d.review.length, "t21", "projects") + kpi("Receiving accounts", d.receivers.length, "t21", "receivers") + kpi("Spending rows to verify", d.spending.length, "t21", "spending") + kpi("Returns reported", d.returns.length, "t21", "returns") + kpi("Transfers", d.transfers.length, "t24", "transfers") + kpi("Help requests", d.tickets.length, "t25", "open") + '</div>') +
+    sec("Platform figures", '<div class="gov-stats">' + kpi("Governments", d.orgs.length, "t22", "orgs") + kpi("Active governments", d.orgs.filter(o => o.status === "active").length, "t22", "orgs") + kpi("Projects", d.projects.length, "t21", "projects") + kpi("Pioneers", (adminInfo.members || []).length, "t22", "Pioneers") + '</div>') +
+    sec("Latest decisions", dataTable(["Time (UTC)", "Action", "By", "Record"], changeRows(d.changes.slice(0, 12), d.names)));
+
+  const signed = d.signed.map(o => '<div class="trk-box" data-form><h3>' + escHtml(o.name) + ' (' + escHtml(o.country) + ')</h3><p>' + escHtml(o.contract.ref) + ' • submitted ' + day(o.contract.submittedAt) + ' by @' + escHtml(o.contract.submittedBy) + '</p><ul>' + FORM_FIELDS.map(f => '<li>' + escHtml(f[1]) + ': ' + escHtml(o.contract.form[f[0]]) + '</li>').join("") + '</ul>' +
+    '<p>Open the scan and check the signature, stamp, name and reference before you approve.</p><div class="gov-actions"><button class="btn-sec" data-action="admScan" data-oid="' + escHtml(o.id) + '">Download signed scan (' + escHtml(o.contract.fileName) + ')</button></div>' +
+    '<div class="gov-form">' + govField("Reason (required to return it)", "reason", "", "text", "wide") + '</div><div class="gov-actions"><button class="btn-gold" data-action="admContractApprove" data-oid="' + escHtml(o.id) + '" data-ref="' + escHtml(o.contract.ref) + '">Approve and activate</button><button class="btn-sec" data-action="admContractReturn" data-oid="' + escHtml(o.id) + '" data-ref="' + escHtml(o.contract.ref) + '">Return for correction</button></div></div>').join("") || empty("No signed agreement is waiting.");
+  const review = d.review.map(p => '<div class="trk-box" data-form><h3>' + escHtml(p.title) + '</h3><p>' + escHtml(d.names[p.orgId] || "") + ' • ' + escHtml(String(p.target)) + ' ' + escHtml(PI_UNIT) + ' • minimum ' + escHtml(String(p.minStake)) + ' • maximum ' + escHtml(String(p.maxCap)) + '</p><p>' + escHtml(p.description || "") + '</p><div class="gov-form">' + govField(gt("reason"), "reason", "", "text", "wide") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govApprove" data-id="' + escHtml(p.id) + '">' + escHtml(gt("approve")) + '</button><button class="btn-sec" data-action="govReject" data-id="' + escHtml(p.id) + '">' + escHtml(gt("reject")) + '</button></div></div>').join("") || empty("No project is waiting for review.");
+  const receivers = d.receivers.map(o => '<div class="trk-box" data-form><h3>' + escHtml(o.name) + ' • @' + escHtml(o.receiver.username) + '</h3><div class="gov-form">' + govField(gt("reason"), "reason", "", "text", "wide") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govApproveReceiver" data-oid="' + escHtml(o.id) + '">' + escHtml(tr("w_approve")) + '</button><button class="btn-sec" data-action="govRejectReceiver" data-oid="' + escHtml(o.id) + '">' + escHtml(tr("w_reject")) + '</button></div></div>').join("") || empty("No receiving account is waiting.");
+  const spending = d.spending.map(x => '<div class="trk-box" data-form><h3>' + escHtml(x.p.title) + '</h3><p>' + escHtml(x.r.date) + ' • ' + escHtml(String(x.r.amount)) + ' ' + escHtml(PI_UNIT) + ' • ' + escHtml(x.r.purpose) + '</p><p class="trk-ev">' + escHtml(x.r.evidence || "") + '</p><div class="gov-form">' + govField(gt("vBy"), "by", "") + govField(gt("vOrg"), "org", "") + govField(gt("vNote"), "note", "") + '</div><div class="gov-actions"><button class="btn-gold" data-action="govVerify" data-pid="' + escHtml(x.p.id) + '" data-id="' + escHtml(x.r.id) + '">' + escHtml(gt("verify")) + '</button></div></div>').join("");
+  $("root21").innerHTML = panelHead("Approvals", "Decisions that only the platform administrator can take.") +
+    sec(count("Signed agreements", d.signed), signed, "signed") + sec(count("Projects", d.review), review, "projects") + sec(count("Receiving accounts", d.receivers), receivers, "receivers") +
+    sec(count("Spending verification", d.spending), spending ? '<div class="trk-box trk-risk"><p>' + escHtml(gt("verifyWarn")) + '</p></div>' + spending : empty("No spending row is waiting."), "spending") +
+    sec(count("Returns", d.returns), govReturnsHtml(true), "returns");
+
+  const orgCards = d.orgs.map(o => sec(o.name + " — " + o.country, '<div class="box"><h3>' + escHtml(o.name) + ' (' + escHtml(o.country) + ') ' + govStatusTag(o.status) + '</h3><p>Agreement: ' + contractTag(o.contract && o.contract.status) + (o.agreement ? ' • in force: ' + escHtml(o.agreement.ref) : "") + '</p><h4>Authorised Pi accounts</h4>' +
+    dataTable(["Pi username", "Role", "Account", ""], (o.members || []).map(m => '<tr><td>@' + escHtml(m.username) + '</td><td>' + escHtml(m.role) + '</td><td>' + escHtml(m.uid ? gt("boundYes") : gt("boundNo")) + '</td><td><button class="btn-sec" data-action="govRemoveMember" data-oid="' + escHtml(o.id) + '" data-user="' + escHtml(m.username) + '">' + escHtml(gt("remove")) + '</button></td></tr>'), "Add the government admin account first.") +
+    '<div data-form><div class="gov-form">' + govField(gt("piUser"), "username", "") + '<div><label>' + escHtml(gt("roleLbl")) + '</label><select data-f="role"><option value="admin">admin</option><option value="staff">staff</option></select></div></div><div class="gov-actions"><button class="btn-gold" data-action="govAddMember" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("addMember")) + '</button>' +
+    (o.status === "active" ? '<button class="btn-sec" data-action="govSuspend" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("suspend")) + '</button>' : o.status === "suspended" ? '<button class="btn-sec" data-action="govReactivate" data-oid="' + escHtml(o.id) + '">' + escHtml(gt("reactivate")) + '</button>' : "") + '</div></div></div>', o.id)).join("");
+  $("root22").innerHTML = panelHead("Registration", "Register a government, then add the Pi accounts that may act for it.") +
+    sec("Register a government", '<div class="box" data-form><h3>' + escHtml(gt("createOrg")) + '</h3><div class="gov-form">' + govField(gt("orgName"), "name", "") + govField(gt("country"), "country", "") + '</div><div><button class="btn-gold" data-action="govCreateOrg">Register</button></div></div>', "orgs") + orgCards;
+
+  const keep = (label, id, type, val) => '<div><label>' + escHtml(label) + '</label><input data-f="' + id + '" data-keep="c_' + id + '" type="' + type + '" value="' + escHtml(val) + '" /></div>';
+  const pv = govState.preview;
+  $("root23").innerHTML = panelHead("Contract Management", "Only the Admin portal can prepare and send the agreement.") +
+    sec("Prepare and send", d.orgs.length ? '<div class="box" data-form><h3>Agreement form</h3><div class="gov-form"><div class="gov-wide"><label>Government</label><select data-f="orgId" data-keep="c_orgId">' + orgOptions(d.orgs) + '</select></div>' +
+      keep("Effective date", "effectiveDate", "date", "") + keep("Term in months", "termMonths", "number", "24") + keep("Civic Legacy representative (name and title)", "platformRep", "text", "Ismaël Dusengimana, Founder") + keep("Governing law", "governingLaw", "text", "") +
+      '<div class="gov-wide"><label>Additional terms (optional)</label><textarea data-f="extra" data-keep="c_extra" rows="3" maxlength="2000"></textarea></div></div>' +
+      '<p class="form-hint">This is a template, not legal advice. Have a lawyer of the country concerned review it before a real signature.</p><div class="gov-actions"><button class="btn-sec" data-action="admContractPreview">Preview the text</button><button class="btn-gold" data-action="admContractSend">Send to this government</button></div></div>' +
+      (pv ? '<div class="box"><h3>Preview — ' + escHtml(d.names[pv.orgId] || "") + '</h3>' + pv.sections.map(x => '<div><h4>' + escHtml(x.title) + '</h4><p>' + escHtml(x.text) + '</p></div>').join("") + '</div>' : "") : empty("Register a government first."), "prepare") +
+    sec("Register of agreements", dataTable(["Government", "Reference", "Status", "Sent", "Signed copy", ""], d.orgs.map(o => { const c = o.contract; return '<tr><td>' + escHtml(o.name) + '</td><td>' + escHtml(c ? c.ref : (o.agreement ? o.agreement.ref : "—")) + '</td><td>' + contractTag(c && c.status) + '</td><td>' + day(c && c.sentAt) + '</td><td>' + (c && c.fileName ? '<button class="btn-sec" data-action="admScan" data-oid="' + escHtml(o.id) + '">Download</button>' : "—") + '</td><td>' + (c ? '<button class="btn-sec" data-action="admContractDoc" data-oid="' + escHtml(o.id) + '">Open</button>' : "") + '</td></tr>'; }), "No government is registered yet."), "register");
+
+  $("root24").innerHTML = panelHead("Wallets & Funds", "The app wallet, transfers to governments, project funding and indicative rates.") +
+    sec("Transfers", govTransfersHtml(true), "transfers") + sec("Project funding", govFundingAdminHtml(a), "funding") + sec("Exchange rates", govRatesAdminHtml(a), "rates");
+
+  const ticket = t => '<div class="trk-box" data-form><h3>' + escHtml(t.subject) + ' <span class="tag">' + escHtml(t.status) + '</span></h3><p class="m">@' + escHtml(t.username) + (t.org ? ' • ' + escHtml(t.org) : "") + ' • ' + day(t.createdAt) + '</p><p>' + escHtml(t.message) + '</p>' +
+    (t.status === "open" ? '<div class="gov-form"><div class="gov-wide"><label>Reply</label><textarea data-f="reply" data-keep="r_' + escHtml(t.id) + '" rows="3"></textarea></div></div><div class="gov-actions"><button class="btn-gold" data-action="admReply" data-id="' + escHtml(t.id) + '">Send reply and close</button></div>' : '<p><strong>Reply: </strong>' + escHtml(t.reply) + '</p>') + '</div>';
+  $("root25").innerHTML = panelHead("Help Desk", "Questions from governments and Pioneers.") +
+    sec(count("Open requests", d.tickets), d.tickets.map(ticket).join("") || empty("No request is open."), "open") +
+    sec("Answered", (a.tickets || []).filter(t => t.status !== "open").map(ticket).join("") || empty("Nothing has been answered yet."), "answered");
+
+  const q = (typed.q_history || "").toLowerCase();
+  const rows = changeRows(d.changes, d.names).filter(r => !q || r.toLowerCase().includes(q));
+  const flag = v => v ? "ON" : "OFF";
+  $("root26").innerHTML = panelHead("System Management", "Notifications, queries of the records and the state of the service.") +
+    sec("Notifications", '<div class="box" data-form><h3>Publish a notice</h3><div class="gov-form">' + govField("Title", "title", "", "text", "wide") + '<div class="gov-wide"><label>Message</label><textarea data-f="body" data-keep="n_body" rows="3" maxlength="1500"></textarea></div><div><label>Audience</label><select data-f="audience" data-keep="n_aud"><option value="all">Everyone</option><option value="governments">Governments</option><option value="pioneers">Pioneers</option></select></div></div><div><button class="btn-gold" data-action="admNotice">Publish</button></div></div>' +
+      (a.notices || []).map(n => '<div class="trk-box"><h3>' + escHtml(n.title) + ' <span class="tag">' + escHtml(n.withdrawn ? "withdrawn" : n.audience) + '</span></h3><p>' + escHtml(n.body) + '</p>' + (n.withdrawn ? "" : '<div class="gov-actions"><button class="btn-sec" data-action="admWithdraw" data-id="' + escHtml(n.id) + '">Withdraw</button></div>') + '</div>').join(""), "notices") +
+    sec("Decision history", '<div class="box"><h3>Search the latest 100 decisions</h3><div class="f-grid"><input data-keep="q_history" type="search" placeholder="Action, username or record" value="' + escHtml(typed.q_history || "") + '" /><div><button class="btn-sec" data-action="admSearch">Search</button></div></div></div>' + dataTable(["Time (UTC)", "Action", "By", "Record"], rows, "No decision matches."), "history") +
+    sec("System status", '<div class="trk-box"><ul><li>Network: ' + escHtml(adminInfo.network) + '</li><li>Database: ' + (adminInfo.database && adminInfo.database.loaded && !adminInfo.database.error ? "connected" : "NOT ready") + '</li><li>Contributions: ' + flag(adminInfo.contributionsEnabled) + '</li><li>Transfers to governments: ' + flag(a.transfersEnabled) + '</li><li>Sharing returns: ' + flag(a.returnsEnabled) + '</li><li>Outgoing wallet: ' + (adminInfo.payoutsEnabled ? "ready" : "not ready") + '</li></ul><p>Software upgrades are made by deploying new files on Render and GitHub, not from this page.</p><div class="gov-actions"><button class="btn-sec" data-action="govRefresh">Refresh all records</button></div></div>', "status");
+
+  ids.forEach(id => $(id).querySelectorAll("[data-keep]").forEach(el => { if (typed[el.dataset.keep] !== undefined && typed[el.dataset.keep] !== "") el.value = typed[el.dataset.keep]; }));
+}
+
+const adminPost = (body, msg) => govSend("/api/admin/gov", body, msg);
+/* The text is cleared before sending so a refreshed page does not restore it; a failed send puts it back. */
+async function sendCleared(el, body, msg) {
+  const fields = Array.from(el.closest("[data-form]").querySelectorAll("textarea[data-keep]")), values = fields.map(f => f.value);
+  fields.forEach(f => { f.value = ""; });
+  if (!(await adminPost(body, msg))) fields.forEach((f, i) => { f.value = values[i]; });
+}
+const adminOrg = id => adminData().orgs.find(o => o.id === id);
+Object.assign(ACTIONS, {
+  menu: () => document.querySelector("nav.tabs").classList.toggle("open"),
+  sub: (el) => {
+    const panel = document.querySelector(".panel.active"); if (!panel) return;
+    if (panel.id === "t7") closeDoc();
+    subSel[panel.id] = el.dataset.key; subApply(); window.scrollTo({ top: 0 });
+  },
+  go: (el) => goSection(el.dataset.go, el.dataset.key),
+  govContractDoc: (el) => {
+    const me = govState.me; if (!me || !me.org.contract) return;
+    const c = me.org.contract, waiting = c.status === "sent" || c.status === "returned";
+    if (waiting && me.role === "admin") govState.contractForm = govFormValues(el);
+    docShow(contractDocHtml(me.org, c, waiting ? govState.contractForm : c.form), "civic-legacy-agreement-" + c.ref + ".html", "Agreement " + c.ref);
+  },
+  govSubmitContract: async (el) => {
+    const c = govState.me.org.contract, form = govFormValues(el);
+    govState.contractForm = form;
+    const file = el.closest("[data-form]").querySelector('input[type="file"]').files[0];
+    if (FORM_FIELDS.some(x => !String(form[x[0]] || "").trim())) return notify("Fill in every field of the form.", "t-err");
+    if (!file) return notify("Choose the scanned, signed agreement.", "t-err");
+    if (file.size > 4 * 1024 * 1024) return notify("The file is larger than 4 MB.", "t-err");
+    el.disabled = true;
+    try { await govSend("/api/gov/contract/submit", { ref: c.ref, form, fileName: file.name, fileBase64: await readBase64(file) }, "Submitted. Civic Legacy will review it."); }
+    finally { el.disabled = false; }
+  },
+  govMyScan: () => openScan("/api/gov/contract/file", {}),
+  admScan: (el) => openScan("/api/admin/gov", { action: "contract_file", orgId: el.dataset.oid }),
+  admContractDoc: (el) => { const o = adminOrg(el.dataset.oid); docShow(contractDocHtml(o, o.contract), "civic-legacy-agreement-" + o.contract.ref + ".html", "Agreement " + o.contract.ref); },
+  admContractPreview: async (el) => {
+    const v = govFormValues(el);
+    const r = await govCall("/api/admin/gov", Object.assign({ action: "contract_preview" }, v));
+    if (!r.ok) return notify((r.data && r.data.error) || "Preview failed.", "t-err");
+    govState.preview = { orgId: v.orgId, sections: r.data.sections }; renderAdminPortal(); subApply();
+  },
+  admContractSend: async (el) => {
+    const v = govFormValues(el), o = adminOrg(v.orgId);
+    if (await uiConfirm({ tag: "Contract Management", title: "Send the agreement?", html: "It will appear in the portal of <strong>" + escHtml(o ? o.name : "") + "</strong>." })) { govState.preview = null; adminPost(Object.assign({ action: "contract_send" }, v), "Agreement sent."); }
+  },
+  admContractApprove: async (el) => { if (await uiConfirm({ tag: "Approvals", title: "Approve and activate?", html: "You confirm that you opened the scan and that it is properly signed. The government will be able to register projects." })) adminPost({ action: "contract_approve", orgId: el.dataset.oid, ref: el.dataset.ref }, "Government activated."); },
+  admContractReturn: (el) => adminPost({ action: "contract_return", orgId: el.dataset.oid, ref: el.dataset.ref, reason: govFormValues(el).reason }),
+  admReply: (el) => sendCleared(el, { action: "ticket_reply", ticketId: el.dataset.id, reply: govFormValues(el).reply }, "Reply sent."),
+  admNotice: (el) => sendCleared(el, Object.assign({ action: "publish_notice" }, govFormValues(el)), "Notice published."),
+  admWithdraw: (el) => adminPost({ action: "withdraw_notice", noticeId: el.dataset.id }),
+  admSearch: () => { renderAdminPortal(); subApply(); },
+  supportSend: async (el) => {
+    const v = govFormValues(el);
+    const r = await govCall("/api/support/send", v);
+    if (!r.ok) return notify((r.data && r.data.error) || "Your request was not sent.", "t-err");
+    el.closest("[data-form]").querySelectorAll("[data-f]").forEach(i => { i.value = ""; });
+    notify("Your request was sent.", "t-ok"); loadSupport();
+  }
+});
+
 
 /* ---------- start-up ---------- */
 window.addEventListener("DOMContentLoaded", async () => {
@@ -4560,6 +4781,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   renderAll();
   renderDocsLibrary();
+  subWatch();
   updateSessionUI();
   stmtPrefill();
 
