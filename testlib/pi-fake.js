@@ -39,6 +39,10 @@ function loadServer(opts) {
         return { rows: [] };
       }
       if (/FROM picivic_records/.test(sql)) return { rows: db.rows };
+      if (/INSERT INTO picivic_(votes|checkins)/.test(sql)) {
+        if (db.failWrites) throw new Error('simulated database failure');
+        return { rows: [{ uid: params[2] }] };
+      }
       return { rows: [] };
     }
   }
@@ -56,6 +60,9 @@ function loadServer(opts) {
     },
     post(url, body) {
       piCalls.push({ method: 'POST', url, body });
+      if (url.startsWith('https://translation.googleapis.com/')) {
+        return Promise.resolve({ data: { data: { translations: body.q.map(q => ({ translatedText: body.target + ':' + q })) } } });
+      }
       return paymentCall(url, 'POST');
     }
   };
