@@ -54,7 +54,8 @@ const API_TIMEOUT_MS = 15000;
     PI_WALLET_SEED         secret seed (starts with S) of the app wallet registered in the Pi Developer Portal
     ADMIN_PI_USERNAMES     comma-separated Pi usernames allowed to send payouts (default: duseismael)
     PILOT_AUTO_REFUND      "true" = pilot phase: every verified contribution is returned automatically
-    MAX_PAYOUT_PI          largest single manual payout (default 10)
+    MAX_PAYOUT_PI          largest single manual payout (default 10). Government transfers are NOT limited by it.
+    MAINNET_TRANSFERS_ENABLED  'true' lets the platform admin send funded amounts to governments on Mainnet (default off)
     DAILY_PAYOUT_CAP_PI    largest total of manual bonus payouts per UTC day (default 50)
 */
 const PI_WALLET_SEED = process.env.PI_WALLET_SEED || '';
@@ -104,6 +105,9 @@ if (!CONTRIBUTIONS_ENABLED) {
     '[SAFETY] Mainnet contributions are PAUSED (set MAINNET_CONTRIBUTIONS_ENABLED=true to open them).'
   );
 }
+const MAINNET_TRANSFERS_ENABLED = process.env.MAINNET_TRANSFERS_ENABLED === 'true';
+const TRANSFERS_ENABLED = NETWORK === 'testnet' || MAINNET_TRANSFERS_ENABLED;
+const testHooks = { runPayout: null, payoutsEnabled: null };
 const MAX_PAYOUT_PI = Number(process.env.MAX_PAYOUT_PI) > 0
   ? Number(process.env.MAX_PAYOUT_PI)
   : 10;
@@ -1457,6 +1461,8 @@ app.post('/api/payments/incomplete', async (req, res) => {
    wallet, so every payout goes through a single serial queue.
    ====================================================================== */
 const payoutRecords = new Map();
+const govTransfers = new Map();   /* 3D: funded project -> government representative */
+const govRates = new Map();       /* 3D: currency -> indicative Pi rate, set by the platform admin */
 const knownUsers = new Map();
 const activityLog = [];          /* newest first, in memory (last 300) */
 const activityPending = [];      /* waiting to be written to the database */
@@ -1499,6 +1505,7 @@ function walletPublicKey() {
 }
 
 function payoutsEnabled() {
+  if (testHooks.payoutsEnabled) return testHooks.payoutsEnabled();
   return Boolean(PI_API_KEY && PI_WALLET_SEED && walletPublicKey());
 }
 
@@ -1831,7 +1838,7 @@ async function runPayout(record) {
 function requestPayout(options) {
   const uid = String(options.uid || '').trim();
   const amount = r7(Number(options.amount));
-  const kind = options.kind === 'pilot-refund' ? 'pilot-refund' : 'bonus';
+  const kind = options.kind === 'pilot-refund' ? 'pilot-refund' : (options.kind === 'gov-transfer' ? 'gov-transfer' : 'bonus');
 
   if (kind === 'pilot-refund' && NETWORK !== 'testnet') {
     const error = new Error('Automatic refunds are available on Testnet only.');
@@ -1884,6 +1891,19 @@ function requestPayout(options) {
     }
   }
 
+  if (kind === 'gov-transfer') {
+    if (!options.relatedPaymentId) {
+      const error = new Error('A government transfer needs its transfer id.');
+      error.status = 400;
+      throw error;
+    }
+    for (const record of payoutRecords.values()) {
+      if (record.kind === 'gov-transfer' && record.relatedPaymentId === options.relatedPaymentId && record.status !== 'failed') {
+        return { record, done: Promise.resolve(record) };
+      }
+    }
+  }
+
   if (kind === 'pilot-refund' && options.relatedPaymentId) {
     for (const record of payoutRecords.values()) {
       if (
@@ -1917,7 +1937,7 @@ function requestPayout(options) {
   payoutRecords.set(record.id, record);
   auditPayout('queued', record);
 
-  const done = enqueuePayout(() => runPayout(record));
+  const done = enqueuePayout(() => (testHooks.runPayout ? testHooks.runPayout(record) : runPayout(record)));
   done.catch(() => {});
 
   return { record, done };
@@ -2308,7 +2328,8 @@ function publicOrg(org) {
     status: org.status,
     agreement: org.agreement
       ? { ref: org.agreement.ref, signedOn: org.agreement.signedOn }
-      : null
+      : null,
+    receiver: publicReceiver(org)
   };
 }
 
@@ -2324,6 +2345,11 @@ function govProjectView(project) {
     maxCap: project.maxCap,
     status: project.status,
     rejectReason: project.rejectReason || '',
+    currency: project.currency || null,
+    targetLocal: project.targetLocal || null,
+    minLocal: project.minLocal || null,
+    maxLocal: project.maxLocal || null,
+    rate: project.rate || null,
     milestones: project.milestones,
     spending: project.spending,
     createdAt: project.createdAt,
@@ -2344,6 +2370,7 @@ function trackerProject(project) {
   return Object.assign(govProjectView(project), {
     rejectReason: undefined,
     funding: fundingInfo(project),
+    settlement: (() => { const t = transferFor(project.id); return t ? { state: t.status, amount: t.amount, txid: t.status === 'paid' ? t.txid : null } : { state: 'none', amount: 0, txid: null }; })(),
     org: org
       ? {
           name: org.name,
@@ -2355,6 +2382,68 @@ function trackerProject(project) {
       : null,
     history
   });
+}
+
+/* ---- 3D: national currency (indicative rate), receiver and transfers ---- */
+const RATE_SOURCES = ['indicative', 'market'];
+function cleanCurrency(value) {
+  const code = String(value || '').trim().toUpperCase();
+  return /^[A-Z]{3,5}$/.test(code) ? code : '';
+}
+function publicRate(rate) {
+  return rate ? { currency: rate.currency, localPerPi: rate.localPerPi, asOf: rate.asOf, source: rate.source } : null;
+}
+/* Money terms in a national currency are converted with the CURRENT indicative rate. Pi amounts are what the payment checks use. */
+function termsFromBody(body) {
+  const currency = cleanCurrency(body.currency);
+  if (!currency) return readProjectTerms(body);
+
+  const rate = govRates.get(currency);
+  if (!rate) return { error: 'No indicative rate for ' + currency + ' has been set by Civic Legacy yet.' };
+
+  const targetLocal = Number(body.targetLocal);
+  const minLocal = Number(body.minLocal);
+  const maxLocal = Number(body.maxLocal);
+  if (![targetLocal, minLocal, maxLocal].every(n => Number.isFinite(n) && n > 0)) {
+    return { error: 'Target, minimum and maximum per person must be numbers above 0 in ' + currency + '.' };
+  }
+
+  const terms = readProjectTerms({
+    target: targetLocal / rate.localPerPi,
+    minStake: minLocal / rate.localPerPi,
+    maxCap: maxLocal / rate.localPerPi
+  });
+  if (terms.error) return terms;
+
+  return Object.assign(terms, { currency, targetLocal, minLocal, maxLocal, rate: publicRate(rate) });
+}
+function transferView(transfer) {
+  return transfer ? {
+    id: transfer.id, projectId: transfer.projectId, orgId: transfer.orgId, amount: transfer.amount, status: transfer.status,
+    requestedBy: transfer.requestedBy, approvedBy: transfer.approvedBy || null, reason: transfer.reason || '',
+    txid: transfer.status === 'paid' ? transfer.txid : null, error: transfer.error || null,
+    createdAt: transfer.createdAt, updatedAt: transfer.updatedAt
+  } : null;
+}
+function transferFor(projectId) {
+  let found = null;
+  for (const transfer of govTransfers.values()) {
+    if (transfer.projectId === projectId && transfer.status !== 'rejected') {
+      if (!found || transfer.createdAt > found.createdAt) found = transfer;
+    }
+  }
+  return found;
+}
+function findUidByUsername(username) {
+  const wanted = String(username || '').replace(/^@/, '').toLowerCase();
+  for (const [uid, known] of knownUsers) {
+    if (known && String(known.username || '').toLowerCase() === wanted) return uid;
+  }
+  return null;
+}
+function publicReceiver(org) {
+  const r = org && org.receiver;
+  return r ? { username: r.username, status: r.status, note: r.note || '', submittedAt: r.submittedAt, reviewedAt: r.reviewedAt || null } : null;
 }
 
 function readProjectTerms(body) {
@@ -2452,8 +2541,10 @@ app.post('/api/gov/me', async (req, res) => {
     active: found.active,
     org: publicOrg(found.org),
     projects: found.active
-      ? Array.from(govProjects.values()).filter(p => p.orgId === found.org.id).map(p => Object.assign(govProjectView(p), { funding: fundingInfo(p) }))
-      : []
+      ? Array.from(govProjects.values()).filter(p => p.orgId === found.org.id).map(p => Object.assign(govProjectView(p), { funding: fundingInfo(p), transfer: transferView(transferFor(p.id)) }))
+      : [],
+    rates: Array.from(govRates.values()).map(publicRate),
+    transfersEnabled: TRANSFERS_ENABLED
   });
 });
 
@@ -2516,8 +2607,9 @@ app.post('/api/gov/project', async (req, res) => {
       project.title = title;
       project.description = description;
     } else {
-      const terms = readProjectTerms(body);
+      const terms = termsFromBody(body);
       if (terms.error) return res.status(400).json({ error: terms.error });
+      ['currency', 'targetLocal', 'minLocal', 'maxLocal', 'rate'].forEach(k => { delete project[k]; });
       Object.assign(project, terms, { title, sector, description });
       if (project.status === 'rejected') project.status = 'draft';
     }
@@ -2527,7 +2619,7 @@ app.post('/api/gov/project', async (req, res) => {
     return res.status(200).json({ project: govProjectView(project) });
   }
 
-  const terms = readProjectTerms(body);
+  const terms = termsFromBody(body);
   if (terms.error) return res.status(400).json({ error: terms.error });
 
   const project = {
@@ -2539,6 +2631,11 @@ app.post('/api/gov/project', async (req, res) => {
     target: terms.target,
     minStake: terms.minStake,
     maxCap: terms.maxCap,
+    currency: terms.currency || null,
+    targetLocal: terms.targetLocal || null,
+    minLocal: terms.minLocal || null,
+    maxLocal: terms.maxLocal || null,
+    rate: terms.rate || null,
     status: 'draft',
     funding: 'closed',
     rejectReason: '',
@@ -2550,6 +2647,52 @@ app.post('/api/gov/project', async (req, res) => {
   govProjects.set(project.id, project);
   recordChange(ctx.actor, 'project_created', 'project', project.id, null, govProjectView(project));
   res.status(200).json({ project: govProjectView(project) });
+});
+
+
+/* 3D: the government admin names ONE Pioneer account that receives the funds. The platform admin must approve it. */
+app.post('/api/gov/receiver', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const ctx = await requireGovMember(req, res, true);
+  if (!ctx) return;
+
+  const username = String((req.body || {}).username || '').trim().replace(/^@/, '');
+  if (!/^[A-Za-z0-9_.-]{1,50}$/.test(username)) return res.status(400).json({ error: 'A valid Pi username is required.' });
+
+  for (const transfer of govTransfers.values()) {
+    if (transfer.orgId === ctx.org.id && (transfer.status === 'sending' || transfer.status === 'needs_review')) {
+      return res.status(409).json({ error: 'A transfer is in progress. The receiving account cannot change now.' });
+    }
+  }
+
+  const before = plainCopy(ctx.org.receiver || null);
+  ctx.org.receiver = { username, uid: null, status: 'pending', submittedBy: ctx.actor.username, submittedAt: Date.now(), reviewedBy: null, reviewedAt: null, note: '' };
+  recordChange(ctx.actor, 'receiver_submitted', 'org', ctx.org.id, before, ctx.org.receiver);
+  res.status(200).json({ receiver: publicReceiver(ctx.org) });
+});
+
+/* Staff or admin ask for the funded amount of a FULL project to be sent. Nothing is sent until the platform admin approves. */
+app.post('/api/gov/transfer', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const ctx = await requireGovMember(req, res, false);
+  if (!ctx) return;
+
+  const project = ownProject(ctx, (req.body || {}).projectId);
+  if (!project) return res.status(404).json({ error: 'Project not found in your organisation.' });
+  if (project.status !== 'approved') return res.status(409).json({ error: 'Only an approved project can request a transfer.' });
+  if (fundingInfo(project).state !== 'full') return res.status(409).json({ error: 'The funding target has not been reached.' });
+  if (!ctx.org.receiver || ctx.org.receiver.status !== 'approved') return res.status(409).json({ error: 'The receiving account has not been approved yet.' });
+  if (transferFor(project.id)) return res.status(409).json({ error: 'A transfer was already requested for this project.' });
+
+  const entry = projectCatalog.get(project.id);
+  const transfer = {
+    id: newGovId('gt_'), projectId: project.id, orgId: ctx.org.id, amount: r7(entry.raised), status: 'requested',
+    requestedBy: ctx.actor.username, approvedBy: null, reason: '', txid: null, payoutId: null, error: null,
+    createdAt: Date.now(), updatedAt: Date.now()
+  };
+  govTransfers.set(transfer.id, transfer);
+  recordChange(ctx.actor, 'transfer_requested', 'project', project.id, null, transferView(transfer));
+  res.status(200).json({ transfer: transferView(transfer) });
 });
 
 /* Two-person rule: staff prepare a project, only a government ADMIN submits it for review. */
@@ -2652,7 +2795,10 @@ function adminGovList() {
   return {
     orgs: Array.from(govOrgs.values()),
     projects: Array.from(govProjects.values()).map(project => Object.assign(govProjectView(project), { orgId: project.orgId, funding: fundingInfo(project), fundingFlag: project.funding || 'closed' })),
-    changes: Array.from(changeLog.values()).sort((a, b) => b.seq - a.seq).slice(0, 100)
+    changes: Array.from(changeLog.values()).sort((a, b) => b.seq - a.seq).slice(0, 100),
+    transfers: Array.from(govTransfers.values()).sort((a, b) => b.createdAt - a.createdAt).map(transferView),
+    rates: Array.from(govRates.values()),
+    transfersEnabled: TRANSFERS_ENABLED
   };
 }
 
@@ -2746,11 +2892,117 @@ app.post('/api/admin/gov', async (req, res) => {
       return res.status(409).json({ error: 'The organisation is not active.' });
     }
     const before = govProjectView(project);
+    if (action === 'approve_project' && project.currency) {
+      /* The Pi target is fixed NOW from the current indicative rate, then frozen. */
+      const fixed = termsFromBody({ currency: project.currency, targetLocal: project.targetLocal, minLocal: project.minLocal, maxLocal: project.maxLocal });
+      if (fixed.error) return res.status(409).json({ error: fixed.error });
+      Object.assign(project, fixed);
+    }
     project.status = action === 'approve_project' ? 'approved' : 'rejected';
     project.rejectReason = action === 'reject_project' ? cleanText(body.reason, 300) : '';
     project.updatedAt = Date.now();
     recordChange(actor, action, 'project', project.id, before, govProjectView(project));
     return res.status(200).json({ project: govProjectView(project) });
+  }
+
+
+  if (action === 'set_rate') {
+    const currency = cleanCurrency(body.currency);
+    const localPerPi = Number(body.localPerPi);
+    const asOf = cleanDate(body.asOf);
+    const source = RATE_SOURCES.includes(body.source) ? body.source : 'indicative';
+    if (!currency || !Number.isFinite(localPerPi) || localPerPi <= 0 || localPerPi > 1e12 || !asOf) {
+      return res.status(400).json({ error: 'Currency (e.g. RWF), a rate above 0 and a date (2027-01-31) are required.' });
+    }
+    const before = plainCopy(govRates.get(currency) || null);
+    const rate = { currency, localPerPi: r7(localPerPi), asOf, source, setBy: user.username, updatedAt: Date.now() };
+    govRates.set(currency, rate);
+    recordChange(actor, 'rate_set', 'rate', currency, before, rate);
+    return res.status(200).json({ rate });
+  }
+
+  if (action === 'approve_receiver' || action === 'reject_receiver') {
+    if (!needOrg()) return;
+    const receiver = org.receiver;
+    if (!receiver || receiver.status !== 'pending') return res.status(409).json({ error: 'There is no receiving account waiting for review.' });
+    const before = plainCopy(receiver);
+    if (action === 'approve_receiver') {
+      if (org.status !== 'active') return res.status(409).json({ error: 'The organisation is not active (agreement not recorded, or suspended).' });
+      const uid = findUidByUsername(receiver.username);
+      if (!uid) return res.status(409).json({ error: 'This Pioneer has not signed in to the app yet. Ask them to sign in once, then approve.' });
+      receiver.uid = uid;
+      receiver.status = 'approved';
+    } else {
+      receiver.status = 'rejected';
+      receiver.note = cleanText(body.reason, 300);
+    }
+    receiver.reviewedBy = user.username;
+    receiver.reviewedAt = Date.now();
+    recordChange(actor, action, 'org', org.id, before, receiver);
+    return res.status(200).json({ receiver: publicReceiver(org) });
+  }
+
+  if (action === 'approve_transfer' || action === 'reject_transfer') {
+    const transfer = govTransfers.get(String(body.transferId || ''));
+    if (!transfer) return res.status(404).json({ error: 'Transfer not found.' });
+
+    if (action === 'reject_transfer') {
+      if (transfer.status !== 'requested') return res.status(409).json({ error: 'Only a requested transfer can be rejected.' });
+      const before = transferView(transfer);
+      transfer.status = 'rejected';
+      transfer.reason = cleanText(body.reason, 300);
+      transfer.updatedAt = Date.now();
+      recordChange(actor, action, 'project', transfer.projectId, before, transferView(transfer));
+      return res.status(200).json({ transfer: transferView(transfer) });
+    }
+
+    if (transfer.status !== 'requested' && transfer.status !== 'failed') {
+      return res.status(409).json({ error: 'Only a requested or failed transfer can be approved. A transfer under review must be checked in the app wallet first.' });
+    }
+    if (!TRANSFERS_ENABLED) return res.status(403).json({ error: 'Transfers to governments are switched off on Mainnet (MAINNET_TRANSFERS_ENABLED).' });
+    if (!payoutsEnabled()) return res.status(503).json({ error: 'Outgoing wallet is not ready: set PI_API_KEY and PI_WALLET_SEED on the server and install the Stellar package.' });
+
+    const owner = govOrgs.get(transfer.orgId);
+    const project = govProjects.get(transfer.projectId);
+    const entry = projectCatalog.get(transfer.projectId);
+    if (!owner || owner.status !== 'active' || !project || project.status !== 'approved') return res.status(409).json({ error: 'The organisation or project is no longer active.' });
+    if (!owner.receiver || owner.receiver.status !== 'approved' || !owner.receiver.uid) return res.status(409).json({ error: 'The receiving account is not approved.' });
+    if (!entry || !(entry.raised >= entry.target - 1e-9) || Math.abs(entry.raised - transfer.amount) > 1e-6) {
+      return res.status(409).json({ error: 'The funded amount does not match the transfer. Check the project funding first.' });
+    }
+
+    const before = transferView(transfer);
+    transfer.status = 'sending';
+    transfer.approvedBy = user.username;
+    transfer.error = null;
+    transfer.updatedAt = Date.now();
+
+    try {
+      const { record, done } = requestPayout({
+        uid: owner.receiver.uid, username: owner.receiver.username, amount: transfer.amount, kind: 'gov-transfer',
+        memo: ('Civic Legacy funding: ' + project.title).slice(0, 100), relatedPaymentId: transfer.id, requestedBy: user.username
+      });
+      transfer.payoutId = record.id;
+      await done;
+      transfer.updatedAt = Date.now();
+      if (record.status === 'completed' && record.txid) {
+        transfer.status = 'paid';
+        transfer.txid = record.txid;
+      } else if (record.status === 'failed') {
+        transfer.status = 'failed';
+        transfer.error = record.error || 'The payment failed.';
+      } else {
+        transfer.status = 'needs_review';
+        transfer.error = record.error || 'The payment must be checked in the app wallet.';
+      }
+    } catch (error) {
+      transfer.status = 'failed';
+      transfer.error = String(error.message || 'Transfer failed.').slice(0, 240);
+      transfer.updatedAt = Date.now();
+    }
+
+    recordChange(actor, action, 'project', transfer.projectId, before, transferView(transfer));
+    return res.status(transfer.status === 'paid' ? 200 : 502).json({ transfer: transferView(transfer) });
   }
 
   if (action === 'open_funding' || action === 'close_funding') {
@@ -2862,7 +3114,7 @@ const dbState = {
 let dbPool = null;
 let dbFlushing = false;
 let dbStarting = false;
-const dbSaved = { payment: new Map(), payout: new Map(), user: new Map(), gov: new Map(), govproject: new Map(), change: new Map() };
+const dbSaved = { payment: new Map(), payout: new Map(), user: new Map(), gov: new Map(), govproject: new Map(), change: new Map(), transfer: new Map(), rate: new Map() };
 
 function databaseStatus() {
   return {
@@ -3015,6 +3267,14 @@ async function dbLoad() {
     } else if (row.kind === 'user') knownUsers.set(row.id, data);
     else if (row.kind === 'gov') govOrgs.set(row.id, data);
     else if (row.kind === 'govproject') govProjects.set(row.id, data);
+    else if (row.kind === 'rate') govRates.set(row.id, data);
+    else if (row.kind === 'transfer') {
+      if (data.status === 'sending') {
+        data.status = 'needs_review';
+        data.error = 'The server restarted while this transfer was in progress. Check the app wallet before doing anything else.';
+      }
+      govTransfers.set(row.id, data);
+    }
     else if (row.kind === 'change') {
       changeLog.set(row.id, data);
       if (Number(data.seq) > changeSeq) changeSeq = Number(data.seq);
@@ -3059,7 +3319,9 @@ async function dbFlush() {
       ['user', knownUsers],
       ['gov', govOrgs],
       ['govproject', govProjects],
-      ['change', changeLog]
+      ['change', changeLog],
+      ['transfer', govTransfers],
+      ['rate', govRates]
     ];
 
     for (const [kind, map] of groups) {
@@ -3189,6 +3451,9 @@ module.exports = {
   projectCatalog,
   paymentRecords,
   payoutRecords,
+  govTransfers,
+  govRates,
+  testHooks,
   knownUsers,
   activityLog,
   requestPayout,
