@@ -30,8 +30,8 @@ async function mk(browser, host, back, tracker, trackerStatus, ua) {
   });
   await page.goto("https://" + host + "/"); await page.waitForTimeout(1200); return { page, errs };
 }
-const MAIN = ["apppiciviclegacy0989.pinet.com", "dusengimana-github-io.onrender.com"];
-const TEST = ["apppiciviclegacy1588.pinet.com", "picivic-testnet-backend.onrender.com"];
+const MAIN = ["appciviclegacy0989.pinet.com", "dusengimana-github-io.onrender.com"];
+const TEST = ["appciviclegacy1588.pinet.com", "picivic-testnet-backend.onrender.com"];
 async function walk(page) { for (const t of ["t0", "t1", "t2", "t3", "t4", "t5", "t7"]) { await page.evaluate(id => openTab(id), t); await page.waitForTimeout(60); } }
 (async () => {
   const browser = await chromium.launch();

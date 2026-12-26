@@ -16,34 +16,28 @@ const PI_API_KEY = process.env.PI_API_KEY;
     NETWORK=testnet              -> use the Testnet app's PI_API_KEY and Testnet wallet seed
   Run Mainnet and Testnet as TWO separate Render services; never mix keys or seeds.
 */
-const NETWORK =
-  String(process.env.NETWORK || 'mainnet').trim().toLowerCase() === 'testnet'
-    ? 'testnet'
-    : 'mainnet';
+const RAW_NETWORK = String(process.env.NETWORK || '').trim();
+if (!['mainnet', 'testnet'].includes(RAW_NETWORK.toLowerCase())) {
+  throw new Error(
+    'FATAL: NETWORK must be explicitly set to MAINNET or TESTNET. ' +
+    'Missing or invalid NETWORK is unsafe.'
+  );
+}
+const NETWORK = RAW_NETWORK.toLowerCase();
 
 const BASE_ALLOWED_ORIGINS = NETWORK === 'testnet'
-  ? ['https://picivic-testnet.github.io']
+  ? [
+      'https://picivic-testnet.github.io',
+      'https://appciviclegacy1588.pinet.com',
+      'https://picivic-testnet-backend.onrender.com'
+    ]
   : [
       'https://appciviclegacy0989.pinet.com',
-      'https://apppiciviclegacy0989.pinet.com',
-      'https://apppiciviclegacy0618.pinet.com',
       'https://dusengimana.github.io',
       'https://dusengimana-github-io.onrender.com'
     ];
 
-/*
-  Extra origins can be added WITHOUT editing code: set the ALLOWED_ORIGINS
-  environment variable on Render to a comma-separated list of https origins.
-  The built-in origins above are always kept, so the live app cannot be locked out.
-*/
-const EXTRA_ORIGINS = String(process.env.ALLOWED_ORIGINS || '')
-  .split(',')
-  .map(origin => origin.trim().replace(/\/+$/, ''))
-  .filter(origin => /^https:\/\/[^\s/]+$/.test(origin));
-
-const ALLOWED_ORIGINS = Array.from(
-  new Set(BASE_ALLOWED_ORIGINS.concat(EXTRA_ORIGINS))
-);
+const ALLOWED_ORIGINS = Array.from(new Set(BASE_ALLOWED_ORIGINS));
 
 const MAX_BODY_BYTES = '64kb';
 const API_TIMEOUT_MS = 15000;
@@ -1125,6 +1119,7 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'online',
     service: 'Civic Legacy Pi Payment API',
+    environment: NETWORK.toUpperCase(),
     financialOperationsEnabled:
       Boolean(PI_API_KEY),
     paymentApiKeyConfigured:
@@ -2351,6 +2346,7 @@ app.post('/api/admin/payout/resolve', async (req, res) => {
     return res.status(400).json({ resolved: false, error: "outcome must be 'sent' (with txid) or 'not_sent'." });
   }
 
+  syncTransfer(record);
   auditPayout('resolved_by_' + admin.username, record);
   logActivity('payout_resolved', record.uid, admin.username, `${record.id} ${outcome} -> ${record.status}`);
   const saved = await persistNow();
@@ -2395,6 +2391,11 @@ app.post('/api/admin/payout/retry', async (req, res) => {
 
   if (!paymentsStorageReady()) return storageUnavailable(res, 'sent');
 
+  /* A failed government transfer is sent again only from the transfer itself, never twice. */
+  if (record.kind === 'gov-transfer' && record.status === 'failed') {
+    return res.status(409).json({ sent: false, error: 'Use "Approve and send" on the transfer in the Government portal.' });
+  }
+
   if (record.kind === 'bonus' && record.status === 'failed') {
     const today = utcDay();
     const sentToday = Array.from(payoutRecords.values())
@@ -2417,6 +2418,10 @@ app.post('/api/admin/payout/retry', async (req, res) => {
   record.status = 'queued';
   const done = enqueuePayout(() => runPayout(record));
   await done.catch(() => {});
+  syncTransfer(record);
+  if (!(await persistNow())) {
+    return res.status(503).json({ sent: false, code: 'RECORD_NOT_SAVED', error: 'The result could not be saved. Check the app wallet.' });
+  }
 
   res.status(record.status === 'completed' ? 200 : 502).json({
     sent: record.status === 'completed',
@@ -2626,6 +2631,42 @@ function transferView(transfer) {
     createdAt: transfer.createdAt, updatedAt: transfer.updatedAt
   } : null;
 }
+/* Keeps a government transfer in step with the payout that carries it. */
+function syncTransfer(record) {
+  if (!record || record.kind !== 'gov-transfer') return;
+  const transfer = govTransfers.get(record.relatedPaymentId);
+  if (!transfer || transfer.status === 'paid' || transfer.status === 'rejected') return;
+
+  if (record.status === 'completed' && record.txid) {
+    transfer.status = 'paid';
+    transfer.txid = record.txid;
+    transfer.error = null;
+  } else if (record.status === 'failed') {
+    transfer.status = 'failed';
+    transfer.error = record.error || 'The payment failed.';
+  } else {
+    transfer.status = 'needs_review';
+  }
+  transfer.payoutId = record.id;
+  transfer.updatedAt = Date.now();
+}
+
+/* After a restart. A payout is stored before it is submitted, so no payout record means nothing was sent. */
+function reconcileTransfers() {
+  for (const transfer of govTransfers.values()) {
+    if (transfer.status !== 'needs_review' && transfer.status !== 'sending') continue;
+
+    const live = Array.from(payoutRecords.values()).find(record =>
+      record.kind === 'gov-transfer' && record.relatedPaymentId === transfer.id && record.status !== 'failed');
+
+    if (live) syncTransfer(live);
+    else if (transfer.savedFirst) {
+      transfer.status = 'failed';
+      transfer.error = 'The server restarted before anything was sent. It can be approved again.';
+    }
+  }
+}
+
 function transferFor(projectId) {
   let found = null;
   for (const transfer of govTransfers.values()) {
@@ -2886,6 +2927,7 @@ app.post('/api/gov/receiver', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const ctx = await requireGovMember(req, res, true);
   if (!ctx) return;
+  if (govStorageBlocked(res)) return;
 
   const username = String((req.body || {}).username || '').trim().replace(/^@/, '');
   if (!/^[A-Za-z0-9_.-]{1,50}$/.test(username)) return res.status(400).json({ error: 'A valid Pi username is required.' });
@@ -2899,7 +2941,7 @@ app.post('/api/gov/receiver', async (req, res) => {
   const before = plainCopy(ctx.org.receiver || null);
   ctx.org.receiver = { username, uid: null, status: 'pending', submittedBy: ctx.actor.username, submittedAt: Date.now(), reviewedBy: null, reviewedAt: null, note: '' };
   recordChange(ctx.actor, 'receiver_submitted', 'org', ctx.org.id, before, ctx.org.receiver);
-  res.status(200).json({ receiver: publicReceiver(ctx.org) });
+  return sendSaved(res, { receiver: publicReceiver(ctx.org) });
 });
 
 /* Staff or admin ask for the funded amount of a FULL project to be sent. Nothing is sent until the platform admin approves. */
@@ -2907,6 +2949,7 @@ app.post('/api/gov/transfer', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const ctx = await requireGovMember(req, res, false);
   if (!ctx) return;
+  if (govStorageBlocked(res)) return;
 
   const project = ownProject(ctx, (req.body || {}).projectId);
   if (!project) return res.status(404).json({ error: 'Project not found in your organisation.' });
@@ -2923,7 +2966,7 @@ app.post('/api/gov/transfer', async (req, res) => {
   };
   govTransfers.set(transfer.id, transfer);
   recordChange(ctx.actor, 'transfer_requested', 'project', project.id, null, transferView(transfer));
-  res.status(200).json({ transfer: transferView(transfer) });
+  return sendSaved(res, { transfer: transferView(transfer) });
 });
 
 /* Two-person rule: staff prepare a project, only a government ADMIN submits it for review. */
@@ -3154,7 +3197,7 @@ app.post('/api/admin/gov', async (req, res) => {
     const rate = { currency, localPerPi: r7(localPerPi), asOf, source, setBy: user.username, updatedAt: Date.now() };
     govRates.set(currency, rate);
     recordChange(actor, 'rate_set', 'rate', currency, before, rate);
-    return res.status(200).json({ rate });
+    return sendSaved(res, { rate });
   }
 
   if (action === 'approve_receiver' || action === 'reject_receiver') {
@@ -3175,7 +3218,7 @@ app.post('/api/admin/gov', async (req, res) => {
     receiver.reviewedBy = user.username;
     receiver.reviewedAt = Date.now();
     recordChange(actor, action, 'org', org.id, before, receiver);
-    return res.status(200).json({ receiver: publicReceiver(org) });
+    return sendSaved(res, { receiver: publicReceiver(org) });
   }
 
   if (action === 'approve_transfer' || action === 'reject_transfer') {
@@ -3189,7 +3232,7 @@ app.post('/api/admin/gov', async (req, res) => {
       transfer.reason = cleanText(body.reason, 300);
       transfer.updatedAt = Date.now();
       recordChange(actor, action, 'project', transfer.projectId, before, transferView(transfer));
-      return res.status(200).json({ transfer: transferView(transfer) });
+      return sendSaved(res, { transfer: transferView(transfer) });
     }
 
     if (transfer.status !== 'requested' && transfer.status !== 'failed') {
@@ -3212,6 +3255,14 @@ app.post('/api/admin/gov', async (req, res) => {
     transfer.approvedBy = user.username;
     transfer.error = null;
     transfer.updatedAt = Date.now();
+    transfer.savedFirst = true;
+
+    /* Stored as "sending" BEFORE any money can move. */
+    if (!(await persistNow())) {
+      transfer.status = before.status;
+      transfer.approvedBy = null;
+      return res.status(503).json({ code: 'RECORD_NOT_SAVED', error: 'The approval could not be saved, so nothing was sent.' });
+    }
 
     try {
       const { record, done } = requestPayout({
@@ -3238,6 +3289,13 @@ app.post('/api/admin/gov', async (req, res) => {
     }
 
     recordChange(actor, action, 'project', transfer.projectId, before, transferView(transfer));
+    if (!(await persistNow())) {
+      return res.status(503).json({
+        code: 'RECORD_NOT_SAVED',
+        error: 'The result could not be saved. Check the app wallet before doing anything else.',
+        transfer: transferView(transfer)
+      });
+    }
     return res.status(transfer.status === 'paid' ? 200 : 502).json({ transfer: transferView(transfer) });
   }
 
@@ -3540,6 +3598,8 @@ async function dbLoad() {
       detail: row.detail || ''
     });
   }
+
+  reconcileTransfers();
 
   console.log(
     `[DB] loaded ${paymentRecords.size} payments, ${payoutRecords.size} payouts, ` +

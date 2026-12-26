@@ -1,13 +1,13 @@
 {
-  "name": "picivic-backend",
+  "name": "civic-legacy-testnet-frontend",
   "version": "2.0.0",
-  "description": "PiCivic Legacy backend: Pi payment verification and App-to-User payout API (Express). One code base for the separate Mainnet and Testnet services, selected by the NETWORK variable.",
+  "description": "Civic Legacy Testnet frontend and application server.",
   "private": true,
   "main": "server.js",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/DUSENGIMANA/dusengimana.github.io.git"
+    "url": "git+https://github.com/picivic-testnet/picivic-testnet.github.io.git"
   },
   "engines": {
     "node": "24.x"

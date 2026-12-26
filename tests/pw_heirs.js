@@ -105,7 +105,7 @@ const openT6 = async page => { await page.click('.tab[data-tab="t6"]'); await pa
   ok(b.errs.length === 0, "B3 no page errors" + (b.errs.length ? ": " + b.errs.join(" | ") : ""));
 
   // ---- C: Mainnet host in Pi Browser, mocked server ----
-  const c = await mk(browser, "https://apppiciviclegacy0989.pinet.com/", { ua: PIUA });
+  const c = await mk(browser, "https://appciviclegacy0989.pinet.com/", { ua: PIUA });
   ok((await c.page.textContent("#envBadge")).toLowerCase().includes("mainnet"), "C0 pinet host = Mainnet");
   await c.page.click("#authBtn"); await c.page.waitForTimeout(900);
   ok(!(await c.page.evaluate(() => { const t = document.querySelector('.tab[data-tab="t6"]'); return getComputedStyle(t).display !== "none"; })), "C1 Mainnet: family-records tab is hidden");

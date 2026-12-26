@@ -4,7 +4,7 @@ const html = fs.readFileSync(process.env.INDEX_FILE, "utf8");
 const PIUA = "Mozilla/5.0 (Linux; Android 13) PiBrowser/1.0 Chrome/120 Mobile";
 let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 const sdk = `window.Pi={init(){},authenticate:async()=>({accessToken:"tok",user:{uid:"u1",username:"alice"}}),createPayment(){}};`;
-const HOST = "apppiciviclegacy1588.pinet.com", BACK = "picivic-testnet-backend.onrender.com";
+const HOST = "appciviclegacy1588.pinet.com", BACK = "picivic-testnet-backend.onrender.com";
 const PROJ = { id: "gp_1", orgId: "go_1", title: "Village <b>well</b>", sector: "Water", description: "d", target: 1000, minStake: 10, maxCap: 250, status: "draft", rejectReason: "",
   milestones: [{ id: "m1", title: "Survey", planned: "2027-02-01", actual: null, status: "In progress" }],
   spending: [{ id: "s1", date: "2027-02-02", amount: 5, purpose: "Survey", evidence: "ref-1", verification: null }, { id: "s2", date: "2027-02-03", amount: 6, purpose: "Pump", evidence: "ref-2", verification: { by: "Auditor", org: "AC", date: "2027-02-04" } }] };

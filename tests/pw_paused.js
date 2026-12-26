@@ -30,7 +30,7 @@ async function mk(browser, config, approve) {
     if (u.hostname.endsWith("pinet.com")) return r.fulfill({ contentType: "text/html", body: html });
     return r.abort();
   });
-  await page.goto("https://apppiciviclegacy0989.pinet.com/");
+  await page.goto("https://appciviclegacy0989.pinet.com/");
   await page.waitForTimeout(900);
   /* Mainnet starts with NO projects; add one registered project and one open vote so the screens can be checked. */
   await page.evaluate(() => { registeredCountries.push({ country: "Testland", ministry: "Ministry", status: "Active", announcedCount: 1, projects: ["Well"] });

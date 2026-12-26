@@ -26,8 +26,8 @@ const allText = p => p.evaluate(() => { const c = document.body.cloneNode(true);
   const browser = await chromium.launch();
   for (const [name, host, back, cfg, ua] of [
     ["Demo", "example.test", "x", {}, "Mozilla/5.0 Chrome/120"],
-    ["Testnet", "apppiciviclegacy1588.pinet.com", "picivic-testnet-backend.onrender.com", { contributionsEnabled: true, paymentsStorageReady: true }, PIUA],
-    ["Mainnet", "apppiciviclegacy0989.pinet.com", "dusengimana-github-io.onrender.com", { contributionsEnabled: false, paymentsStorageReady: true }, PIUA]]) {
+    ["Testnet", "appciviclegacy1588.pinet.com", "picivic-testnet-backend.onrender.com", { contributionsEnabled: true, paymentsStorageReady: true }, PIUA],
+    ["Mainnet", "appciviclegacy0989.pinet.com", "dusengimana-github-io.onrender.com", { contributionsEnabled: false, paymentsStorageReady: true }, PIUA]]) {
     const { page, errs } = await mk(browser, host, back, cfg, ua);
     await page.click("#authBtn").catch(() => {}); await page.waitForTimeout(600);
     const txt = await allText(page);

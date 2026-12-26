@@ -37,7 +37,7 @@ window.PICIVIC_DOCS = [
     summary: "Vision, problem statement, economic thesis, how the platform strengthens Pi utility, the 6-stage civic lifecycle, stakeholder impact and the honest build status.",
     text: String.raw`
 | Founder & Architect | Ismaël Dusengimana (Pi Pioneer: @duseismael) |
-| Live Production URL | https://appciviclegacy0989.pinet.com (Developer Portal Mainnet app) • https://apppiciviclegacy0618.pinet.com (App Studio app) |
+| Live Production URL | https://appciviclegacy0989.pinet.com (official Mainnet Pi Browser app) |
 | Testnet application | https://appciviclegacy1588.pinet.com (Pi Browser) • https://picivic-testnet.github.io (test-Pi, no real value) |
 | Mainnet listing status | Under review by the Pi team (stage 3 of 4 in the Developer Portal) |
 | Backends | https://dusengimana-github-io.onrender.com (Mainnet) • https://picivic-testnet-backend.onrender.com (Testnet) — Node.js / Express on Render |

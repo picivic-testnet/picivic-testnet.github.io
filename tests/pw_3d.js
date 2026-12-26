@@ -4,8 +4,8 @@ const html = fs.readFileSync(process.env.INDEX_FILE, "utf8");
 const PIUA = "Mozilla/5.0 (Linux; Android 13) PiBrowser/1.0 Chrome/120 Mobile";
 let fails = 0; const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 const sdk = `window.Pi={init(){},authenticate:async()=>({accessToken:"tok",user:{uid:"u1",username:"alice"}}),createPayment(){}};`;
-const TEST = { host: "apppiciviclegacy1588.pinet.com", back: "picivic-testnet-backend.onrender.com", network: "testnet" };
-const MAIN = { host: "apppiciviclegacy0989.pinet.com", back: "dusengimana-github-io.onrender.com", network: "mainnet" };
+const TEST = { host: "appciviclegacy1588.pinet.com", back: "picivic-testnet-backend.onrender.com", network: "testnet" };
+const MAIN = { host: "appciviclegacy0989.pinet.com", back: "dusengimana-github-io.onrender.com", network: "mainnet" };
 const ORG = { id: "go_1", name: "Ministry of Water", country: "Rwanda", status: "active", agreement: { ref: "AGR-1", signedOn: "2027-01-31" } };
 const mkProj = (id, state, extra) => Object.assign({ id, orgId: "go_1", title: "Well " + id, sector: "Water", description: "d", target: 1000, minStake: 10, maxCap: 250, status: "approved", milestones: [], spending: [], history: [],
   funding: { state, raised: 20, target: 1000, acceptingNow: state === "open" }, org: { name: "Ministry of Water", country: "Rwanda", agreementSignedOn: "2027-01-31", checkedBy: "Civic Legacy, from a signed agreement. Not verified by Pi Network." } }, extra || {});

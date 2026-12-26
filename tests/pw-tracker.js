@@ -905,7 +905,6 @@
 /* Official production hosts. Keep the FULL hostnames; a shortened host (for example "onrender.com")
    points to a different site and breaks sign-in and payments. */
 const HOST_DEV_PORTAL = "appciviclegacy0989.pinet.com";            // Pi Developer Portal Mainnet app
-const HOST_APP_STUDIO = "apppiciviclegacy0618.pinet.com";            // Pi App Studio converted app
 const HOST_GITHUB = "dusengimana.github.io";                         // GitHub Pages frontend
 const HOST_RENDER = "dusengimana-github-io.onrender.com";            // Render backend + web host
 const MAINNET_BACKEND_URL = "https://dusengimana-github-io.onrender.com";
@@ -922,15 +921,15 @@ const NET_NAME = IS_TESTNET_APP ? "Pi Testnet" : "Pi Mainnet";
 const NET_UPPER = IS_TESTNET_APP ? "TESTNET" : "MAINNET";
 const PI_UNIT = IS_TESTNET_APP ? "Test-Pi" : "Pi";   // what the Pioneer sees in Pi Wallet on this network
 const PAYMENT_BACKEND_URL = IS_TESTNET_APP ? TESTNET_BACKEND_URL : MAINNET_BACKEND_URL;
-const MAINNET_APP_URL = "https://apppiciviclegacy0618.pinet.com";
+const MAINNET_APP_URL = "https://appciviclegacy0989.pinet.com";
 const MAINNET_DEVPORTAL_URL = "https://appciviclegacy0989.pinet.com";
 const MAINNET_FRONTEND_URL = "https://dusengimana.github.io/";
 const PI_SDK_URL = "https://sdk.minepi.com/pi-sdk.js";
 
 const MAINNET_HOSTS = [
   "appciviclegacy0989.pinet.com",
-  "apppiciviclegacy0989.pinet.com",
-  "apppiciviclegacy0618.pinet.com",
+  "appciviclegacy0989.pinet.com",
+  "",
   "dusengimana.github.io",
   "dusengimana-github-io.onrender.com"
 ];
