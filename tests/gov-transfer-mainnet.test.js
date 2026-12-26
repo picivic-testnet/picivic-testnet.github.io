@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 process.env.ADMIN_PI_USERNAMES = 'user_admin';
 delete process.env.MAINNET_TRANSFERS_ENABLED;
+delete process.env.MAINNET_RETURNS_ENABLED;
 const { loadServer } = require('../testlib/pi-fake');
 const t = loadServer({ network: 'mainnet', database: true, catalog: [] });
 test.before(() => t.ready());
@@ -29,4 +30,12 @@ test('Mainnet: approving a transfer is refused while the switch is off, and noth
   const r = await admin({ action: 'approve_transfer', transferId: tr.id });
   assert.strictEqual(r.statusCode, 403);
   assert.strictEqual(sent, 0);
+});
+
+test('Mainnet: sharing a confirmed return is refused while MAINNET_RETURNS_ENABLED is off', async () => {
+  let n = 0; t.server.testHooks.runPayout = async (r) => { n++; r.status = 'completed'; r.txid = 'x'; return r; };
+  t.server.govReturns.set('gr_x', { id: 'gr_x', projectId: 'p', orgId: 'o', amount: 10, period: '', report: 'long enough report', status: 'confirmed', shares: null, createdBy: 'x', createdAt: 1, updatedAt: 1 });
+  const r = await admin({ action: 'distribute_return', returnId: 'gr_x' });
+  assert.strictEqual(r.statusCode, 403);
+  assert.strictEqual(n, 0);
 });
