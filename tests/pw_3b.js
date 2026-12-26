@@ -37,7 +37,8 @@ async function mk(browser, cfg) {
   return { page, errs, reqs };
 }
 const open = async (p, signin) => { if (signin) { await p.click("#authBtn"); await p.waitForTimeout(900); } await p.selectOption("#portalSel", "gov"); await p.waitForTimeout(500); };
-const gtxt = p => p.textContent("#govRoot");
+const gtxt = p => p.textContent("main");
+const tab = async (p, n) => { await p.click('.tab[data-tab="t' + n + '"]'); await p.waitForTimeout(250); };
 (async () => {
   const browser = await chromium.launch();
   // 1 not signed in
@@ -49,24 +50,26 @@ const gtxt = p => p.textContent("#govRoot");
   // 2 signed in, not enrolled
   t = await mk(browser, { me: { member: false } });
   await open(t.page, true);
-  ok(/not enrolled/.test(await gtxt(t.page)) && !(await t.page.$("#govRoot [data-action='govSaveProject']")), "B1 not enrolled: message, no project form");
-  ok(!(await t.page.$("#govRoot [data-action='govCreateOrg']")), "B2 plain Pioneer: no admin console");
+  ok(/not enrolled/.test(await gtxt(t.page)) && !(await t.page.$("main [data-action='govSaveProject']")), "B1 not enrolled: message, no project form");
+  ok(!(await t.page.$("main [data-action='govCreateOrg']")), "B2 plain Pioneer: no admin console");
   // 3 staff
   t = await mk(browser, { me: { member: true, role: "staff", active: true, org: ORG, projects: [PROJ] } });
   await open(t.page, true);
   let g = await gtxt(t.page);
   ok(/Ministry of Water/.test(g) && /Government staff/.test(g) && /AGR-1/.test(g), "C1 staff sees organisation, role and agreement");
-  ok(/Village <b>well<\/b>/.test(g) && (await t.page.$$("#govRoot [data-gp] b")).length === 0, "C2 project title is escaped (no injected element)");
-  ok(!(await t.page.$("#govRoot [data-action='govSubmit']")) && /Only a government admin can submit/.test(g), "C3 staff cannot submit (message shown, no button)");
+  ok(/Village <b>well<\/b>/.test(g) && (await t.page.$$("main [data-gp] b")).length === 0, "C2 project title is escaped (no injected element)");
+  ok(!(await t.page.$("main [data-action='govSubmit']")) && /Only a government admin can submit/.test(g), "C3 staff cannot submit (message shown, no button)");
   ok(/Independently verified by/.test(g) && /locked/.test(g) && /Not independently verified/.test(g), "C4 verified row shows verifier and is locked; unverified shows plainly");
-  ok((await t.page.$$("#govRoot [data-action='govEditSpending']")).length === 1, "C5 only the unverified spending row can be edited");
-  ok((await t.page.$$("#govRoot a[href]")).length === 0, "C6 no clickable links");
-  await t.page.locator('#govRoot [data-form] [data-f="title"]').first().fill("New well");
-  await t.page.locator('#govRoot [data-f="target"]').first().fill("500"); await t.page.locator('#govRoot [data-f="minStake"]').first().fill("5"); await t.page.locator('#govRoot [data-f="maxCap"]').first().fill("100");
-  await t.page.locator("#govRoot [data-action='govSaveProject']").first().click(); await t.page.waitForTimeout(400);
+  ok((await t.page.$$("main [data-action='govEditSpending']")).length === 1, "C5 only the unverified spending row can be edited");
+  ok((await t.page.$$("#t8 a[href], #t9 a[href], #t10 a[href], #t11 a[href], #t12 a[href], #govWelcome a[href]")).length === 0, "C6 no clickable links");
+  await tab(t.page, 8);
+  await t.page.locator('main [data-form] [data-f="title"]').first().fill("New well");
+  await t.page.locator('main [data-f="target"]').first().fill("500"); await t.page.locator('main [data-f="minStake"]').first().fill("5"); await t.page.locator('main [data-f="maxCap"]').first().fill("100");
+  await t.page.locator("main [data-action='govSaveProject']").first().click(); await t.page.waitForTimeout(400);
   const pr = t.reqs.find(r => r.path === "/api/gov/project");
   ok(pr && pr.body.title === "New well" && pr.body.target === "500" && pr.body.maxCap === "100" && !pr.body.id, "C7 new project is sent with the typed values");
-  const card = '#govRoot [data-gp="gp_1"] ';
+  await tab(t.page, 9);
+  const card = 'main [data-gp="gp_1"] ';
   await t.page.fill(card + '[data-f="title"]', "Drill"); await t.page.fill(card + '[data-f="planned"]', "2027-03-15"); await t.page.selectOption(card + '[data-f="status"]', "In progress");
   await t.page.click(card + "[data-action='govSaveMilestone']"); await t.page.waitForTimeout(400);
   const mr = t.reqs.find(r => r.path === "/api/gov/milestone");
@@ -79,18 +82,19 @@ const gtxt = p => p.textContent("#govRoot");
   ok(sr && sr.body.projectId === "gp_1" && sr.body.amount === "12.5" && sr.body.purpose === "Cement" && sr.body.evidence === "inv-9", "C9 spending payload is right");
   // server error is shown, nothing crashes
   t = await mk(browser, { fail: true, me: { member: true, role: "staff", active: true, org: ORG, projects: [] } });
-  await open(t.page, true); await t.page.locator('#govRoot [data-f="title"]').first().fill("X"); await t.page.locator("#govRoot [data-action='govSaveProject']").first().click(); await t.page.waitForTimeout(400);
+  await open(t.page, true); await tab(t.page, 8); await t.page.locator('main [data-f="title"]').first().fill("X"); await t.page.locator("main [data-action='govSaveProject']").first().click(); await t.page.waitForTimeout(400);
   ok(/Not done: Nope\./.test(await t.page.textContent("#toast")), "C10 server refusal is shown to the user");
   // 4 gov admin
   t = await mk(browser, { me: { member: true, role: "admin", active: true, org: ORG, projects: [PROJ] } });
   await open(t.page, true);
-  ok(!!(await t.page.$("#govRoot [data-action='govSubmit']")), "D1 government admin sees Submit for review");
-  await t.page.locator("#govRoot [data-action='govSubmit']").first().click(); await t.page.waitForTimeout(300);
+  await tab(t.page, 9);
+  ok(!!(await t.page.$("main [data-action='govSubmit']")), "D1 government admin sees Submit for review");
+  await t.page.locator("main [data-action='govSubmit']").first().click(); await t.page.waitForTimeout(300);
   ok(t.reqs.some(r => r.path === "/api/gov/project/submit" && r.body.id === "gp_1"), "D2 submit is sent");
   // 5 inactive org
   t = await mk(browser, { me: { member: true, role: "staff", active: false, org: Object.assign({}, ORG, { status: "suspended" }), projects: [] } });
   await open(t.page, true);
-  ok(/not active/.test(await gtxt(t.page)) && !(await t.page.$("#govRoot [data-action='govSaveProject']")), "E1 suspended organisation: no forms");
+  ok(/not active/.test(await gtxt(t.page)) && !(await t.page.$("main [data-action='govSaveProject']")), "E1 suspended organisation: no forms");
   // 6 platform admin
   const ADM = { orgs: [Object.assign({}, ORG, { status: "applied", agreement: null, members: [{ username: "g1", role: "staff", uid: null }] })], projects: [Object.assign({}, PROJ, { status: "submitted" }), Object.assign({}, PROJ, { id: "gp_2", status: "approved" })], changes: [{ at: 1800000000000, action: "org_created", by: { role: "platform_admin" } }] };
   t = await mk(browser, { me: { member: false }, adminStatus: { admin: true, canSend: true, network: "testnet", a2u: {} }, adminList: ADM });
@@ -98,9 +102,10 @@ const gtxt = p => p.textContent("#govRoot");
   g = await gtxt(t.page);
   ok(/Platform admin console/.test(g) && /waiting for first sign-in/.test(g) && /Projects waiting for review/.test(g) && /Recent changes/.test(g), "F1 platform admin sees the console, members, review queue and history");
   ok(/only use this when someone really checked/i.test(g), "F2 verification warning shown");
-  const orgBox = '#govRoot [data-org="go_1"] ';
-  await t.page.locator('#govRoot [data-f="name"]').first().fill("Ministry Z"); await t.page.locator('#govRoot [data-f="country"]').first().fill("Kenya");
-  await t.page.click("#govRoot [data-action='govCreateOrg']"); await t.page.waitForTimeout(300);
+  await tab(t.page, 12);
+  const orgBox = 'main [data-org="go_1"] ';
+  await t.page.locator('main [data-f="name"]').first().fill("Ministry Z"); await t.page.locator('main [data-f="country"]').first().fill("Kenya");
+  await t.page.click("main [data-action='govCreateOrg']"); await t.page.waitForTimeout(300);
   ok(t.reqs.some(r => r.path === "/api/admin/gov" && r.body.action === "create_org" && r.body.name === "Ministry Z" && r.body.country === "Kenya"), "F3 create_org sent");
   const forms = await t.page.$$(orgBox + "[data-form]");
   await forms[0].$eval('[data-f="agreementRef"]', e => { e.value = "AGR-9"; }); await forms[0].$eval('[data-f="signedOn"]', e => { e.value = "2027-02-01"; });
@@ -111,14 +116,14 @@ const gtxt = p => p.textContent("#govRoot");
   await forms2[1].$eval('[data-f="username"]', e => { e.value = "@boss"; }); await forms2[1].$eval('[data-f="role"]', e => { e.value = "admin"; });
   await forms2[1].$eval("[data-action='govAddMember']", e => e.click()); await t.page.waitForTimeout(300);
   ok(t.reqs.some(r => r.body.action === "add_member" && r.body.username === "@boss" && r.body.role === "admin"), "F5 add_member sent");
-  await t.page.locator("#govRoot [data-action='govApprove']").first().click(); await t.page.waitForTimeout(300);
+  await t.page.locator("main [data-action='govApprove']").first().click(); await t.page.waitForTimeout(300);
   await t.page.click("#cfOk"); await t.page.waitForTimeout(400);
   ok(t.reqs.some(r => r.body.action === "approve_project" && r.body.projectId === "gp_1"), "F6 approve needs a confirmation, then is sent");
-  ok(!!(await t.page.$("#govRoot [data-action='govVerify']")), "F7 an unverified spending row of an approved project can be verified (admin only)");
+  ok(!!(await t.page.$("main [data-action='govVerify']")), "F7 an unverified spending row of an approved project can be verified (admin only)");
   // 7 Kinyarwanda toggle
   await t.page.selectOption("#langSel", "rw"); await t.page.waitForTimeout(150);
   g = await gtxt(t.page);
-  ok(/Urubuga rwa Leta/.test(g) && /Konsole y'umuyobozi/.test(g) && /Si ugenzura rya Pi Network/.test(g), "G1 Kinyarwanda labels and the 'not Pi verification' note");
+  ok(/Murakaza neza/.test(g) && /Konsole y'umuyobozi/.test(g) && /Si ugenzura rya Pi Network/.test(g), "G1 Kinyarwanda labels and the 'not Pi verification' note");
   ok(t.errs.length === 0, "G2 no page errors " + t.errs.join("|"));
   console.log(fails ? "FAILURES: " + fails : "ALL PASS"); await browser.close(); process.exit(fails ? 1 : 0);
 })();
