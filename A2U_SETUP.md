@@ -16,6 +16,12 @@ The backend already includes `stellar-sdk` in `package.json`. Outgoing payouts s
 | PILOT_AUTO_REFUND | true / false | true = every verified contribution is returned automatically and NOT counted as real funding |
 | MAX_PAYOUT_PI | 10 | max per manual payout |
 | DAILY_PAYOUT_CAP_PI | 50 | max total of manual bonuses per UTC day |
+| STAFF_PI_USERNAMES | comma-separated usernames | read-only operator console |
+| STAFF_PI_UIDS | matching UIDs | binds staff usernames to verified identities |
+| DEVELOPER_PI_USERNAMES | comma-separated usernames | read-only diagnostics only |
+| DEVELOPER_PI_UIDS | matching UIDs | binds developer identities |
+| COFOUNDER_PI_USERNAMES | comma-separated usernames | explicitly governed co-founder access |
+| COFOUNDER_PI_UIDS | matching UIDs | binds co-founder identities |
 
 ## 3. Fund the app wallet
 The public address is shown to you in Tab 5 (operator box). Send enough Pi to it: every return/bonus plus a small network fee (about 0.01 Pi each).

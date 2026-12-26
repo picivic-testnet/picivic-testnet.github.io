@@ -16,10 +16,11 @@ const PI_API_KEY = process.env.PI_API_KEY;
     NETWORK=testnet              -> use the Testnet app's PI_API_KEY and Testnet wallet seed
   Run Mainnet and Testnet as TWO separate Render services; never mix keys or seeds.
 */
-const NETWORK =
-  String(process.env.NETWORK || 'mainnet').trim().toLowerCase() === 'testnet'
-    ? 'testnet'
-    : 'mainnet';
+const NETWORK_VALUE = String(process.env.NETWORK || '').trim().toLowerCase();
+if (NETWORK_VALUE !== 'mainnet' && NETWORK_VALUE !== 'testnet') {
+  throw new Error('NETWORK must be explicitly set to mainnet or testnet');
+}
+const NETWORK = NETWORK_VALUE;
 
 const BASE_ALLOWED_ORIGINS = NETWORK === 'testnet'
   ? ['https://picivic-testnet.github.io']
@@ -78,6 +79,30 @@ const STAFF_USERNAMES = String(process.env.STAFF_PI_USERNAMES || '')
   .split(',')
   .map(name => name.trim().replace(/^@/, '').toLowerCase())
   .filter(Boolean);
+const ADMIN_UIDS = new Set(String(process.env.ADMIN_PI_UIDS || '')
+  .split(',')
+  .map(uid => uid.trim())
+  .filter(Boolean));
+const STAFF_UIDS = new Set(String(process.env.STAFF_PI_UIDS || '')
+  .split(',')
+  .map(uid => uid.trim())
+  .filter(Boolean));
+const DEVELOPER_USERNAMES = String(process.env.DEVELOPER_PI_USERNAMES || '')
+  .split(',')
+  .map(name => name.trim().replace(/^@/, '').toLowerCase())
+  .filter(Boolean);
+const DEVELOPER_UIDS = new Set(String(process.env.DEVELOPER_PI_UIDS || '')
+  .split(',')
+  .map(uid => uid.trim())
+  .filter(Boolean));
+const COFOUNDER_USERNAMES = String(process.env.COFOUNDER_PI_USERNAMES || '')
+  .split(',')
+  .map(name => name.trim().replace(/^@/, '').toLowerCase())
+  .filter(Boolean);
+const COFOUNDER_UIDS = new Set(String(process.env.COFOUNDER_PI_UIDS || '')
+  .split(',')
+  .map(uid => uid.trim())
+  .filter(Boolean));
 /* The Developer Portal asks for A2U payments to this many different Pioneers on the Testnet app. */
 const A2U_UNIQUE_TARGET = 5;
 /*
@@ -499,7 +524,8 @@ function validatePayment(
   payment,
   user,
   requestedProjectId,
-  expectedPaymentId
+  expectedPaymentId,
+  allowApprovedReservation
 ) {
   const details = paymentDetails(payment);
 
@@ -563,7 +589,7 @@ function validatePayment(
     throw error;
   }
 
-  if (project.status !== 'FUNDING') {
+  if (project.status !== 'FUNDING' && !allowApprovedReservation) {
     const error = new Error(
       'This project is not accepting contributions.'
     );
@@ -670,7 +696,8 @@ function reservePayment(details, project) {
     projectId: project.id,
     amount: details.amount,
     txid: details.txid,
-    status: 'approving'
+    status: 'approving',
+    reservedAt: Date.now()
   };
 
   paymentRecords.set(
@@ -759,6 +786,26 @@ async function cancelUnapprovedPayment(paymentId, user) {
   is never cancelled.
 */
 const STALE_PAYMENT_MS = 2 * 60 * 1000;
+
+async function cancelStalePaymentReservations() {
+  for (const [paymentId, record] of Array.from(paymentRecords.entries())) {
+    if (
+      record.status !== 'approved' ||
+      !record.reservedAt ||
+      Date.now() - record.reservedAt < STALE_PAYMENT_MS
+    ) continue;
+
+    try {
+      await callPiApi(
+        'POST',
+        `/payments/${encodeURIComponent(paymentId)}/cancel`,
+        {}
+      );
+    } catch (error) {}
+
+    paymentRecords.delete(paymentId);
+  }
+}
 
 async function finishPayment(
   paymentId,
@@ -860,7 +907,8 @@ async function finishPayment(
     payment,
     user,
     requestedProjectId,
-    paymentId
+    paymentId,
+    existing && existing.status === 'approved'
   );
 
   if (
@@ -1022,6 +1070,7 @@ function respondPaymentError(res, error, action) {
 
   res.status(error.status || 500).json({
     [action]: false,
+    ...(error.code ? { code: error.code } : {}),
     error:
       error.message ||
       'Payment operation failed.'
@@ -1134,6 +1183,8 @@ app.post('/api/payments/approve', async (req, res) => {
     });
   }
 
+  await cancelStalePaymentReservations();
+
   try {
     const result =
       await withPaymentLock(
@@ -1193,6 +1244,15 @@ app.post('/api/payments/approve', async (req, res) => {
             );
 
           try {
+            record.status = 'approved';
+            if (!(await persistNow())) {
+              paymentRecords.delete(paymentId);
+              const error = new Error('The approval intent could not be saved. No payment was approved.');
+              error.status = 503;
+              error.code = 'RECORD_NOT_SAVED';
+              throw error;
+            }
+
             if (
               !paymentStatus(
                 payment,
@@ -1209,10 +1269,6 @@ app.post('/api/payments/approve', async (req, res) => {
                 {}
               );
             }
-
-            record.status =
-              'approved';
-
             return {
               duplicate: false
             };
@@ -1513,12 +1569,10 @@ function payoutsEnabled() {
 }
 
 function isStaffUser(user) {
-  return Boolean(
-    user &&
-    STAFF_USERNAMES.includes(
-      String(user.username || '').toLowerCase()
-    )
-  );
+  if (!user) return false;
+  const username = String(user.username || '').toLowerCase();
+  if (!STAFF_USERNAMES.includes(username)) return false;
+  return STAFF_UIDS.size === 0 || STAFF_UIDS.has(String(user.uid || ''));
 }
 
 /* Safe diagnostics (public information only): tells the operator WHY payouts are not ready. */
@@ -1533,12 +1587,24 @@ function a2uDiagnostics() {
 }
 
 function isAdminUser(user) {
-  return Boolean(
-    user &&
-    ADMIN_USERNAMES.includes(
-      String(user.username || '').toLowerCase()
-    )
-  );
+  if (!user) return false;
+  const username = String(user.username || '').toLowerCase();
+  if (!ADMIN_USERNAMES.includes(username)) return false;
+  return ADMIN_UIDS.size === 0 || ADMIN_UIDS.has(String(user.uid || ''));
+}
+
+function isDeveloperUser(user) {
+  if (!user) return false;
+  const username = String(user.username || '').toLowerCase();
+  if (!DEVELOPER_USERNAMES.includes(username)) return false;
+  return DEVELOPER_UIDS.size === 0 || DEVELOPER_UIDS.has(String(user.uid || ''));
+}
+
+function isCoFounderUser(user) {
+  if (!user) return false;
+  const username = String(user.username || '').toLowerCase();
+  if (!COFOUNDER_USERNAMES.includes(username)) return false;
+  return COFOUNDER_UIDS.size === 0 || COFOUNDER_UIDS.has(String(user.uid || ''));
 }
 
 function rememberUser(user) {
@@ -1664,6 +1730,14 @@ function enqueuePayout(job) {
   return run;
 }
 
+function payoutQueueDepth() {
+  return Array.from(payoutRecords.values()).filter(record =>
+    record.status === 'queued' ||
+    record.status === 'retrying' ||
+    record.status === 'sending'
+  ).length;
+}
+
 /*
   Before a new A2U payment can be created, Pi requires any unfinished
   server payment to be completed (it has a txid) or cancelled (it has none).
@@ -1711,9 +1785,17 @@ async function settleIncompleteServerPayments() {
 
 async function runPayout(record) {
   record.status = 'sending';
+  record.sentAt = record.sentAt || Date.now();
   record.attempts += 1;
   record.error = null;
   auditPayout('sending', record);
+
+  if (DATABASE_URL && !(await persistNow())) {
+    record.status = 'failed';
+    record.error = 'Payout intent could not be persisted. No external transfer was initiated.';
+    auditPayout('failed', record);
+    return record;
+  }
 
   try {
     if (!payoutsEnabled()) {
@@ -1740,6 +1822,7 @@ async function runPayout(record) {
             metadata: {
               kind: record.kind,
               payoutId: record.id,
+              idempotencyKey: record.idempotencyKey || record.id,
               v: 2
             },
             uid: record.uid
@@ -1760,6 +1843,11 @@ async function runPayout(record) {
       }
 
       record.paymentIdentifier = identifier;
+      if (DATABASE_URL && !(await persistNow())) {
+        const error = new Error('The external payment identifier could not be persisted. The operation will not be submitted.');
+        error.notSent = true;
+        throw error;
+      }
 
       try {
         const ServerClass =
@@ -1835,6 +1923,7 @@ async function runPayout(record) {
     auditPayout(record.status, record);
   }
 
+  if (DATABASE_URL) await persistNow();
   return record;
 }
 
@@ -1878,7 +1967,7 @@ function requestPayout(options) {
     for (const record of payoutRecords.values()) {
       if (
         record.kind === 'bonus' &&
-        record.status !== 'failed' &&
+        (record.status === 'completed' || record.status === 'needs_completion') &&
         utcDay(record.createdAt) === today
       ) {
         sentToday += record.amount;
@@ -1919,8 +2008,10 @@ function requestPayout(options) {
     }
   }
 
+  const payoutId = 'po_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const record = {
-    id: 'po_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    id: payoutId,
+    idempotencyKey: payoutId,
     kind,
     uid,
     username: options.username || null,
@@ -1940,7 +2031,14 @@ function requestPayout(options) {
   payoutRecords.set(record.id, record);
   auditPayout('queued', record);
 
-  const done = enqueuePayout(() => (testHooks.runPayout ? testHooks.runPayout(record) : runPayout(record)));
+  const done = (async () => {
+    if (DATABASE_URL && !(await persistNow())) {
+      record.status = 'failed';
+      record.error = 'Payout intent could not be persisted. No external transfer was initiated.';
+      return record;
+    }
+    return enqueuePayout(() => (testHooks.runPayout ? testHooks.runPayout(record) : runPayout(record)));
+  })();
   done.catch(() => {});
 
   return { record, done };
@@ -2068,6 +2166,33 @@ function buildMembers() {
     .slice(0, 500);
 }
 
+app.post('/api/developer/status', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const user = await requirePiUser(req, res);
+  if (!user) return;
+  if (!isDeveloperUser(user)) return res.status(403).json({ developer: false, error: 'System Developer access only.' });
+  return res.status(200).json({
+    developer: true,
+    network: NETWORK,
+    applicationVersion: require('./package.json').version,
+    database: {
+      configured: dbState.configured,
+      connected: dbState.connected,
+      loaded: dbState.loaded
+    },
+    configuration: {
+      pilotAutoRefund: PILOT_AUTO_REFUND,
+      contributionsEnabled: CONTRIBUTIONS_ENABLED,
+      transfersEnabled: TRANSFERS_ENABLED,
+      returnsEnabled: RETURNS_ENABLED,
+      payoutsEnabled: payoutsEnabled()
+    },
+    queueDepth: payoutQueueDepth(),
+    serviceHealth: paymentsStorageReady() ? 'healthy' : 'degraded',
+    migrationStatus: 'picivic_records_v1'
+  });
+});
+
 app.post('/api/admin/status', async (req, res) => {
   res.set('Cache-Control', 'no-store');
 
@@ -2103,6 +2228,8 @@ app.post('/api/admin/status', async (req, res) => {
   res.status(200).json({
     admin,
     staff,
+    coFounder: isCoFounderUser(user),
+    developer: isDeveloperUser(user),
     canSend: admin,
     network: NETWORK,
     payoutsEnabled: payoutsEnabled(),
@@ -2209,9 +2336,17 @@ app.post('/api/admin/payout/retry', async (req, res) => {
     return res.status(404).json({ sent: false, error: 'Payout not found.' });
   }
 
+  if (record.relatedPaymentId) {
+    const transfer = govTransfers.get(record.relatedPaymentId);
+    if (transfer && transfer.status === 'paid') {
+      return res.status(409).json({ sent: false, error: 'This transfer has already been paid; the old payout cannot be retried.' });
+    }
+  }
+
   if (
     record.status !== 'failed' &&
-    record.status !== 'needs_completion'
+    record.status !== 'needs_completion' &&
+    record.status !== 'retrying'
   ) {
     return res.status(409).json({
       sent: false,
@@ -2220,8 +2355,44 @@ app.post('/api/admin/payout/retry', async (req, res) => {
     });
   }
 
+  if (record.status === 'retrying') {
+    return res.status(409).json({ sent: false, error: 'This payout retry is already in progress.' });
+  }
+
+  if (record.kind === 'bonus') {
+    let sentToday = 0;
+    for (const payout of payoutRecords.values()) {
+      if (
+        payout.kind === 'bonus' &&
+        (payout.status === 'completed' || payout.status === 'needs_completion') &&
+        utcDay(payout.createdAt) === utcDay()
+      ) {
+        sentToday += payout.amount;
+      }
+    }
+    if (sentToday + record.amount > DAILY_PAYOUT_CAP_PI + 1e-9) {
+      return res.status(429).json({ sent: false, error: 'Daily payout limit reached.' });
+    }
+  }
+
+  record.status = 'retrying';
+  if (DATABASE_URL && !(await persistNow())) {
+    record.status = 'failed';
+    return res.status(503).json({ sent: false, code: 'STORAGE_UNAVAILABLE', error: 'The retry intent could not be persisted.' });
+  }
+
   const done = enqueuePayout(() => runPayout(record));
   await done.catch(() => {});
+
+  if (record.status === 'completed' && record.relatedPaymentId) {
+    const transfer = govTransfers.get(record.relatedPaymentId);
+    if (transfer && transfer.status !== 'paid') {
+      transfer.status = 'paid';
+      transfer.txid = record.txid;
+      transfer.updatedAt = Date.now();
+      await persistNow();
+    }
+  }
 
   res.status(record.status === 'completed' ? 200 : 502).json({
     sent: record.status === 'completed',
@@ -2330,7 +2501,24 @@ function publicOrg(org) {
     country: org.country,
     status: org.status,
     agreement: org.agreement
-      ? { ref: org.agreement.ref, signedOn: org.agreement.signedOn }
+      ? {
+          ref: org.agreement.ref,
+          signedOn: org.agreement.signedOn,
+          version: org.agreement.version || 1,
+          textReference: org.agreement.textReference || org.agreement.ref,
+          textSha256: org.agreement.textSha256 || null,
+          organizationId: org.agreement.organizationId || org.id,
+          signatoryUid: org.agreement.signatoryUid || null,
+          signatoryUsername: org.agreement.signatoryUsername || null,
+          signatoryRole: org.agreement.signatoryRole || null,
+          acceptedAt: org.agreement.acceptedAt || null,
+          evidenceReference: org.agreement.evidenceReference || null,
+          verificationStatus: org.agreement.verificationStatus || (org.agreement.status || 'pending_verification'),
+          verifiedBy: org.agreement.verifiedBy || null,
+          verifiedAt: org.agreement.verifiedAt || null,
+          status: org.agreement.status || 'pending_verification',
+          supersededHistory: org.agreementHistory || []
+        }
       : null,
     receiver: publicReceiver(org)
   };
@@ -2354,7 +2542,19 @@ function govProjectView(project) {
     maxLocal: project.maxLocal || null,
     rate: project.rate || null,
     milestones: project.milestones,
-    spending: project.spending,
+    spending: project.spending.map(row => ({
+      id: row.id,
+      date: row.date,
+      amount: row.amount,
+      purpose: row.purpose,
+      evidence: row.evidence,
+      verification: row.verification ? {
+        by: row.verification.by,
+        org: row.verification.org,
+        note: row.verification.note,
+        date: row.verification.date
+      } : null
+    })),
     createdAt: project.createdAt,
     updatedAt: project.updatedAt
   };
@@ -2538,12 +2738,21 @@ function syncGovCatalog() {
       project.funding === 'open' && project.status === 'approved' && org && org.status === 'active';
     let entry = projectCatalog.get(project.id);
 
-    if (!entry && shouldBeOpen) {
+    if (!entry && project.status === 'approved') {
       entry = normalizeProject({
         id: project.id, target: project.target, raised: 0,
         minStake: project.minStake, maxCap: project.maxCap, status: 'FUNDING'
       });
       if (!entry) continue;
+      let rebuiltRaised = 0;
+      for (const payment of paymentRecords.values()) {
+        if (
+          payment.projectId === project.id &&
+          payment.status === 'completed' &&
+          !payment.pilot
+        ) rebuiltRaised = r7(rebuiltRaised + Number(payment.amount || 0));
+      }
+      entry.raised = Math.min(entry.target, rebuiltRaised);
       entry.gov = true;
       entry.baseRaised = 0;
       projectCatalog.set(entry.id, entry);
@@ -2592,6 +2801,52 @@ app.get('/api/tracker', (req, res) => {
 });
 
 /* ---- GOVERNMENT members: who am I, and my organisation's projects ---- */
+app.post('/api/admin/payout/resolve', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const admin = await requirePiUser(req, res);
+  if (!admin) return;
+  if (!isAdminUser(admin)) return res.status(403).json({ resolved: false, error: 'Operator access only.' });
+
+  const id = String(req.body?.id || '').trim();
+  const record = payoutRecords.get(id);
+  if (!record) return res.status(404).json({ resolved: false, error: 'Payout not found.' });
+  if (record.status !== 'needs_review') {
+    return res.status(409).json({ resolved: false, error: 'Only an uncertain payout needs reconciliation.' });
+  }
+  if (Date.now() - Number(record.sentAt || record.createdAt || 0) < 5 * 60 * 1000) {
+    return res.status(409).json({ resolved: false, error: 'Wait for the payout outcome to age before resolving it.' });
+  }
+
+  const outcome = String(req.body?.outcome || '');
+  if (!['sent', 'not_sent'].includes(outcome)) {
+    return res.status(400).json({ resolved: false, error: 'Choose sent or not_sent.' });
+  }
+  if (outcome === 'not_sent') {
+    record.status = 'failed';
+    record.error = 'Reconciliation confirmed that no payout was sent.';
+  } else {
+    if (!record.txid) return res.status(409).json({ resolved: false, error: 'A reconciled sent payout needs a transaction ID.' });
+    record.status = 'completed';
+  }
+  record.resolvedBy = admin.username;
+  record.resolvedAt = Date.now();
+  auditPayout(record.status, record);
+
+  if (record.relatedPaymentId) {
+    const transfer = govTransfers.get(record.relatedPaymentId);
+    if (transfer) {
+      transfer.status = record.status === 'completed' ? 'paid' : 'failed';
+      transfer.txid = record.status === 'completed' ? record.txid : null;
+      transfer.error = record.status === 'completed' ? null : record.error;
+      transfer.updatedAt = Date.now();
+    }
+  }
+  if (!(await persistNow())) {
+    return res.status(503).json({ resolved: false, code: 'STORAGE_UNAVAILABLE', error: 'The reconciliation could not be stored.' });
+  }
+  return res.status(200).json({ resolved: true, payout: adminPayout(record) });
+});
+
 app.post('/api/gov/me', async (req, res) => {
   res.set('Cache-Control', 'no-store');
   const user = await requirePiUser(req, res);
@@ -2665,7 +2920,11 @@ app.post('/api/gov/project', async (req, res) => {
     if (project.status === 'submitted') {
       return res.status(409).json({ error: 'A submitted project is waiting for review and cannot be edited.' });
     }
+    if (project.status === 'approved') {
+      return res.status(403).json({ error: 'An approved project is immutable and can no longer be edited.' });
+    }
 
+    const snapshot = captureMutationState();
     const before = govProjectView(project);
 
     if (project.status === 'approved') {
@@ -2682,12 +2941,17 @@ app.post('/api/gov/project', async (req, res) => {
 
     project.updatedAt = Date.now();
     recordChange(ctx.actor, 'project_edited', 'project', project.id, before, govProjectView(project));
+    if (!(await persistMutationOr503(res, 'project_edited'))) {
+      restoreMutationState(snapshot);
+      return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', project: null, error: 'The project change could not be stored.' });
+    }
     return res.status(200).json({ project: govProjectView(project) });
   }
 
   const terms = termsFromBody(body);
   if (terms.error) return res.status(400).json({ error: terms.error });
 
+  const snapshot = captureMutationState();
   const project = {
     id: newGovId('gp_'),
     orgId: ctx.org.id,
@@ -2712,6 +2976,10 @@ app.post('/api/gov/project', async (req, res) => {
   };
   govProjects.set(project.id, project);
   recordChange(ctx.actor, 'project_created', 'project', project.id, null, govProjectView(project));
+  if (!(await persistMutationOr503(res, 'project_created'))) {
+    restoreMutationState(snapshot);
+    return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', project: null, error: 'The project could not be stored.' });
+  }
   res.status(200).json({ project: govProjectView(project) });
 });
 
@@ -2731,9 +2999,14 @@ app.post('/api/gov/receiver', async (req, res) => {
     }
   }
 
+  const snapshot = captureMutationState();
   const before = plainCopy(ctx.org.receiver || null);
   ctx.org.receiver = { username, uid: null, status: 'pending', submittedBy: ctx.actor.username, submittedAt: Date.now(), reviewedBy: null, reviewedAt: null, note: '' };
   recordChange(ctx.actor, 'receiver_submitted', 'org', ctx.org.id, before, ctx.org.receiver);
+  if (!(await persistMutationOr503(res, 'receiver_submitted'))) {
+    restoreMutationState(snapshot);
+    return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', receiver: null, error: 'The receiving account could not be stored.' });
+  }
   res.status(200).json({ receiver: publicReceiver(ctx.org) });
 });
 
@@ -2750,6 +3023,7 @@ app.post('/api/gov/transfer', async (req, res) => {
   if (!ctx.org.receiver || ctx.org.receiver.status !== 'approved') return res.status(409).json({ error: 'The receiving account has not been approved yet.' });
   if (transferFor(project.id)) return res.status(409).json({ error: 'A transfer was already requested for this project.' });
 
+  const snapshot = captureMutationState();
   const entry = projectCatalog.get(project.id);
   const transfer = {
     id: newGovId('gt_'), projectId: project.id, orgId: ctx.org.id, amount: r7(entry.raised), status: 'requested',
@@ -2758,6 +3032,10 @@ app.post('/api/gov/transfer', async (req, res) => {
   };
   govTransfers.set(transfer.id, transfer);
   recordChange(ctx.actor, 'transfer_requested', 'project', project.id, null, transferView(transfer));
+  if (!(await persistMutationOr503(res, 'transfer_requested'))) {
+    restoreMutationState(snapshot);
+    return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', transfer: null, error: 'The transfer request could not be stored.' });
+  }
   res.status(200).json({ transfer: transferView(transfer) });
 });
 
@@ -2781,12 +3059,17 @@ app.post('/api/gov/return', async (req, res) => {
   if (!Number.isFinite(amount) || amount < 0 || amount > 1e9) return res.status(400).json({ error: 'The amount must be 0 or more.' });
   if (report.length < 10) return res.status(400).json({ error: 'A written report is required (at least 10 characters), even when the return is 0.' });
 
+  const snapshot = captureMutationState();
   const ret = {
     id: newGovId('gr_'), projectId: project.id, orgId: ctx.org.id, amount: r7(amount), period, report, evidence: cleanText(body.evidence, 200),
     status: amount === 0 ? 'zero' : 'declared', shares: null, createdBy: ctx.actor.username, confirmedBy: null, createdAt: Date.now(), updatedAt: Date.now()
   };
   govReturns.set(ret.id, ret);
   recordChange(ctx.actor, 'return_reported', 'project', project.id, null, returnView(ret, false));
+  if (!(await persistMutationOr503(res, 'return_reported'))) {
+    restoreMutationState(snapshot);
+    return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', return: null, error: 'The return report could not be stored.' });
+  }
   res.status(200).json({ return: returnView(ret, false) });
 });
 
@@ -2802,10 +3085,15 @@ app.post('/api/gov/project/submit', async (req, res) => {
     return res.status(409).json({ error: 'Only a draft project can be submitted.' });
   }
 
+  const snapshot = captureMutationState();
   const before = govProjectView(project);
   project.status = 'submitted';
   project.updatedAt = Date.now();
   recordChange(ctx.actor, 'project_submitted', 'project', project.id, before, govProjectView(project));
+  if (!(await persistMutationOr503(res, 'project_submitted'))) {
+    restoreMutationState(snapshot);
+    return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', project: null, error: 'The project submission could not be stored.' });
+  }
   res.status(200).json({ project: govProjectView(project) });
 });
 
@@ -2829,6 +3117,7 @@ app.post('/api/gov/milestone', async (req, res) => {
   if (!status) return res.status(400).json({ error: 'Choose a valid milestone status.' });
   if (status === 'Completed' && !actual) return res.status(400).json({ error: 'A completed milestone needs its actual date.' });
 
+  const snapshot = captureMutationState();
   let milestone = body.id ? project.milestones.find(item => item.id === body.id) : null;
   if (body.id && !milestone) return res.status(404).json({ error: 'Milestone not found.' });
 
@@ -2843,6 +3132,10 @@ app.post('/api/gov/milestone', async (req, res) => {
 
   const entry = recordChange(ctx.actor, before ? 'milestone_edited' : 'milestone_added', 'milestone', milestone.id, before, milestone);
   entry.projectId = project.id;
+  if (!(await persistMutationOr503(res, 'milestone_change'))) {
+    restoreMutationState(snapshot);
+    return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', project: null, error: 'The milestone could not be stored.' });
+  }
   res.status(200).json({ project: govProjectView(project) });
 });
 
@@ -2871,6 +3164,7 @@ app.post('/api/gov/spending', async (req, res) => {
     return res.status(409).json({ error: 'A verified spending row can no longer be changed.' });
   }
 
+  const snapshot = captureMutationState();
   const before = row ? plainCopy(row) : null;
   if (!row) {
     if (project.spending.length >= 500) return res.status(400).json({ error: 'Too many spending rows.' });
@@ -2882,6 +3176,10 @@ app.post('/api/gov/spending', async (req, res) => {
 
   const entry = recordChange(ctx.actor, before ? 'spending_edited' : 'spending_added', 'spending', row.id, before, row);
   entry.projectId = project.id;
+  if (!(await persistMutationOr503(res, 'spending_change'))) {
+    restoreMutationState(snapshot);
+    return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', project: null, error: 'The spending record could not be stored.' });
+  }
   res.status(200).json({ project: govProjectView(project) });
 });
 
@@ -2926,10 +3224,24 @@ app.post('/api/admin/gov', async (req, res) => {
     const name = cleanText(body.name, 120);
     const country = cleanText(body.country, 60);
     if (!name || !country) return res.status(400).json({ error: 'Organisation name and country are required.' });
+    const normalizedName = name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const normalizedCountry = country.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    for (const existing of govOrgs.values()) {
+      const existingName = String(existing.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const existingCountry = String(existing.country || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (existingName === normalizedName && existingCountry === normalizedCountry) {
+        return res.status(409).json({ error: 'An organisation with this normalized name and country already exists.' });
+      }
+    }
 
+    const snapshot = captureMutationState();
     const created = { id: newGovId('go_'), name, country, status: 'applied', agreement: null, members: [], createdAt: Date.now() };
     govOrgs.set(created.id, created);
     recordChange(actor, 'org_created', 'org', created.id, null, created);
+    if (!(await persistMutationOr503(res, 'create_org'))) {
+      restoreMutationState(snapshot);
+      return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', org: null, error: 'The organisation could not be stored. No registration was created.' });
+    }
     return res.status(200).json({ org: created });
   }
 
@@ -2939,10 +3251,40 @@ app.post('/api/admin/gov', async (req, res) => {
     const signedOn = cleanDate(body.signedOn);
     if (!ref || !signedOn) return res.status(400).json({ error: 'Agreement reference and signing date (2027-01-31) are required.' });
 
+    const snapshot = captureMutationState();
     const before = plainCopy(org);
-    org.agreement = { ref, signedOn, recordedBy: user.username, recordedAt: Date.now() };
+    const previous = org.agreement ? plainCopy(org.agreement) : null;
+    if (previous) {
+      org.agreementHistory = org.agreementHistory || [];
+      org.agreementHistory.push(Object.assign(previous, { supersededAt: Date.now(), supersededBy: user.uid }));
+    }
+    org.agreement = {
+      ref,
+      signedOn,
+      recordedBy: user.username,
+      recordedByUid: user.uid,
+      recordedAt: Date.now(),
+      version: (previous && Number(previous.version) || 0) + 1,
+      textReference: cleanText(body.agreementTextReference || ref, 200),
+      textSha256: cleanText(body.agreementSha256, 64),
+      organizationId: org.id,
+      signatoryUid: cleanText(body.signatoryUid, 100),
+      signatoryUsername: cleanText(body.signatoryUsername, 60),
+      signatoryRole: cleanText(body.signatoryRole, 80),
+      acceptedAt: body.acceptedAt ? cleanDate(body.acceptedAt) : null,
+      evidenceReference: cleanText(body.evidenceReference, 200),
+      verificationStatus: body.verificationStatus === 'verified' ? 'verified' : 'pending_verification',
+      verifiedBy: body.verificationStatus === 'verified' ? cleanText(body.verifiedBy || user.username, 80) : null,
+      verifiedAt: body.verificationStatus === 'verified' ? Date.now() : null,
+      presented: true,
+      status: body.verificationStatus === 'verified' ? 'verified' : 'pending_verification'
+    };
     org.status = 'active';
     recordChange(actor, 'agreement_recorded', 'org', org.id, before, org);
+    if (!(await persistMutationOr503(res, 'record_agreement'))) {
+      restoreMutationState(snapshot);
+      return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', agreement: null, error: 'The agreement could not be stored.' });
+    }
     return res.status(200).json({ org });
   }
 
@@ -2988,6 +3330,7 @@ app.post('/api/admin/gov', async (req, res) => {
     if (action === 'approve_project' && (!owner || owner.status !== 'active')) {
       return res.status(409).json({ error: 'The organisation is not active.' });
     }
+    const snapshot = captureMutationState();
     const before = govProjectView(project);
     if (action === 'approve_project' && project.currency) {
       /* The Pi target is fixed NOW from the current indicative rate, then frozen. */
@@ -2999,6 +3342,10 @@ app.post('/api/admin/gov', async (req, res) => {
     project.rejectReason = action === 'reject_project' ? cleanText(body.reason, 300) : '';
     project.updatedAt = Date.now();
     recordChange(actor, action, 'project', project.id, before, govProjectView(project));
+    if (!(await persistMutationOr503(res, action))) {
+      restoreMutationState(snapshot);
+      return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', project: null, error: 'The project decision could not be stored.' });
+    }
     return res.status(200).json({ project: govProjectView(project) });
   }
 
@@ -3011,10 +3358,15 @@ app.post('/api/admin/gov', async (req, res) => {
     if (!currency || !Number.isFinite(localPerPi) || localPerPi <= 0 || localPerPi > 1e12 || !asOf) {
       return res.status(400).json({ error: 'Currency (e.g. RWF), a rate above 0 and a date (2027-01-31) are required.' });
     }
+    const snapshot = captureMutationState();
     const before = plainCopy(govRates.get(currency) || null);
     const rate = { currency, localPerPi: r7(localPerPi), asOf, source, setBy: user.username, updatedAt: Date.now() };
     govRates.set(currency, rate);
     recordChange(actor, 'rate_set', 'rate', currency, before, rate);
+    if (!(await persistMutationOr503(res, 'set_rate'))) {
+      restoreMutationState(snapshot);
+      return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', rate: null, error: 'The rate could not be stored.' });
+    }
     return res.status(200).json({ rate });
   }
 
@@ -3022,6 +3374,10 @@ app.post('/api/admin/gov', async (req, res) => {
     if (!needOrg()) return;
     const receiver = org.receiver;
     if (!receiver || receiver.status !== 'pending') return res.status(409).json({ error: 'There is no receiving account waiting for review.' });
+    if (action === 'approve_receiver' && sameName(receiver.submittedBy, user.username)) {
+      return res.status(403).json({ error: 'The same administrator cannot submit and approve a receiving account.' });
+    }
+    const snapshot = captureMutationState();
     const before = plainCopy(receiver);
     if (action === 'approve_receiver') {
       if (org.status !== 'active') return res.status(409).json({ error: 'The organisation is not active (agreement not recorded, or suspended).' });
@@ -3036,12 +3392,19 @@ app.post('/api/admin/gov', async (req, res) => {
     receiver.reviewedBy = user.username;
     receiver.reviewedAt = Date.now();
     recordChange(actor, action, 'org', org.id, before, receiver);
+    if (!(await persistMutationOr503(res, action))) {
+      restoreMutationState(snapshot);
+      return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', receiver: null, error: 'The receiving-account decision could not be stored.' });
+    }
     return res.status(200).json({ receiver: publicReceiver(org) });
   }
 
   if (action === 'approve_transfer' || action === 'reject_transfer') {
     const transfer = govTransfers.get(String(body.transferId || ''));
     if (!transfer) return res.status(404).json({ error: 'Transfer not found.' });
+    if (action === 'approve_transfer' && sameName(transfer.requestedBy, user.username)) {
+      return res.status(403).json({ error: 'The transfer requester cannot approve their own operation.' });
+    }
 
     if (action === 'reject_transfer') {
       if (transfer.status !== 'requested') return res.status(409).json({ error: 'Only a requested transfer can be rejected.' });
@@ -3068,11 +3431,17 @@ app.post('/api/admin/gov', async (req, res) => {
       return res.status(409).json({ error: 'The funded amount does not match the transfer. Check the project funding first.' });
     }
 
+    const snapshot = captureMutationState();
     const before = transferView(transfer);
     transfer.status = 'sending';
     transfer.approvedBy = user.username;
     transfer.error = null;
     transfer.updatedAt = Date.now();
+
+    if (!(await persistMutationOr503(res, 'approve_transfer_intent'))) {
+      restoreMutationState(snapshot);
+      return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', transfer: null, error: 'The transfer approval could not be stored. No payout was sent.' });
+    }
 
     try {
       const { record, done } = requestPayout({
@@ -3099,6 +3468,7 @@ app.post('/api/admin/gov', async (req, res) => {
     }
 
     recordChange(actor, action, 'project', transfer.projectId, before, transferView(transfer));
+    await persistNow();
     return res.status(transfer.status === 'paid' ? 200 : 502).json({ transfer: transferView(transfer) });
   }
 
@@ -3138,6 +3508,7 @@ app.post('/api/admin/gov', async (req, res) => {
     if (action === 'open_funding' && (project.status !== 'approved' || !owner || owner.status !== 'active')) {
       return res.status(409).json({ error: 'Only an approved project of an active organisation can open funding.' });
     }
+    const snapshot = captureMutationState();
     const before = govProjectView(project);
     before.funding = project.funding || 'closed';
     project.funding = action === 'open_funding' ? 'open' : 'closed';
@@ -3146,6 +3517,10 @@ app.post('/api/admin/gov', async (req, res) => {
     const after = govProjectView(project);
     after.funding = project.funding;
     recordChange(actor, action, 'project', project.id, before, after);
+    if (!(await persistMutationOr503(res, action))) {
+      restoreMutationState(snapshot);
+      return res.status(503).json({ code: 'STORAGE_UNAVAILABLE', project: null, error: 'The funding state could not be stored.' });
+    }
     return res.status(200).json({ project: govProjectView(project), funding: fundingInfo(project) });
   }
 
@@ -3153,6 +3528,7 @@ app.post('/api/admin/gov', async (req, res) => {
     const project = govProjects.get(String(body.projectId || ''));
     const row = project && project.spending.find(item => item.id === body.spendingId);
     if (!row) return res.status(404).json({ error: 'Spending row not found.' });
+    if (row.verification) return res.status(409).json({ error: 'This spending row has already been verified and is immutable.' });
     const by = cleanText(body.by, 80);
     if (!by) return res.status(400).json({ error: 'Name the person or organisation that really checked this row.' });
     const before = plainCopy(row);
@@ -3278,6 +3654,34 @@ async function persistNow() {
   return dbFlush();
 }
 
+async function persistMutationOr503(res, action) {
+  if (!(await persistNow())) {
+    return false;
+  }
+  return true;
+}
+
+function captureMutationState() {
+  const maps = [govOrgs, govProjects, govTransfers, govRates, govReturns, changeLog, payoutRecords, paymentRecords, projectCatalog];
+  return {
+    maps: maps.map(map => Array.from(map.entries()).map(([id, value]) => [id, plainCopy(value)])),
+    changeSeq,
+    activityLength: activityLog.length,
+    activityPendingLength: activityPending.length
+  };
+}
+
+function restoreMutationState(snapshot) {
+  const maps = [govOrgs, govProjects, govTransfers, govRates, govReturns, changeLog, payoutRecords, paymentRecords, projectCatalog];
+  snapshot.maps.forEach((entries, index) => {
+    maps[index].clear();
+    entries.forEach(([id, value]) => maps[index].set(id, value));
+  });
+  changeSeq = snapshot.changeSeq;
+  activityLog.splice(snapshot.activityLength);
+  activityPending.splice(snapshot.activityPendingLength);
+}
+
 /*
   Rebuilds project.raised and status from the stored COMPLETED, NON-pilot payments.
   Pilot (refunded) payments never count. Safe to call more than once: it always
@@ -3400,10 +3804,6 @@ async function dbLoad() {
       govReturns.set(row.id, data);
     }
     else if (row.kind === 'transfer') {
-      if (data.status === 'sending') {
-        data.status = 'needs_review';
-        data.error = 'The server restarted while this transfer was in progress. Check the app wallet before doing anything else.';
-      }
       govTransfers.set(row.id, data);
     }
     else if (row.kind === 'change') {
@@ -3414,6 +3814,32 @@ async function dbLoad() {
 
     if (dbSaved[row.kind]) {
       dbSaved[row.kind].set(row.id, JSON.stringify(data));
+    }
+  }
+
+  for (const transfer of govTransfers.values()) {
+    if (transfer.status !== 'sending') continue;
+    const payout = Array.from(payoutRecords.values())
+      .find(item => item.kind === 'gov-transfer' && item.relatedPaymentId === transfer.id);
+    if (payout && payout.status === 'completed' && payout.txid) {
+      transfer.status = 'paid';
+      transfer.txid = payout.txid;
+      transfer.payoutId = payout.id;
+      transfer.error = null;
+    } else if (payout) {
+      if (payout.status === 'failed') {
+        transfer.status = 'failed';
+        transfer.error = payout.error || 'The payout failed.';
+      } else {
+        transfer.status = 'needs_review';
+        transfer.error = 'The payout outcome is uncertain after restart.';
+      }
+    } else if (transfer.savedFirst) {
+      transfer.status = 'failed';
+      transfer.error = 'The server restarted before the payout completed. A safe retry is available.';
+    } else {
+      transfer.status = 'needs_review';
+      transfer.error = 'The server restarted before the payout outcome was known.';
     }
   }
 
