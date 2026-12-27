@@ -3451,7 +3451,13 @@ async function confirmStake() {
       piAccessToken = pa.accessToken; paymentsScope = true;
     }
     notify("Checking the secure Pi payment server before opening your wallet…", "t-info");
-    await wakeBackend();
+    /* Ask again every time: a sleeping server cannot approve before Pi's time limit. */
+    const health = (await wakeBackend(true)) || {};
+    const blocked = health.paymentApiKeyConfigured === false ? "the server has no PI_API_KEY"
+      : health.paymentsStorageReady === false ? "the server database is not ready (check DATABASE_URL)"
+      : health.pilotAutoRefund === true && health.payoutsEnabled === false ? "PILOT_AUTO_REFUND is on but the outgoing wallet is not ready (check PI_WALLET_SEED, or remove PILOT_AUTO_REFUND)"
+      : "";
+    if (blocked) throw new Error("The payment server cannot approve payments now: " + blocked + ". Your wallet was not opened.");
     if (btn) btn.textContent = "Opening Pi Wallet…";
     await window.Pi.createPayment(
       { amount, memo: "Civic Legacy: " + asset.title, metadata: { projectId: asset.id, country: asset.country, v: 2 } },
