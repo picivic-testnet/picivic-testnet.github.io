@@ -80,7 +80,7 @@ const vis = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); r
   ok(await t.page.inputValue("#portalSel") === "gov", "D1 enrolled government member signing in switches to the Government portal automatically");
   t = await mk(TEST, { browser, me: { member: true, role: "staff", active: true, org: ORG, projects: [] } }, () => { localStorage.setItem("picivic_portal", "pioneer"); });
   await t.page.click("#authBtn"); await t.page.waitForTimeout(1000);
-  ok(await t.page.inputValue("#portalSel") === "pioneer", "D2 an explicit choice is respected");
+  ok(await t.page.inputValue("#portalSel") === "gov", "D2 a government member cannot switch to the Pioneer portal (role decides)");
   // 5 funding buttons
   const adm = { orgs: [ORG], projects: [mkProj("gp_1", "closed", { funding: { state: "closed", raised: 0, target: 1000 } }), mkProj("gp_2", "open")], changes: [] };
   t = await mk(TEST, { browser, adminStatus: { admin: true }, adminList: adm });

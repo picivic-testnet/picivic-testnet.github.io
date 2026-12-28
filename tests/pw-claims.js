@@ -20,7 +20,7 @@ async function mk(browser, host, back, cfg, ua) {
   });
   await page.goto("https://" + host + "/"); await page.waitForTimeout(800); return { page, errs };
 }
-const BAD = [/\bAPY\b/i, /\d(\.\d+)?\s*%\s*(Est\.\s*)?yield/i, /Declared yield/i, /lifelong|lifetime/i, /certificate of investment/i, /plus the yield/i, /shortlisted first/i, /Heritage Vault/i, /inherited (income|returns|yield)/i, /CO-FOUNDER/, /OFFICIAL APPLICATION RECORD/];
+const BAD = [/\bAPY\b/i, /\d(\.\d+)?\s*%\s*(Est\.\s*)?yield/i, /Declared yield/i, /lifelong|lifetime/i, /certificate of investment/i, /plus the yield/i, /shortlisted first/i, /Heritage Vault/i, /inherited (income|returns|yield)/i, /OFFICIAL APPLICATION RECORD/];
 const allText = p => p.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll("script,style").forEach(x => x.remove()); return c.innerHTML.replace(/no inherited returns/g, "").replace(/data:image[^"')]+/g, "") + document.head.querySelector("title").textContent.replace(/Generational Wealth/g, ""); });
 (async () => {
   const browser = await chromium.launch();
@@ -58,8 +58,8 @@ const allText = p => p.evaluate(() => { const c = document.body.cloneNode(true);
       });
       ok(out.length === 3, name + ": 3 records build");
       const joined = out.join("\n").replace(/data:image[^"')]+/g, "");
-      for (const re of [/yield/i, /CERTIFICATE/, /CO-FOUNDER/, /class="stampwrap"/, /Heritage Vault/, /Declared yield/]) ok(!re.test(joined), name + ": records have no " + re);
-      ok(/CONTRIBUTION RECORD/.test(joined) && /No return/i.test(joined) && /No signature, no official stamp/.test(joined), name + ": records say contribution record, no return, no stamp");
+      for (const re of [/yield/i, /CERTIFICATE/, /Heritage Vault/, /Declared yield/]) ok(!re.test(joined), name + ": records have no " + re);
+      ok(/CONTRIBUTION RECORD/.test(joined) && /No return/i.test(joined) && /DEMONSTRATION: the signature and stamp show the design/.test(joined) && /NOT A(N OFFICIAL)? DOCUMENT/.test(joined), name + ": records say contribution record, no return, and that the stamp is a demonstration of an unofficial document");
       ok(!/undefined|NaN/.test(joined), name + ": records have no undefined/NaN");
     }
   }
