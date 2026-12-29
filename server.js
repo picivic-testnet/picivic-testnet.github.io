@@ -27,7 +27,7 @@ if (NETWORK_VALUE !== 'mainnet' && NETWORK_VALUE !== 'testnet') {
 const NETWORK = NETWORK_VALUE;
 
 const BASE_ALLOWED_ORIGINS = NETWORK === 'testnet'
-  ? ['https://picivic-testnet.github.io', 'https://appciviclegacy1588.pinet.com']
+  ? ['https://picivic-testnet.github.io', 'https://civiclegacy-testnet.github.io', 'https://appciviclegacy1588.pinet.com']
   : [
       'https://appciviclegacy0989.pinet.com',
       'https://apppiciviclegacy0989.pinet.com',
@@ -3533,8 +3533,8 @@ function cleanLogo(value) {
 function cleanProfile(body, previous) {
   const profile = Object.assign({ address: '', email: '', phone: '', logo: '' }, previous || {});
   if (body.address !== undefined) profile.address = cleanText(body.address, 200);
-  if (body.email !== undefined) profile.email = cleanText(body.email, 120);
-  if (body.phone !== undefined) profile.phone = cleanText(body.phone, 40);
+  // Data minimisation (Mainnet Listing): the organisation profile keeps address and logo only. Email and telephone are not collected here.
+  profile.email = ''; profile.phone = '';
   if (body.logo !== undefined) {
     const l = cleanLogo(body.logo);
     if (l.error) return { error: l.error };
@@ -3642,9 +3642,9 @@ app.post(SCAN_PATH, scanBody, async (req, res) => {
   if (body.ref !== contract.ref) return res.status(409).json({ error: 'The agreement reference does not match. Refresh and read it again.' });
 
   const form = {};
-  for (const [key, max] of [['signatoryName', 100], ['signatoryTitle', 100], ['officialEmail', 120], ['phone', 40], ['address', 200]]) {
+  for (const [key, max, optional] of [['signatoryName', 100], ['signatoryTitle', 100], ['officialEmail', 120, true], ['phone', 40, true], ['address', 200]]) {
     form[key] = cleanText((body.form || {})[key], max);
-    if (!form[key]) return res.status(400).json({ error: 'Fill in every field of the form.' });
+    if (!form[key] && !optional) return res.status(400).json({ error: 'Fill in every required field of the form.' });
   }
   form.receivingPiUsername = cleanText((body.form || {}).receivingPiUsername, 60).replace(/^@/, '');
   form.supportingDocuments = cleanText((body.form || {}).supportingDocuments, 300);
