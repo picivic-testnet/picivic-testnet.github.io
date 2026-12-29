@@ -31,16 +31,16 @@ window.PICIVIC_DOCS = [
     id: "executive-dossier",
     category: "Executive Dossier & Economic Whitepaper",
     title: "Civic Legacy — Citizen Inclusion to Finance",
-    subtitle: "Transforming Pi Coin from Transactional Currency into Sovereign, Income-Generating Civic Equity",
+    subtitle: "From a transactional currency to transparent, accountable public-benefit projects (no income or return is promised)",
     author: "Ismaël Dusengimana (@duseismael)",
     date: "Pi Next Hackathon 2026",
     summary: "Vision, problem statement, economic thesis, how the platform strengthens Pi utility, the 6-stage civic lifecycle, stakeholder impact and the honest build status.",
     text: String.raw`
 | Founder & Architect | Ismaël Dusengimana (Pi Pioneer: @duseismael) |
 | Live Production URL | https://appciviclegacy0989.pinet.com (official Mainnet Pi Browser app) |
-| Testnet application | https://appciviclegacy1588.pinet.com (Pi Browser) • https://picivic-testnet.github.io (test-Pi, no real value) |
-| Mainnet listing status | Under review by the Pi team (stage 3 of 4 in the Developer Portal) |
-| Backends | https://dusengimana-github-io.onrender.com (Mainnet) • https://picivic-testnet-backend.onrender.com (Testnet) — Node.js / Express on Render |
+| Testnet application | https://appciviclegacy1588.pinet.com (Pi Browser; test-Pi, no real value) |
+| Mainnet listing status | See the Developer Portal for the current status; this document does not claim approval |
+| Backends | Node.js / Express on Render, one for Mainnet and one separate for Testnet (not user-facing links) |
 | Target Ecosystem | Pi Network Mainnet & PiNet Web Ecosystem |
 | Submission Milestone | Midpoint & Final Award Evaluation (Dec 2026 – Jan 2027) |
 
@@ -53,7 +53,7 @@ At the same time, tens of millions of Pioneers on Pi Network hold digital curren
 > **Core idea: a public project tracker**
 > Pioneers can follow a project with dated milestones and spending records, each marked "Not independently verified" unless someone really checked it. On Testnet only, they can try a simulated contribution flow; Test-Pi goes to the app wallet controlled by the founder. Principal is committed to the project and is not withdrawable. No return, income or inheritance is promised, and returns can be zero. Any sharing of project revenue is a simulation and would need separate review by Pi and a legal structure reviewed per country.
 
-# 2. How Civic Legacy Strengthens Pi Network Utility & Pi Coin Value
+# 2. How Civic Legacy Strengthens Pi Network Utility
 
 For Pi Network to achieve enduring global adoption and intrinsic value stability, Pi Coin must serve as the settlement rail for high-trust, high-retention, real-world economic production. Civic Legacy is engineered specifically to elevate Pi Network across four foundational dimensions:
 
@@ -307,16 +307,20 @@ Contributed principal is committed to the physical asset and is not withdrawn. N
 | Mainnet listing | UNDER REVIEW | Submitted in the Developer Portal; awaiting the Pi team |
 | Mainnet payment approve and complete | FOUNDER-REPORTED (1 payment) | One real 5 Pi stake reported; keep the full txid and screenshots as evidence and repeat it on the final Mainnet app before submission |
 | Per-citizen minimum and maximum caps, 100% lock | IMPLEMENTED | Server catalog and client; the catalog is static and must stay in sync with approved projects |
-| Budget votes, check-ins, heirs, roster | IMPLEMENTED (SIMULATION) | Stored in the user's browser, so one-person-one-vote and ad pools are not yet enforceable |
+| Budget votes and daily check-ins | IMPLEMENTED (server-side when signed in with Pi) | One vote per budget line and one check-in per project per day for each Pi user ID; shown publicly as totals only. Family records and the roster remain a Testnet research demo |
 | Country registry and verification | IMPLEMENTED (SIMULATION) | Must move server-side with an operator-managed allow-list |
 | Ad rewards and escrow | IMPLEMENTED (SIMULATION) | No real pool or payout |
 | Outgoing wallet (App-to-User): operator payouts and optional pilot-phase return | VERIFIED on Testnet (first payout); Mainnet pending | Server module with serial queue, limits and audit log; operator console with a confirmation dialog; the Pioneer must first allow payouts to the wallet; Mainnet needs an approved outgoing wallet and its own first payout |
-| Account statements and contribution records (no stamp, no signature) | IMPLEMENTED (DEMONSTRATION RECORDS) | Built on the device from recorded activity; Testnet documents are marked not official; they are part of the Pi Next Hackathon 2026 competition project and are not legal documents to be relied on or kept as true records |
+| Account statements and contribution records | IMPLEMENTED (DEMONSTRATION RECORDS) | Built on the device from recorded activity; on Testnet and Demo they show the stamp and signature design with the notice "DEMONSTRATION: not an official document"; on Mainnet, documents other than the agreement and guide are visible to the administrator only until the system is approved; they are part of the Pi Next Hackathon 2026 competition project and are not legal documents to be relied on or kept as true records |
 | Project durability declaration (declaration only; no refund or return promised) | IMPLEMENTED (DECLARATION ONLY) | Declared at project registration and shown on project cards and records; no refund, return, dissolution or hand-over is implemented or promised |
 | Revenue sharing (simulation only) | NOT APPROVED | Needs separate review by Pi, a real project revenue source and a legal structure |
 | Direct settlement to ministry wallets | NOT SUPPORTED | See the treasury correction above |
 | Database storage of Pioneers, payments, payouts and activity log | IMPLEMENTED (optional PostgreSQL) | Records survive restarts when a database is connected; votes, check-ins and heirs are not yet in the database |
-| Automated tests, monitoring | PLANNED | Engineering item |
+| Government agreement workflow | IMPLEMENTED (Testnet demonstration; Mainnet needs legal review) | Agreement with two identified parties (Civic Legacy and the organisation, each with identity and logo), section 12 signatures with Civic Legacy signing first, confirmation of receipt, submission form with three declarations, administrator approval with an approval number, then a welcome message and a project registration guide |
+| Role-based portals | IMPLEMENTED | Administrator sees all portals; a government member sees the government portal only; a Pioneer sees the Pioneer portal only |
+| Government dashboard, letters, certificates | IMPLEMENTED (demonstration) | Project tracker, status, funding progress, recorded transfers, recommendation letters on request, certificate of cooperation on completion, replacement of a representative with history kept; no invented statistics |
+| Automated tests | IMPLEMENTED | Server tests and browser interface tests; not yet tested on real devices in Pi Browser |
+| Monitoring | PLANNED | Engineering item |
 
 **Priority engineering tasks, in order:** run more Testnet payouts to different Pioneers; move votes, check-ins and heirs to PostgreSQL behind uid-authenticated endpoints; replace client-side verification of authorities with an operator-managed allow-list; make the project catalog dynamic from the database; handle network modes safely; add automated tests for caps, locking, duplicates and recovery; keep the privacy policy current; keep all copy free of guaranteed-return language, direct-treasury claims and implied government endorsement.
 
@@ -354,7 +358,54 @@ The application now has both wallet directions. **Incoming:** a Pioneer pays the
 - **After the pilot:** contributions would become commitments; principal cannot be withdrawn. No payout or return is promised; any payout would need real project revenue and separate review.
 - **Limits and open items:** payout and audit records are in server memory until the database exists; the app wallet must hold enough Pi (each transaction also pays a small network fee); the first live payout on each network must be tested and recorded as evidence (Testnet first, with test-Pi). Check the official Pi Next rules for how pilot-phase returns are treated before relying on them.
 `
-  }
+  },
 
+  {
+    id: "government-agreement-guide",
+    category: "Governments and Organisations",
+    title: "Civic Legacy: Government Agreement, Portals and Project Registration",
+    subtitle: "How an organisation joins, what approval gives, and what it does not",
+    author: "Ismaël Dusengimana (@duseismael)",
+    date: "29 December 2026",
+    summary: "The agreement steps, who sees which portal, how a project is registered and reviewed, who controls the funds, and the limits.",
+    text: String.raw`
+> **Competition project.** Civic Legacy is part of the Pi Next Hackathon 2026. On Testnet everything is a demonstration with test-Pi and sample data. Nothing here is an offer, a guarantee or a legal commitment.
+
+# 1. The steps
+
+1. The administrator registers the organisation (name, country, official address and logo for the agreement).
+2. The administrator sends the agreement. Civic Legacy has already signed it, with a date and stamp.
+3. The organisation signs in with its own Pi account, reads the agreement and confirms receipt.
+4. The organisation fills in a short form, ticks three declarations (signed copy, authority, accurate details) and submits the signed copy.
+5. The administrator checks the submission and approves it, or returns it with a reason.
+6. After approval the organisation receives an approval number and a welcome message, and can register projects.
+
+# 2. Who sees which portal
+
+- Administrator: all portals.
+- Government member: the government portal only.
+- Pioneer: the Pioneer portal only.
+
+# 3. Registering a project
+
+- Provide a clear title, sector, country, funding target and dated milestones.
+- Civic Legacy reviews the project before it appears in the public tracker.
+- Spending records are added with dates; an item stays marked "Not independently verified" unless someone really checked it.
+- Pioneer voting on projects is planned and not yet available.
+
+# 4. Who controls the funds, and the risks
+
+- Contributions go to one app wallet controlled by the founder. They are not held by a government, an escrow or an independent custodian.
+- The administrator sends payouts to the organisation's receiving Pi account, one at a time. The app cannot see Pi verification status.
+- Projects can be delayed, partly funded or fail. Contributions are not refundable through the app, and returns can be zero.
+- Ownership of any asset is decided in the project agreement and local law, not by the app. Revenue sharing is not approved and would need separate review by Pi.
+
+# 5. What the organisation can receive
+
+- A recommendation letter, on request and after administrator approval.
+- A certificate of cooperation when a project is recorded as completed (only after a recorded payout).
+- A replacement representative can be recorded by the administrator; the history is kept.
+`
+  },
 
 ];
