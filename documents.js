@@ -112,7 +112,7 @@ Pioneers monitor their available Pi balance, contributed amounts and daily ad bo
   {
     id: "system-blueprint",
     category: "Project Blueprint & System Architecture",
-    title: "Civic Legacy: Citizen Inclusion to Finance & Generational Wealth",
+    title: "Civic Legacy: Citizen Inclusion to Finance",
     subtitle: "Complete Humanized Project Blueprint & System Architecture (Pi Next Hackathon 2026)",
     author: "Ismaël Dusengimana (@duseismael)",
     date: "Pi Next Hackathon 2026",
